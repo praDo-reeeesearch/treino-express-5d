@@ -312,6 +312,7 @@
     }
 
     .swipe-stage {
+      min-height: calc(100vh - 140px);
       touch-action: pan-y;
       user-select: none;
       -webkit-user-select: none;
@@ -3353,21 +3354,30 @@
          NAVEGAÇÃO POR SWIPE LATERAL (TOUCH + MOUSE/POINTER)
          ====================================================================== */
       var swipeAnimating = false;
+      var suppressClickUntil = 0;
 
       function initSwipe() {
         var stage = document.getElementById('workoutSwipeStage');
-        if (!stage) return;
+        var screenEl = document.getElementById('screen-treino');
+        if (!stage || !screenEl) return;
         var startX = 0, startY = 0, startTime = 0, tracking = false, lockedX = false;
 
+        screenEl.addEventListener('click', function (e) {
+          if (Date.now() < suppressClickUntil) {
+            e.preventDefault();
+            e.stopPropagation();
+          }
+        }, true);
+
         function onStart(x, y, target) {
-          if (swipeAnimating) return;
-          if (target && target.closest && target.closest('button, input, .sheet-panel')) return;
+          if (swipeAnimating || activeTab !== 'treino') return;
+          if (target && target.closest && target.closest('input, select, textarea, .sheet-panel, .bottom-dock, .top-header')) return;
           startX = x; startY = y; startTime = Date.now(); tracking = true; lockedX = false;
         }
         function onMove(x, y) {
           if (!tracking) return;
           var dx = x - startX, dy = y - startY;
-          if (!lockedX && Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.15) lockedX = true;
+          if (!lockedX && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.1) lockedX = true;
           if (lockedX) {
             var moveX = dx * 0.46;
             var op = Math.max(0.45, 1 - Math.abs(dx) / 300);
@@ -3382,7 +3392,8 @@
           var dx = x - startX;
           var dt = Math.max(16, Date.now() - startTime);
           var velocity = Math.abs(dx) / dt;
-          if (lockedX && (Math.abs(dx) > 48 || (Math.abs(dx) > 26 && velocity > 0.32))) {
+          if (lockedX) suppressClickUntil = Date.now() + 260;
+          if (lockedX && (Math.abs(dx) > 42 || (Math.abs(dx) > 22 && velocity > 0.28))) {
             var dir = dx < 0 ? 1 : -1;
             var nextDay = (state.activeDay + dir + 5) % 5;
             changeDay(nextDay, dir);
@@ -3393,17 +3404,17 @@
           }
         }
 
-        stage.addEventListener('touchstart', function (e) {
+        screenEl.addEventListener('touchstart', function (e) {
           if (e.touches.length === 1) onStart(e.touches[0].clientX, e.touches[0].clientY, e.target);
         }, { passive: true });
-        stage.addEventListener('touchmove', function (e) {
+        screenEl.addEventListener('touchmove', function (e) {
           if (e.touches.length === 1) onMove(e.touches[0].clientX, e.touches[0].clientY);
         }, { passive: true });
-        stage.addEventListener('touchend', function (e) {
+        screenEl.addEventListener('touchend', function (e) {
           if (e.changedTouches.length) onEnd(e.changedTouches[0].clientX);
         }, { passive: true });
 
-        stage.addEventListener('mousedown', function (e) { onStart(e.clientX, e.clientY, e.target); });
+        screenEl.addEventListener('mousedown', function (e) { onStart(e.clientX, e.clientY, e.target); });
         window.addEventListener('mousemove', function (e) { if (tracking) onMove(e.clientX, e.clientY); });
         window.addEventListener('mouseup', function (e) { if (tracking) onEnd(e.clientX); });
       }
