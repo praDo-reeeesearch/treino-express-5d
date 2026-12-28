@@ -109,12 +109,14 @@
       position: absolute;
       inset: 0;
       opacity: 0;
-      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1);
-      will-change: opacity;
+      transform: scale(1.04);
+      transition: opacity 1.05s cubic-bezier(0.22, 1, 0.36, 1), transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity, transform;
     }
 
     .bg-slide.active {
       opacity: 1;
+      transform: scale(1);
     }
 
     .bg-fallback {
@@ -301,13 +303,32 @@
 
     .screen.active {
       display: block;
+      animation: tabFadeIn 0.34s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes tabFadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     .swipe-stage {
       touch-action: pan-y;
       user-select: none;
       -webkit-user-select: none;
+      will-change: transform, opacity;
     }
+
+    @keyframes staggerSlideIn {
+      from { opacity: 0; transform: translateX(var(--enter-x, 22px)); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .swipe-stage.stagger-in .day-quote { animation: staggerSlideIn 0.38s cubic-bezier(0.16, 1, 0.3, 1) 0.02s both; }
+    .swipe-stage.stagger-in .hero-top { animation: staggerSlideIn 0.42s cubic-bezier(0.16, 1, 0.3, 1) 0.06s both; }
+    .swipe-stage.stagger-in .ex-item:nth-child(1) { animation: staggerSlideIn 0.42s cubic-bezier(0.16, 1, 0.3, 1) 0.09s both; }
+    .swipe-stage.stagger-in .ex-item:nth-child(2) { animation: staggerSlideIn 0.42s cubic-bezier(0.16, 1, 0.3, 1) 0.13s both; }
+    .swipe-stage.stagger-in .ex-item:nth-child(3) { animation: staggerSlideIn 0.42s cubic-bezier(0.16, 1, 0.3, 1) 0.17s both; }
+    .swipe-stage.stagger-in .ex-item:nth-child(4) { animation: staggerSlideIn 0.42s cubic-bezier(0.16, 1, 0.3, 1) 0.21s both; }
 
     /* Hero flutuante direto sobre a arte */
     .hero-float {
@@ -1015,6 +1036,49 @@
     .mob-100 {
       animation: mobPulse 0.8s ease-in-out infinite;
       color: #ef4444 !important;
+    }
+
+    @keyframes mobShake {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      25% { transform: translate3d(-1.5px, 0.5px, 0); }
+      75% { transform: translate3d(1.5px, -0.5px, 0); }
+    }
+
+    .mob-high {
+      animation: mobShake 0.28s linear infinite;
+    }
+
+    .ble-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      padding: 8px 2px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .ble-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: rgba(246, 246, 249, 0.86);
+      text-shadow: 0 1px 10px rgba(0, 0, 0, 0.9);
+    }
+
+    .ble-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--faint);
+    }
+
+    .ble-dot.live {
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+      animation: pulseDot 1s ease-in-out infinite;
     }
 
     .run-mode-row {
@@ -2156,6 +2220,14 @@
           <button class="pill-tab" id="runThemeMob" onclick="setRunTheme('mob')">100%</button>
         </div>
 
+        <div class="ble-bar">
+          <button class="ble-btn" id="bleConnectBtn" onclick="toggleBleHeartRate()">
+            <span class="ble-dot" id="bleDot"></span>
+            <span id="bleStatusTxt">Conectar Pulseira (BPM)</span>
+          </button>
+          <button class="text-action-btn" onclick="openHrConfigSheet()">Config. FC</button>
+        </div>
+
         <div class="import-pill-wrap" id="importPillEsteira">
           <button class="import-pill" onclick="triggerMultiUpload()">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -2685,6 +2757,8 @@
           runTheme: 'kaze',
           hasSwipedOnce: false,
           bodyWeightKg: 75,
+          userAge: 25,
+          restHr: 60,
           days: days,
           history: [],
           runConfig: { mode: 'livre', targetMin: 15, hiitRunSec: 60, hiitWalkSec: 60 },
@@ -2713,6 +2787,8 @@
               if (!p.runConfig) p.runConfig = defaultState().runConfig;
               if (!Array.isArray(p.history)) p.history = [];
               if (!p.timers || typeof p.timers !== 'object') p.timers = defaultTimers();
+              if (typeof p.userAge !== 'number') p.userAge = 25;
+              if (typeof p.restHr !== 'number') p.restHr = 60;
               ensureSetWeights(p.days);
               return p;
             }
@@ -3127,35 +3203,44 @@
       /* ======================================================================
          NAVEGAÇÃO POR SWIPE LATERAL (TOUCH + MOUSE/POINTER)
          ====================================================================== */
+      var swipeAnimating = false;
+
       function initSwipe() {
         var stage = document.getElementById('workoutSwipeStage');
         if (!stage) return;
-        var startX = 0, startY = 0, tracking = false, lockedX = false;
+        var startX = 0, startY = 0, startTime = 0, tracking = false, lockedX = false;
 
         function onStart(x, y, target) {
+          if (swipeAnimating) return;
           if (target && target.closest && target.closest('button, input, .sheet-panel')) return;
-          startX = x; startY = y; tracking = true; lockedX = false;
+          startX = x; startY = y; startTime = Date.now(); tracking = true; lockedX = false;
         }
         function onMove(x, y) {
           if (!tracking) return;
           var dx = x - startX, dy = y - startY;
-          if (!lockedX && Math.abs(dx) > 16 && Math.abs(dx) > Math.abs(dy) * 1.2) lockedX = true;
+          if (!lockedX && Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.15) lockedX = true;
           if (lockedX) {
+            var moveX = dx * 0.46;
+            var op = Math.max(0.45, 1 - Math.abs(dx) / 300);
             stage.style.transition = 'none';
-            stage.style.transform = 'translateX(' + (dx * 0.28) + 'px)';
+            stage.style.transform = 'translate3d(' + moveX.toFixed(1) + 'px, 0, 0) scale(' + (1 - Math.min(0.025, Math.abs(dx) / 3600)).toFixed(4) + ')';
+            stage.style.opacity = op.toFixed(3);
           }
         }
         function onEnd(x) {
           if (!tracking) return;
           tracking = false;
           var dx = x - startX;
-          if (lockedX && Math.abs(dx) > 54) {
+          var dt = Math.max(16, Date.now() - startTime);
+          var velocity = Math.abs(dx) / dt;
+          if (lockedX && (Math.abs(dx) > 48 || (Math.abs(dx) > 26 && velocity > 0.32))) {
             var dir = dx < 0 ? 1 : -1;
             var nextDay = (state.activeDay + dir + 5) % 5;
             changeDay(nextDay, dir);
           } else {
-            stage.style.transition = 'transform 0.22s ease';
-            stage.style.transform = 'translateX(0)';
+            stage.style.transition = 'transform 0.34s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.28s ease';
+            stage.style.transform = 'translate3d(0, 0, 0) scale(1)';
+            stage.style.opacity = '1';
           }
         }
 
@@ -3176,25 +3261,40 @@
 
       function changeDay(nextIdx, dir) {
         var stage = document.getElementById('workoutSwipeStage');
+        swipeAnimating = true;
         state.activeDay = nextIdx;
         state.hasSwipedOnce = true;
         expandedEx = 0;
         saveState();
-        safeVibrate(16);
-        playBeep(520, 0.06, 'triangle');
+        safeVibrate(14);
+        playBeep(520, 0.05, 'triangle');
 
-        stage.style.transition = 'none';
-        stage.style.transform = 'translateX(' + (dir > 0 ? 40 : -40) + 'px)';
-        stage.style.opacity = '0.35';
+        // Fase 1: desliza o dia atual para fora suavemente enquanto o fundo inicia o crossfade
         applyActiveBackground(true);
-        renderWorkout();
-        renderTreadmill();
+        stage.classList.remove('stagger-in');
+        stage.style.transition = 'transform 0.16s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.15s ease';
+        stage.style.transform = 'translate3d(' + (dir > 0 ? -52 : 52) + 'px, 0, 0) scale(0.975)';
+        stage.style.opacity = '0';
 
-        requestAnimationFrame(function () {
-          stage.style.transition = 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease';
-          stage.style.transform = 'translateX(0)';
+        setTimeout(function () {
+          renderWorkout();
+          renderTreadmill();
+          stage.style.setProperty('--enter-x', (dir > 0 ? 22 : -22) + 'px');
+          stage.style.transition = 'none';
+          stage.style.transform = 'translate3d(' + (dir > 0 ? 36 : -36) + 'px, 0, 0) scale(0.985)';
+          stage.style.opacity = '0';
+          void stage.offsetWidth;
+
+          // Fase 2: entra o novo dia com curva spring + cascata editorial nos exercícios
+          stage.classList.add('stagger-in');
+          stage.style.transition = 'transform 0.36s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.32s ease';
+          stage.style.transform = 'translate3d(0, 0, 0) scale(1)';
           stage.style.opacity = '1';
-        });
+
+          setTimeout(function () {
+            swipeAnimating = false;
+          }, 260);
+        }, 155);
       }
 
       /* ======================================================================
@@ -3773,7 +3873,191 @@
       /* ======================================================================
          ABA ESTEIRA (KAZE GA & MOB PSYCHO 100)
          ====================================================================== */
+      var HR_SERVICE = '0000180d-0000-1000-8000-00805f9b34fb';
+      var HR_CHAR = '00002a37-0000-1000-8000-00805f9b34fb';
+      var bleState = {
+        connected: false,
+        connecting: false,
+        deviceId: null,
+        webDevice: null,
+        liveBpm: 0,
+        bpmSum: 0,
+        bpmCount: 0,
+        bpmMax: 0,
+        mobPeakSec: 0
+      };
+
+      function parseHeartRateValue(val) {
+        try {
+          if (!val) return 0;
+          if (typeof val === 'string') {
+            var hex = val.replace(/[^0-9a-fA-F]/g, '');
+            if (hex.length < 4) return 0;
+            var flags = parseInt(hex.slice(0, 2), 16);
+            if (flags & 0x01) {
+              if (hex.length < 6) return 0;
+              return parseInt(hex.slice(2, 4), 16) + (parseInt(hex.slice(4, 6), 16) << 8);
+            }
+            return parseInt(hex.slice(2, 4), 16);
+          }
+          var dv = val instanceof DataView ? val : (val.buffer ? new DataView(val.buffer) : null);
+          if (!dv || dv.byteLength < 2) return 0;
+          var f = dv.getUint8(0);
+          return (f & 0x01) && dv.byteLength >= 3 ? dv.getUint16(1, true) : dv.getUint8(1);
+        } catch (e) { return 0; }
+      }
+
+      function getHrZone(bpm) {
+        var maxHr = Math.max(140, 220 - (state.userAge || 25));
+        var ratio = bpm / maxHr;
+        if (ratio >= 0.90) return 'Z5';
+        if (ratio >= 0.80) return 'Z4';
+        if (ratio >= 0.70) return 'Z3';
+        if (ratio >= 0.60) return 'Z2';
+        return 'Z1';
+      }
+
+      function onLiveBpm(bpm) {
+        if (!bpm || bpm < 35 || bpm > 235) return;
+        bleState.liveBpm = bpm;
+        bleState.bpmSum += bpm;
+        bleState.bpmCount += 1;
+        if (bpm > bleState.bpmMax) bleState.bpmMax = bpm;
+        updateBleUI();
+        if (state.runTheme === 'mob' && getMobPercent() >= 100 && !mobAlerted) {
+          mobAlerted = true;
+          playBeep(960, 0.28, 'sawtooth');
+          safeVibrate([0, 250, 100, 250]);
+          toast('100% — DETERMINAÇÃO!');
+        }
+        renderTreadmill();
+      }
+
+      function updateBleUI() {
+        var dot = document.getElementById('bleDot');
+        var txt = document.getElementById('bleStatusTxt');
+        if (dot) dot.classList.toggle('live', bleState.connected);
+        if (!txt) return;
+        if (bleState.connecting) {
+          txt.textContent = 'Procurando pulseira BLE...';
+        } else if (bleState.connected) {
+          txt.textContent = bleState.liveBpm > 0
+            ? (bleState.liveBpm + ' BPM · ' + getHrZone(bleState.liveBpm) + ' · Conectada')
+            : 'Pulseira conectada · aguardando BPM';
+        } else {
+          txt.textContent = 'Conectar Pulseira (BPM)';
+        }
+      }
+
+      function disconnectBle() {
+        var capBle = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.BluetoothLe;
+        if (capBle && bleState.deviceId) {
+          try { capBle.stopNotifications({ deviceId: bleState.deviceId, service: HR_SERVICE, characteristic: HR_CHAR }); } catch (e) {}
+          try { capBle.disconnect({ deviceId: bleState.deviceId }); } catch (e) {}
+        }
+        if (bleState.webDevice && bleState.webDevice.gatt && bleState.webDevice.gatt.connected) {
+          try { bleState.webDevice.gatt.disconnect(); } catch (e) {}
+        }
+        bleState.connected = false;
+        bleState.connecting = false;
+        bleState.deviceId = null;
+        bleState.webDevice = null;
+        bleState.liveBpm = 0;
+        updateBleUI();
+        renderTreadmill();
+        toast('Pulseira desconectada');
+      }
+
+      async function toggleBleHeartRate() {
+        if (bleState.connected) { disconnectBle(); return; }
+        if (bleState.connecting) return;
+        bleState.connecting = true;
+        updateBleUI();
+
+        var capBle = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.BluetoothLe;
+        if (capBle) {
+          try {
+            await capBle.initialize({ androidNeverForLocation: true });
+            var dev = await capBle.requestDevice({ services: [HR_SERVICE] });
+            if (!dev || !dev.deviceId) throw new Error('cancelado');
+            bleState.deviceId = dev.deviceId;
+            await capBle.connect({ deviceId: dev.deviceId });
+            var evKey = 'notification|' + dev.deviceId + '|' + HR_SERVICE + '|' + HR_CHAR;
+            capBle.addListener(evKey, function (res) {
+              onLiveBpm(parseHeartRateValue(res && res.value));
+            });
+            await capBle.startNotifications({ deviceId: dev.deviceId, service: HR_SERVICE, characteristic: HR_CHAR });
+            bleState.connected = true;
+            bleState.connecting = false;
+            updateBleUI();
+            toast('Pulseira conectada! BPM ao vivo.');
+            return;
+          } catch (err) {
+            bleState.connecting = false;
+            bleState.connected = false;
+            updateBleUI();
+            toast('Ative a Transmissão de FC na pulseira e tente novamente.');
+            return;
+          }
+        }
+
+        if (navigator.bluetooth && navigator.bluetooth.requestDevice) {
+          try {
+            var wd = await navigator.bluetooth.requestDevice({ filters: [{ services: ['heart_rate'] }] });
+            bleState.webDevice = wd;
+            wd.addEventListener('gattserverdisconnected', function () {
+              bleState.connected = false; bleState.liveBpm = 0; updateBleUI(); renderTreadmill();
+            });
+            var server = await wd.gatt.connect();
+            var svc = await server.getPrimaryService('heart_rate');
+            var ch = await svc.getCharacteristic('heart_rate_measurement');
+            await ch.startNotifications();
+            ch.addEventListener('characteristicvaluechanged', function (ev) {
+              onLiveBpm(parseHeartRateValue(ev.target.value));
+            });
+            bleState.connected = true;
+            bleState.connecting = false;
+            updateBleUI();
+            toast('Pulseira conectada! BPM ao vivo.');
+          } catch (err2) {
+            bleState.connecting = false;
+            updateBleUI();
+            toast('Conexão BLE cancelada ou indisponível.');
+          }
+        } else {
+          bleState.connecting = false;
+          updateBleUI();
+          toast('Use o app Android (APK) ou Chrome para conectar via BLE.');
+        }
+      }
+
+      function openHrConfigSheet() {
+        openSheet(
+          '<div class="sheet-title">Calibração 0–100% (BPM)</div>' +
+          '<div class="sheet-sub">Define a faixa cardíaca usada pelo medidor 0–100% quando a pulseira está conectada.</div>' +
+          '<div class="fluid-grid-2">' +
+          '<div class="fluid-field"><label>Sua idade</label><input class="fluid-input num" id="cfgAge" type="number" min="14" max="90" value="' + (state.userAge || 25) + '" /></div>' +
+          '<div class="fluid-field"><label>FC Repouso (bpm)</label><input class="fluid-input num" id="cfgRestHr" type="number" min="40" max="100" value="' + (state.restHr || 60) + '" /></div>' +
+          '</div>' +
+          '<button class="primary-btn" style="margin-top:4px;" onclick="saveHrConfig()">Salvar calibração</button>'
+        );
+      }
+
+      function saveHrConfig() {
+        var age = parseInt((document.getElementById('cfgAge') || {}).value, 10);
+        var rhr = parseInt((document.getElementById('cfgRestHr') || {}).value, 10);
+        if (age >= 14 && age <= 90) state.userAge = age;
+        if (rhr >= 40 && rhr <= 100) state.restHr = rhr;
+        saveState(); renderTreadmill(); closeSheet(); toast('Calibração salva');
+      }
+
       function getMobPercent() {
+        if (bleState.connected && bleState.liveBpm > 0) {
+          var rest = state.restHr || 60;
+          var maxHr = Math.max(145, 220 - (state.userAge || 25));
+          var peakTarget = rest + (maxHr - rest) * 0.86;
+          return Math.max(0, Math.min(100, Math.round(((bleState.liveBpm - rest) / Math.max(20, peakTarget - rest)) * 100)));
+        }
         var targetSec = state.runConfig.mode === 'meta' ? (state.runConfig.targetMin * 60) : 900;
         return Math.min(100, Math.round((getRunElapsed() / Math.max(60, targetSec)) * 100));
       }
@@ -3819,14 +4103,17 @@
         var ratio = 0;
 
         clk.classList.remove('mob-100');
+        clk.classList.remove('mob-high');
 
         if (state.runTheme === 'mob') {
           var pct = getMobPercent();
           ratio = pct / 100;
           clk.textContent = pct + '%';
-          kicker.textContent = pct >= 100 ? '100% — LIMITE ROMPIDO' : 'ESFORÇO';
-          sub.textContent = fmtClock(elapsed) + (mode === 'hiit' ? (' · ' + getHiitPhaseText()) : '');
+          kicker.textContent = pct >= 100 ? '100% — DETERMINAÇÃO' : (bleState.connected && bleState.liveBpm > 0 ? ('ESFORÇO · ' + getHrZone(bleState.liveBpm)) : 'ESFORÇO');
+          var bpmTag = (bleState.connected && bleState.liveBpm > 0) ? (bleState.liveBpm + ' BPM · ') : '';
+          sub.textContent = bpmTag + fmtClock(elapsed) + (mode === 'hiit' ? (' · ' + getHiitPhaseText()) : '');
           if (pct >= 100) clk.classList.add('mob-100');
+          else if (pct >= 80) clk.classList.add('mob-high');
           if (activeTab === 'esteira' && !(themeGalleries['mob-psycho'] || []).length) {
             var mc = getMobDynamicAccent();
             document.documentElement.style.setProperty('--accent', mc.accent);
@@ -3981,6 +4268,11 @@
         var est = Math.round(dist * bw * (1.03 + inc * 0.04));
         var finalKcal = bandRaw ? parseInt(bandRaw, 10) : est;
 
+        var hrSuffix = '';
+        if (bleState.bpmCount > 0) {
+          var avgBpm = Math.round(bleState.bpmSum / bleState.bpmCount);
+          hrSuffix = ' · BPM méd: ' + avgBpm + ' (máx: ' + bleState.bpmMax + ')';
+        }
         state.history.unshift({
           id: String(Date.now()),
           ts: Date.now(),
@@ -3989,8 +4281,9 @@
           date: new Date().toLocaleDateString('pt-BR'),
           title: 'Esteira (' + state.days[state.activeDay].short + ') — ' + dist.toFixed(2) + ' km',
           duration: mins + ' min',
-          summary: 'Vel: ' + spd + ' km/h · Pace: ' + pace + ' min/km · Inclinação: ' + inc + '% · ' + finalKcal + ' kcal' + (bandRaw ? ' (Huawei Band 10)' : ' (est.)')
+          summary: 'Vel: ' + spd + ' km/h · Pace: ' + pace + ' min/km · Inclinação: ' + inc + '% · ' + finalKcal + ' kcal' + (bandRaw ? ' (Huawei Band 10)' : ' (est.)') + hrSuffix
         });
+        bleState.bpmSum = 0; bleState.bpmCount = 0; bleState.bpmMax = 0; bleState.mobPeakSec = 0;
         saveState(); renderHistory(); closeSheet(); toast('Corrida salva no Histórico!');
       }
 
@@ -4323,6 +4616,9 @@
       window.addRestSeconds = addRestSeconds;
       window.skipRest = skipRest;
       window.setRunTheme = setRunTheme;
+      window.toggleBleHeartRate = toggleBleHeartRate;
+      window.openHrConfigSheet = openHrConfigSheet;
+      window.saveHrConfig = saveHrConfig;
       window.setRunMode = setRunMode;
       window.adjRunMeta = adjRunMeta;
       window.adjHiit = adjHiit;

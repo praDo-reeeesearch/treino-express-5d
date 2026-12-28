@@ -50,8 +50,19 @@ def apply_portrait_orientation():
             text,
             count=1,
         )
-        MANIFEST.write_text(text, encoding="utf-8")
-        print("Locked MainActivity to portrait orientation.")
+    ble_perms = [
+        '<uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />',
+        '<uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />',
+        '<uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" />',
+        '<uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />',
+        '<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="30" />',
+    ]
+    missing = [p for p in ble_perms if p.split('"')[1] not in text]
+    if missing:
+        block = "\n    ".join(missing)
+        text = text.replace("<application", f"    {block}\n\n    <application", 1)
+    MANIFEST.write_text(text, encoding="utf-8")
+    print("Portrait orientation and BLE permissions configured in AndroidManifest.xml.")
 
 
 def apply_dark_styles():
