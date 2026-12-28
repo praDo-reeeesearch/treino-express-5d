@@ -22,9 +22,9 @@
       --hairline: rgba(255, 255, 255, 0.08);
       --hairline-strong: rgba(255, 255, 255, 0.16);
       --glass-spec: rgba(255, 255, 255, 0.15);
-      --surface: rgba(12, 12, 18, 0.44);
-      --surface-tint: rgba(var(--accent-rgb), 0.06);
-      --blur: blur(26px) saturate(165%);
+      --surface: rgba(8, 8, 14, 0.22);
+      --surface-tint: rgba(var(--accent-rgb), 0.05);
+      --blur: blur(10px) saturate(135%);
       --amber: #f59e0b;
       --danger: #ef4444;
       --ok: #10b981;
@@ -126,13 +126,13 @@
 
     .bg-photo {
       position: absolute;
-      inset: -4%;
-      width: 108%;
-      height: 108%;
+      inset: -5%;
+      width: 110%;
+      height: 110%;
       object-fit: cover;
       object-position: center 22%;
-      animation: kenBurns 26s ease-in-out infinite alternate;
-      will-change: transform;
+      animation: kenBurns 24s ease-in-out infinite alternate;
+      will-change: transform, filter;
     }
 
     .bg-photo.hidden-img {
@@ -140,8 +140,26 @@
     }
 
     @keyframes kenBurns {
-      0% { transform: scale(1.02) translate3d(0, 0, 0); }
-      100% { transform: scale(1.09) translate3d(-1.5%, -1.5%, 0); }
+      0% { transform: scale(1.02) translate3d(0%, 0%, 0); filter: saturate(1.04) contrast(1.02); }
+      50% { transform: scale(1.07) translate3d(-1.2%, -0.8%, 0); filter: saturate(1.14) contrast(1.06); }
+      100% { transform: scale(1.11) translate3d(1.0%, -1.8%, 0); filter: saturate(1.08) contrast(1.04); }
+    }
+
+    .bg-aura-glow {
+      position: absolute;
+      inset: -15%;
+      z-index: 2;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 80% 18%, rgba(var(--accent-rgb), 0.16) 0%, transparent 48%),
+        radial-gradient(circle at 18% 82%, rgba(var(--accent-rgb), 0.14) 0%, transparent 50%);
+      animation: auraBreath 9s ease-in-out infinite alternate;
+      mix-blend-mode: screen;
+    }
+
+    @keyframes auraBreath {
+      0% { opacity: 0.45; transform: scale(1) translate3d(0, 0, 0); }
+      100% { opacity: 0.95; transform: scale(1.06) translate3d(-1.5%, 1.5%, 0); }
     }
 
     .bg-scrim {
@@ -181,33 +199,11 @@
       z-index: 20;
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: flex-end;
       gap: 10px;
-      padding: 14px 18px 10px;
-      background: linear-gradient(180deg, rgba(5, 5, 8, 0.72) 0%, rgba(5, 5, 8, 0) 100%);
-    }
-
-    .brand-col {
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
-
-    .brand-title {
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--text);
-    }
-
-    .brand-art-name {
-      font-size: 11px;
-      color: var(--muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 170px;
+      padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 6px;
+      background: transparent;
+      pointer-events: none;
     }
 
     .header-actions {
@@ -215,6 +211,7 @@
       align-items: center;
       gap: 8px;
       flex-shrink: 0;
+      pointer-events: auto;
     }
 
     .session-pill {
@@ -224,13 +221,14 @@
       height: 36px;
       padding: 0 13px;
       border-radius: 999px;
-      background: rgba(14, 14, 22, 0.48);
+      background: rgba(8, 8, 14, 0.28);
       backdrop-filter: var(--blur);
       -webkit-backdrop-filter: var(--blur);
       border: 1px solid rgba(255, 255, 255, 0.14);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 8px 24px rgba(0, 0, 0, 0.28);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 6px 18px rgba(0, 0, 0, 0.25);
       font-size: 13px;
       font-weight: 600;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.75);
       transition: border-color 0.25s ease, color 0.25s ease, transform 0.15s ease;
     }
 
@@ -274,11 +272,11 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      background: rgba(14, 14, 22, 0.48);
+      background: rgba(8, 8, 14, 0.28);
       backdrop-filter: var(--blur);
       -webkit-backdrop-filter: var(--blur);
       border: 1px solid rgba(255, 255, 255, 0.14);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 8px 24px rgba(0, 0, 0, 0.28);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 6px 18px rgba(0, 0, 0, 0.25);
       color: var(--text);
       transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
     }
@@ -313,7 +311,7 @@
 
     /* Hero flutuante direto sobre a arte */
     .hero-float {
-      padding: 24px 2px 14px;
+      padding: 20px 2px 16px;
     }
 
     .hero-top {
@@ -323,17 +321,26 @@
       gap: 12px;
     }
 
-    .day-kicker {
-      font-size: 10.5px;
-      font-weight: 700;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
+    .day-quote {
+      font-size: 13px;
+      font-weight: 500;
+      font-style: italic;
+      line-height: 1.42;
+      color: rgba(255, 255, 255, 0.9);
+      margin-bottom: 10px;
+      padding-left: 10px;
+      border-left: 2px solid var(--accent);
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85);
+    }
+
+    .quote-author {
+      font-style: normal;
+      font-size: 11px;
+      font-weight: 600;
       color: var(--accent);
-      margin-bottom: 5px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      text-shadow: 0 0 18px rgba(var(--accent-rgb), 0.55);
+      margin-left: 6px;
+      white-space: nowrap;
+      letter-spacing: 0.02em;
     }
 
     .workout-title {
@@ -342,14 +349,15 @@
       letter-spacing: -0.04em;
       line-height: 1.06;
       color: #ffffff;
-      text-shadow: 0 4px 24px rgba(0, 0, 0, 0.45);
+      text-shadow: 0 3px 22px rgba(0, 0, 0, 0.8);
     }
 
     .workout-sub {
       font-size: 13px;
-      color: var(--muted);
+      color: rgba(246, 246, 249, 0.78);
       margin-top: 5px;
       letter-spacing: -0.01em;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85);
     }
 
     .hero-counter {
@@ -501,24 +509,23 @@
     }
 
     /* ==========================================================================
-       SUPERFÍCIE LIQUID GLASS TRANSLÚCIDA (SEM CAIXAS RÍGIDAS)
+       LAYOUT SEM CARDS — TIPOGRAFIA E DIVISÓRIAS DIRETAMENTE SOBRE A ARTE
        ========================================================================== */
     .fluid-surface {
-      border-radius: var(--radius-lg);
-      background: linear-gradient(165deg, rgba(18, 18, 28, 0.48) 0%, rgba(8, 8, 14, 0.62) 100%);
-      box-shadow:
-        inset 0 1px 0 var(--glass-spec),
-        inset 0 0 0 1px rgba(var(--accent-rgb), 0.16),
-        0 22px 48px rgba(0, 0, 0, 0.42);
-      backdrop-filter: var(--blur);
-      -webkit-backdrop-filter: var(--blur);
-      overflow: hidden;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      overflow: visible;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
     }
 
     .ex-item {
       position: relative;
-      border-bottom: 1px solid var(--hairline);
-      transition: background 0.28s ease;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      transition: background 0.25s ease, padding 0.25s ease;
     }
 
     .ex-item:last-child {
@@ -526,29 +533,30 @@
     }
 
     .ex-item.expanded {
-      background: linear-gradient(180deg, rgba(var(--accent-rgb), 0.09) 0%, rgba(var(--accent-rgb), 0.02) 100%);
+      background: linear-gradient(90deg, rgba(var(--accent-rgb), 0.10) 0%, rgba(5, 5, 10, 0.04) 55%, transparent 100%);
     }
 
     .ex-item.expanded::before {
       content: "";
       position: absolute;
       left: 0;
-      top: 14px;
-      bottom: 14px;
-      width: 2.5px;
-      border-radius: 0 4px 4px 0;
+      top: 12px;
+      bottom: 12px;
+      width: 2px;
+      border-radius: 2px;
       background: var(--accent);
-      box-shadow: 0 0 12px rgba(var(--accent-rgb), 0.85);
+      box-shadow: 0 0 14px rgba(var(--accent-rgb), 0.9);
     }
 
     .ex-item.all-done .ex-name {
-      color: rgba(255, 255, 255, 0.68);
+      color: rgba(255, 255, 255, 0.62);
     }
 
     .ex-chevron {
-      color: var(--faint);
+      color: rgba(255, 255, 255, 0.55);
       transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease;
       flex-shrink: 0;
+      filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.9));
     }
 
     .ex-item.expanded .ex-chevron {
@@ -557,7 +565,7 @@
     }
 
     .ex-body {
-      padding: 2px 16px 16px;
+      padding: 2px 4px 16px 12px;
       animation: expandIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
@@ -567,7 +575,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 15px 16px;
+      padding: 15px 4px 15px 12px;
       text-align: left;
     }
 
@@ -577,10 +585,11 @@
     }
 
     .ex-name {
-      font-size: 15px;
+      font-size: 16px;
       font-weight: 600;
       color: #ffffff;
       line-height: 1.25;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.95), 0 0 3px rgba(0, 0, 0, 0.9);
     }
 
     .ex-sub-row {
@@ -590,7 +599,8 @@
       gap: 8px;
       margin-top: 4px;
       font-size: 12px;
-      color: var(--muted);
+      color: rgba(246, 246, 249, 0.84);
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.95), 0 0 2px rgba(0, 0, 0, 0.9);
     }
 
     .rest-tag {
@@ -609,6 +619,7 @@
       font-size: 16px;
       font-weight: 500;
       color: #ffffff;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.95);
     }
 
     .ex-weight-mini span {
@@ -689,7 +700,8 @@
       font-size: 11px;
       text-transform: uppercase;
       letter-spacing: 0.1em;
-      color: var(--muted);
+      color: rgba(246, 246, 249, 0.78);
+      text-shadow: 0 1px 10px rgba(0, 0, 0, 0.95);
     }
 
     .stepper-fluid {
@@ -705,10 +717,11 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid var(--hairline-strong);
+      background: rgba(5, 5, 10, 0.24);
+      border: 1px solid rgba(255, 255, 255, 0.24);
       font-size: 12px;
       font-weight: 600;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
     }
 
     .step-circle:active {
@@ -749,9 +762,10 @@
       font-size: 11px;
       text-transform: uppercase;
       letter-spacing: 0.1em;
-      color: var(--muted);
+      color: rgba(246, 246, 249, 0.8);
       min-width: 64px;
       line-height: 1.25;
+      text-shadow: 0 1px 10px rgba(0, 0, 0, 0.95);
     }
 
     .set-w-tag {
@@ -777,14 +791,14 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid var(--hairline);
+      background: rgba(5, 5, 10, 0.24);
+      border: 1px solid rgba(255, 255, 255, 0.22);
       font-size: 15px;
       font-weight: 500;
     }
 
     .rep-btn:active {
-      background: rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.18);
       transform: scale(0.9);
     }
 
@@ -794,6 +808,7 @@
       min-width: 36px;
       text-align: center;
       color: #ffffff;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.95);
     }
 
     .rep-val small {
@@ -898,10 +913,10 @@
       gap: 6px;
       padding: 4px;
       border-radius: 999px;
-      background: rgba(10, 10, 15, 0.55);
+      background: rgba(8, 8, 14, 0.28);
       backdrop-filter: var(--blur);
       -webkit-backdrop-filter: var(--blur);
-      border: 1px solid var(--hairline);
+      border: 1px solid rgba(255, 255, 255, 0.12);
       margin-top: 8px;
     }
 
@@ -1067,12 +1082,14 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       margin-bottom: 14px;
-      padding: 16px 8px;
-      border-radius: var(--radius-lg);
-      background: linear-gradient(165deg, rgba(18, 18, 28, 0.48) 0%, rgba(8, 8, 14, 0.62) 100%);
-      backdrop-filter: var(--blur);
-      -webkit-backdrop-filter: var(--blur);
-      box-shadow: inset 0 1px 0 var(--glass-spec), inset 0 0 0 1px var(--hairline);
+      padding: 14px 4px;
+      border-radius: 0;
+      background: transparent;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      box-shadow: none;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
       text-align: center;
     }
 
@@ -1105,8 +1122,8 @@
     }
 
     .hist-item {
-      padding: 14px 16px;
-      border-bottom: 1px solid var(--hairline);
+      padding: 14px 4px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
     }
 
     .hist-item:last-child {
@@ -1119,6 +1136,7 @@
       font-weight: 600;
       letter-spacing: 0.05em;
       text-transform: uppercase;
+      text-shadow: 0 1px 10px rgba(0, 0, 0, 0.95);
     }
 
     .hist-title {
@@ -1126,14 +1144,16 @@
       font-weight: 600;
       color: #ffffff;
       margin-top: 3px;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.95);
     }
 
     .hist-summary {
       font-size: 12px;
-      color: var(--muted);
+      color: rgba(246, 246, 249, 0.8);
       margin-top: 5px;
       line-height: 1.5;
       white-space: pre-line;
+      text-shadow: 0 1px 10px rgba(0, 0, 0, 0.95);
     }
 
     .hist-head-row {
@@ -1277,11 +1297,11 @@
       gap: 4px;
       padding: 5px;
       border-radius: 999px;
-      background: rgba(12, 12, 20, 0.68);
+      background: rgba(8, 8, 14, 0.36);
       backdrop-filter: var(--blur);
       -webkit-backdrop-filter: var(--blur);
       border: 1px solid rgba(255, 255, 255, 0.14);
-      box-shadow: inset 0 1px 0 var(--glass-spec), 0 16px 40px rgba(0, 0, 0, 0.58);
+      box-shadow: inset 0 1px 0 var(--glass-spec), 0 14px 36px rgba(0, 0, 0, 0.45);
     }
 
     .nav-btn {
@@ -1567,9 +1587,484 @@
       opacity: 1;
       transform: translate(-50%, 0);
     }
+
+    /* ==========================================================================
+       IDENTIDADE VISUAL OFICIAL: GRIMÓRIO MODERNO (ARCANO MINIMALISTA SEM CARDS)
+       ========================================================================== */
+    .workout-title {
+      font-family: Georgia, "Palatino Linotype", "Book Antiqua", Palatino, serif;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      font-size: 32px;
+    }
+
+    .day-quote {
+      border-left: 2px solid var(--accent);
+      padding-left: 12px;
+      font-family: Georgia, "Palatino Linotype", serif;
+    }
+
+    .quote-author {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      text-transform: uppercase;
+      font-size: 9.5px;
+      letter-spacing: 0.14em;
+    }
+
+    .fluid-surface,
+    .stats-strip {
+      border-top: 1px solid rgba(var(--accent-rgb), 0.45);
+      border-bottom: 1px solid rgba(var(--accent-rgb), 0.45);
+    }
+
+    .primary-btn,
+    .set-check-btn {
+      border-radius: 4px;
+      clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+    }
+
+    /* ==========================================================================
+       INTRO CINEMATOGRÁFICA — MANAZONE (YAMI FULL-SCREEN)
+       ========================================================================== */
+    .intro-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: #050508;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: calc(11vh + env(safe-area-inset-top, 0px)) 28px 28px;
+      text-align: center;
+      overflow: hidden;
+      cursor: pointer;
+      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .intro-overlay.leaving {
+      opacity: 0;
+      transform: scale(1.04);
+      pointer-events: none;
+    }
+
+    .intro-overlay.gone {
+      display: none;
+    }
+
+    .intro-bg-img {
+      position: absolute;
+      inset: -4%;
+      width: 108%;
+      height: 108%;
+      object-fit: cover;
+      object-position: center bottom;
+      transform: scale(1.10) translate3d(0, 1.5%, 0);
+      animation: introBgSettle 3.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      z-index: 0;
+    }
+
+    .intro-smoke {
+      position: absolute;
+      inset: -20%;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at 30% 40%, rgba(168, 85, 247, 0.16) 0%, transparent 55%),
+        radial-gradient(ellipse at 72% 28%, rgba(var(--accent-rgb), 0.14) 0%, transparent 50%);
+      mix-blend-mode: screen;
+      animation: introSmokeDrift 3.6s ease-in-out forwards;
+    }
+
+    .intro-bg-vignette {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(5, 5, 10, 0.62) 0%, rgba(5, 5, 10, 0.22) 38%, rgba(5, 5, 10, 0.12) 72%, rgba(5, 5, 10, 0.55) 100%);
+      z-index: 1;
+    }
+
+    .intro-content {
+      position: relative;
+      z-index: 2;
+      max-width: 340px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .intro-kicker {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.34em;
+      padding-left: 0.34em;
+      text-transform: uppercase;
+      color: rgba(246, 246, 249, 0.68);
+      opacity: 0;
+      animation: introFadeIn 0.7s ease 0.15s forwards;
+    }
+
+    .intro-line {
+      width: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      box-shadow: 0 0 12px var(--accent);
+      animation: introLineExpand 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.25s forwards;
+    }
+
+    .intro-quote {
+      font-family: Georgia, "Palatino Linotype", "Book Antiqua", Palatino, serif;
+      font-size: 23px;
+      font-weight: 700;
+      line-height: 1.32;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+      text-shadow: 0 3px 24px rgba(0, 0, 0, 0.92), 0 0 22px rgba(var(--accent-rgb), 0.35);
+      opacity: 0;
+      transform: translateY(10px);
+      animation: introQuoteIn 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.35s forwards;
+    }
+
+    .intro-author {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--accent);
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.95);
+      opacity: 0;
+      animation: introFadeIn 0.75s ease 0.75s forwards;
+    }
+
+    @keyframes introBgSettle {
+      0% { transform: scale(1.10) translate3d(0, 1.5%, 0); filter: brightness(0.75) contrast(1.12); }
+      100% { transform: scale(1) translate3d(0, 0, 0); filter: brightness(1) contrast(1.04); }
+    }
+
+    @keyframes introSmokeDrift {
+      0% { opacity: 0.2; transform: translate3d(-4%, 3%, 0) scale(1); }
+      100% { opacity: 0.9; transform: translate3d(4%, -4%, 0) scale(1.12); }
+    }
+
+    @keyframes introQuoteIn {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes introLineExpand {
+      to { width: 110px; }
+    }
+
+    @keyframes introFadeIn {
+      to { opacity: 1; }
+    }
+
+    /* ==========================================================================
+       ANIMAÇÃO DE VITÓRIA TEMATIZADA AO FINALIZAR O TREINO
+       ========================================================================== */
+    .victory-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: radial-gradient(circle at 50% 50%, rgba(var(--accent-rgb), 0.22) 0%, rgba(5, 5, 10, 0.94) 68%);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 32px;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow: hidden;
+    }
+
+    .victory-overlay.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .victory-fx {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .victory-overlay[data-vtheme="black-clover"].show .victory-fx::before {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: -20%;
+      width: 140%;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, #ffffff, var(--accent), transparent);
+      box-shadow: 0 0 28px 6px rgba(var(--accent-rgb), 0.9);
+      transform: translateY(-50%) rotate(-24deg) scaleX(0);
+      animation: vicSlash 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .victory-overlay[data-vtheme="bleach"].show .victory-fx::before {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 300px;
+      height: 300px;
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(var(--accent-rgb), 0.5) 0%, transparent 60%);
+      transform: translate(-50%, -50%) scale(0.2);
+      opacity: 0;
+      animation: vicBurst 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .victory-overlay[data-vtheme="inazuma-eleven"].show .victory-fx::before {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 240px;
+      height: 240px;
+      border-radius: 999px;
+      border: 2px solid var(--accent);
+      box-shadow: 0 0 36px var(--accent), inset 0 0 24px rgba(var(--accent-rgb), 0.4);
+      transform: translate(-50%, -50%) scale(0.2);
+      opacity: 0;
+      animation: vicRing 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .victory-overlay[data-vtheme="haikyuu"].show .victory-fx::before {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 300px;
+      height: 300px;
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(var(--accent-rgb), 0.55) 0%, transparent 65%);
+      transform: translate(-50%, -50%) scale(0.15);
+      opacity: 0;
+      animation: vicBurst 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .victory-overlay[data-vtheme="hunter-x-hunter"].show .victory-fx::before {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 260px;
+      height: 260px;
+      border-radius: 999px;
+      border: 1.5px solid var(--accent);
+      box-shadow: 0 0 42px 8px rgba(var(--accent-rgb), 0.55);
+      transform: translate(-50%, -50%) scale(0.25);
+      opacity: 0;
+      animation: vicRing 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .victory-card {
+      position: relative;
+      z-index: 2;
+      max-width: 340px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .victory-kicker {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--accent);
+      text-shadow: 0 0 18px rgba(var(--accent-rgb), 0.8);
+    }
+
+    .victory-quote {
+      font-family: Georgia, "Palatino Linotype", "Book Antiqua", Palatino, serif;
+      font-size: 23px;
+      font-weight: 700;
+      line-height: 1.32;
+      color: #ffffff;
+      text-shadow: 0 3px 22px rgba(0, 0, 0, 0.9);
+    }
+
+    .victory-author {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: rgba(246, 246, 249, 0.72);
+    }
+
+    .victory-line {
+      width: 110px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    }
+
+    .victory-meta {
+      font-size: 12px;
+      color: rgba(246, 246, 249, 0.78);
+      letter-spacing: 0.04em;
+    }
+
+    /* ==========================================================================
+       GUIA VISUAL ANIMADO DE EXERCÍCIO (100% OFFLINE — SVG BIOMECÂNICO)
+       ========================================================================== */
+    .guide-stage {
+      position: relative;
+      width: 100%;
+      height: 176px;
+      border-radius: 16px;
+      background: radial-gradient(circle at 50% 55%, rgba(var(--accent-rgb), 0.14) 0%, rgba(5, 5, 10, 0.78) 72%);
+      border: 1px solid rgba(var(--accent-rgb), 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .guide-svg {
+      width: 220px;
+      height: 150px;
+      overflow: visible;
+    }
+
+    .g-bench { stroke: rgba(255, 255, 255, 0.25); stroke-width: 3; stroke-linecap: round; fill: none; }
+    .g-body { stroke: #f6f6f9; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+    .g-head { fill: none; stroke: #f6f6f9; stroke-width: 3; }
+    .g-bar { stroke: var(--accent); stroke-width: 4.5; stroke-linecap: round; filter: drop-shadow(0 0 8px rgba(var(--accent-rgb), 0.85)); }
+    .g-guide-arrow { stroke: rgba(var(--accent-rgb), 0.55); stroke-width: 1.5; stroke-dasharray: 4 4; fill: none; }
+
+    .guide-phase {
+      position: absolute;
+      bottom: 8px;
+      right: 12px;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .g-anim-press { animation: gPress 2.6s ease-in-out infinite; transform-origin: 110px 85px; }
+    .g-anim-ohp { animation: gOhp 2.6s ease-in-out infinite; }
+    .g-anim-lat-l { animation: gLatL 2.6s ease-in-out infinite; transform-origin: 100px 66px; }
+    .g-anim-lat-r { animation: gLatR 2.6s ease-in-out infinite; transform-origin: 120px 66px; }
+    .g-anim-pull { animation: gPull 2.6s ease-in-out infinite; }
+    .g-anim-row { animation: gRow 2.6s ease-in-out infinite; }
+    .g-anim-curl { animation: gCurl 2.4s ease-in-out infinite; transform-origin: 108px 78px; }
+    .g-anim-squat { animation: gSquat 2.8s ease-in-out infinite; }
+    .g-anim-hinge { animation: gHinge 2.8s ease-in-out infinite; transform-origin: 105px 96px; }
+    .g-anim-legext { animation: gLegExt 2.4s ease-in-out infinite; transform-origin: 118px 86px; }
+    .g-anim-calf { animation: gCalf 2.0s ease-in-out infinite; }
+    .g-anim-hip { animation: gHip 2.6s ease-in-out infinite; transform-origin: 85px 110px; }
+    .g-anim-core { animation: gCore 2.6s ease-in-out infinite; transform-origin: 105px 104px; }
+
+    @keyframes gPress { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-28px); } }
+    @keyframes gOhp { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-30px); } }
+    @keyframes gLatL { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(72deg); } }
+    @keyframes gLatR { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-72deg); } }
+    @keyframes gPull { 0%, 100% { transform: translateY(-26px); } 50% { transform: translateY(12px); } }
+    @keyframes gRow { 0%, 100% { transform: translateX(26px); } 50% { transform: translateX(-10px); } }
+    @keyframes gCurl { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-105deg); } }
+    @keyframes gSquat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(28px); } }
+    @keyframes gHinge { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(52deg); } }
+    @keyframes gLegExt { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-68deg); } }
+    @keyframes gCalf { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-16px); } }
+    @keyframes gHip { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-26deg); } }
+    @keyframes gCore { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-42deg); } }
+
+    .guide-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .guide-tag {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(var(--accent-rgb), 0.14);
+      border: 1px solid rgba(var(--accent-rgb), 0.34);
+      color: #ffffff;
+    }
+
+    .guide-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .guide-list li {
+      font-size: 13px;
+      line-height: 1.45;
+      color: rgba(246, 246, 249, 0.88);
+      padding-left: 14px;
+      position: relative;
+    }
+
+    .guide-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 7px;
+      width: 5px;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--accent);
+    }
+
+    .guide-note {
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--muted);
+      padding-top: 10px;
+      border-top: 1px solid var(--hairline);
+      margin-bottom: 14px;
+    }
+
+    @keyframes vicSlash {
+      0% { transform: translateY(-50%) rotate(-24deg) scaleX(0); opacity: 1; }
+      60% { transform: translateY(-50%) rotate(-24deg) scaleX(1); opacity: 1; }
+      100% { transform: translateY(-50%) rotate(-24deg) scaleX(1.1); opacity: 0; }
+    }
+
+    @keyframes vicBurst {
+      0% { transform: translate(-50%, -50%) scale(0.15); opacity: 0.95; }
+      100% { transform: translate(-50%, -50%) scale(1.7); opacity: 0; }
+    }
+
+    @keyframes vicRing {
+      0% { transform: translate(-50%, -50%) scale(0.2); opacity: 0.95; }
+      100% { transform: translate(-50%, -50%) scale(1.9); opacity: 0; }
+    }
   </style>
 </head>
 <body>
+  <!-- ======================================================================
+       INTRO CINEMATOGRÁFICA DE ABERTURA (MANAZONE)
+       ====================================================================== -->
+  <div class="intro-overlay" id="introOverlay" onclick="dismissIntro()" aria-label="Intro ManaZone">
+    <img class="intro-bg-img" src="./intro-yami.jpg" alt="" />
+    <div class="intro-smoke"></div>
+    <div class="intro-bg-vignette"></div>
+    <div class="intro-content">
+      <div class="intro-kicker">ManaZone</div>
+      <div class="intro-line"></div>
+      <div class="intro-quote">“Supere seus limites aqui e agora!<br/>Você não tem outra opção.”</div>
+      <div class="intro-author">— Yami Sukehiro</div>
+    </div>
+  </div>
+
   <!-- ======================================================================
        FUNDO FULL-SCREEN (CROSSFADE + KEN BURNS + SCRIM + PARTÍCULAS CANVAS)
        ====================================================================== -->
@@ -1582,6 +2077,7 @@
       <div class="bg-fallback" id="bgFallB"></div>
       <img class="bg-photo hidden-img" id="bgImgB" alt="" />
     </div>
+    <div class="bg-aura-glow"></div>
     <div class="bg-scrim" id="bgScrim"></div>
     <canvas id="bgCanvas"></canvas>
   </div>
@@ -1591,10 +2087,6 @@
        ====================================================================== -->
   <div class="app-shell">
     <header class="top-header">
-      <div class="brand-col">
-        <div class="brand-title">ManaZone</div>
-        <div class="brand-art-name" id="headerArtName">Black Clover · Atmosférico</div>
-      </div>
       <div class="header-actions">
         <button class="session-pill num" id="sessionPill" onclick="toggleSessionTimer()" title="Cronômetro da sessão (meta 35 min)">
           <span class="session-dot"></span>
@@ -1620,9 +2112,9 @@
       <section class="screen active" id="screen-treino">
         <div class="swipe-stage" id="workoutSwipeStage">
           <div class="hero-float">
+            <div class="day-quote" id="workoutQuote">“Supere os seus limites. Aqui e agora.”</div>
             <div class="hero-top">
               <div>
-                <div class="day-kicker" id="workoutKicker">BLACK CLOVER</div>
                 <div class="workout-title" id="workoutTitle">Dia 1 — Empurrar</div>
                 <div class="workout-sub" id="workoutSub">Peito, Ombro e Tríceps</div>
               </div>
@@ -1645,18 +2137,8 @@
                   <polyline points="17 8 12 3 7 8"></polyline>
                   <line x1="12" y1="3" x2="12" y2="15"></line>
                 </svg>
-                <span id="importPillTreinoTxt">Adicionar artes de Black Clover</span>
+                <span id="importPillTreinoTxt">Adicionar artes</span>
               </button>
-            </div>
-          </div>
-
-          <div class="progress-strip">
-            <div class="mech-row">
-              <span id="artBadgeLabel">Fundo atmosférico</span>
-              <span class="num" id="workoutPctLabel">0%</span>
-            </div>
-            <div class="mech-bar-track">
-              <div class="mech-bar-fill" id="workoutPctBar"></div>
             </div>
           </div>
 
@@ -1668,9 +2150,10 @@
 
       <!-- ==================== ABA 2: ESTEIRA (KAZE GA & MOB) ==================== -->
       <section class="screen" id="screen-esteira">
+        <div class="day-quote" id="runQuote" style="margin-top:12px;">“Você gosta de correr?”</div>
         <div class="pill-tabs">
-          <button class="pill-tab active" id="runThemeKaze" onclick="setRunTheme('kaze')">Kaze ga</button>
-          <button class="pill-tab" id="runThemeMob" onclick="setRunTheme('mob')">Mob Psycho 100</button>
+          <button class="pill-tab active" id="runThemeKaze" onclick="setRunTheme('kaze')">Ritmo</button>
+          <button class="pill-tab" id="runThemeMob" onclick="setRunTheme('mob')">100%</button>
         </div>
 
         <div class="import-pill-wrap" id="importPillEsteira">
@@ -1720,13 +2203,8 @@
       <!-- ==================== ABA 3: HISTÓRICO (BOTAFOGO) ==================== -->
       <section class="screen" id="screen-historico">
         <div class="hero-float">
-          <div class="day-kicker" style="color:#ffffff;">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
-              <polygon points="12,2 14.9,8.8 22,9.3 16.6,14 18.2,21 12,17.2 5.8,21 7.4,14 2,9.3 9.1,8.8"/>
-            </svg>
-            <span>BOTAFOGO · ESTRELA SOLITÁRIA</span>
-          </div>
-          <div class="workout-title">Histórico Alvinegro</div>
+          <div class="day-quote" id="histQuote">“A Estrela Solitária nunca se apaga.” <span class="quote-author">— Botafogo</span></div>
+          <div class="workout-title">Histórico</div>
           <div class="workout-sub" id="histSubLabel">Sessões salvas offline no seu aparelho</div>
           <div class="import-pill-wrap" id="importPillHist" style="justify-content:flex-start;">
             <button class="import-pill" onclick="triggerMultiUpload()">
@@ -1816,6 +2294,18 @@
     <input type="file" id="artFileInput" accept="image/*" multiple style="display:none" />
     <input type="file" id="jsonFileInput" accept="application/json,.json" style="display:none" />
     <div class="toast" id="toast"></div>
+
+    <!-- Animação de Vitória Tematizada -->
+    <div class="victory-overlay" id="victoryOverlay" onclick="dismissVictory()" aria-label="Treino concluído">
+      <div class="victory-fx"></div>
+      <div class="victory-card">
+        <div class="victory-kicker" id="victoryKicker">TREINO CONCLUÍDO</div>
+        <div class="victory-line"></div>
+        <div class="victory-quote" id="victoryQuote"></div>
+        <div class="victory-author" id="victoryAuthor"></div>
+        <div class="victory-meta num" id="victoryMeta"></div>
+      </div>
+    </div>
   </div>
 
   <!-- Manifesto gerado automaticamente com todas as imagens locais de www/artes/* -->
@@ -1904,42 +2394,106 @@
          ====================================================================== */
       var THEMES = {
         'black-clover': {
-          id: 'black-clover', label: 'Black Clover', kicker: 'BLACK CLOVER · ANTIMAGIA',
+          id: 'black-clover', label: 'Black Clover',
+          quotes: [
+            { text: 'Supere os seus limites. Aqui e agora.', author: 'Yami Sukehiro' },
+            { text: 'Não desistir é a minha magia!', author: 'Asta' },
+            { text: 'Não existe vergonha em ser fraco. A vergonha é permanecer fraco.', author: 'Fuegoleon Vermillion' },
+            { text: 'Mesmo sem talento, eu vou compensar com esforço absoluto.', author: 'Asta' },
+            { text: 'Se você não queimar tudo o que tem, nunca vai chegar ao topo.', author: 'Mereoleona Vermillion' },
+            { text: 'Enquanto eu estiver de pé, ainda não acabou.', author: 'Magna Swing' }
+          ],
           accent: '#ef4444', rgb: '239, 68, 68', text: '#ffffff', particle: 'slashes',
           fallback: 'radial-gradient(circle at 68% 22%, rgba(239,68,68,0.34), transparent 54%), radial-gradient(circle at 22% 72%, rgba(88,28,135,0.28), transparent 55%), linear-gradient(160deg, #090507 0%, #1c060c 52%, #050508 100%)'
         },
         'bleach': {
-          id: 'bleach', label: 'Bleach', kicker: 'BLEACH · REIATSU',
+          id: 'bleach', label: 'Bleach',
+          quotes: [
+            { text: 'Abandone o medo. Olhe para frente e avance.', author: 'Zangetsu' },
+            { text: 'Se eu não empunhar a espada, não posso proteger ninguém.', author: 'Ichigo Kurosaki' },
+            { text: 'A diferença entre o rei e o cavalo é o instinto de continuar avançando.', author: 'Hollow Ichigo' },
+            { text: 'Um guerreiro não chora pelo peso — ele fica mais forte para carregá-lo.', author: 'Kenpachi Zaraki' },
+            { text: 'Não existe nada mais afiado do que a determinação de quem não recua.', author: 'Byakuya Kuchiki' },
+            { text: 'Caia quantas vezes for preciso, mas levante mais forte em todas elas.', author: 'Renji Abarai' }
+          ],
           accent: '#f43f5e', rgb: '244, 63, 94', text: '#ffffff', particle: 'embers',
           fallback: 'radial-gradient(circle at 58% 20%, rgba(244,63,94,0.30), transparent 50%), radial-gradient(circle at 25% 65%, rgba(49,46,129,0.34), transparent 56%), linear-gradient(165deg, #060714 0%, #161029 52%, #050508 100%)'
         },
         'inazuma-eleven': {
-          id: 'inazuma-eleven', label: 'Inazuma Eleven', kicker: 'INAZUMA ELEVEN · HISSATSU',
+          id: 'inazuma-eleven', label: 'Inazuma Eleven',
+          quotes: [
+            { text: 'Nunca desista até o apito final!', author: 'Endou Mamoru' },
+            { text: 'O treino de hoje é o milagre de amanhã.', author: 'Endou Mamoru' },
+            { text: 'Quanto mais difícil o desafio, mais forte a gente fica.', author: 'Gouenji Shuuya' },
+            { text: 'Não olhe para o placar — olhe para o próximo passo.', author: 'Kidou Yuuto' },
+            { text: 'A verdadeira força nasce quando você ultrapassa o cansaço.', author: 'Fubuki Shirou' },
+            { text: 'Quem treina até o limite não conhece o impossível.', author: 'Endou Mamoru' }
+          ],
           accent: '#38bdf8', rgb: '56, 189, 248', text: '#04121b', particle: 'bolts',
           fallback: 'radial-gradient(circle at 65% 22%, rgba(56,189,248,0.32), transparent 52%), radial-gradient(circle at 24% 68%, rgba(250,204,21,0.22), transparent 50%), linear-gradient(160deg, #050a14 0%, #0b1b30 52%, #050508 100%)'
         },
         'haikyuu': {
-          id: 'haikyuu', label: 'Haikyuu!!', kicker: 'HAIKYUU!! · KARASUNO',
+          id: 'haikyuu', label: 'Haikyuu!!',
+          quotes: [
+            { text: 'A vista do topo só existe para quem continua subindo.', author: 'Shoyo Hinata' },
+            { text: 'Hoje você é o perdedor. E amanhã, o que vai ser?', author: 'Tobio Kageyama' },
+            { text: 'O talento é algo que você faz florescer; o instinto é algo que você lapida.', author: 'Toru Oikawa' },
+            { text: 'Não precisamos de memórias — precisamos do próximo ponto.', author: 'Shinsuke Kita' },
+            { text: 'Se você acha que atingiu o limite, dê mais um salto.', author: 'Kotaro Bokuto' },
+            { text: 'A constância diária vence qualquer explosão momentânea.', author: 'Shinsuke Kita' }
+          ],
           accent: '#f97316', rgb: '249, 115, 22', text: '#1a0802', particle: 'feathers',
           fallback: 'radial-gradient(circle at 60% 22%, rgba(249,115,22,0.34), transparent 54%), radial-gradient(circle at 24% 72%, rgba(51,65,85,0.34), transparent 55%), linear-gradient(160deg, #100805 0%, #271207 52%, #050508 100%)'
         },
         'hunter-x-hunter': {
-          id: 'hunter-x-hunter', label: 'Hunter x Hunter', kicker: 'HUNTER X HUNTER · NEN',
+          id: 'hunter-x-hunter', label: 'Hunter x Hunter',
+          quotes: [
+            { text: 'O potencial humano para evoluir não tem limites.', author: 'Isaac Netero' },
+            { text: 'Se quiser ficar forte de verdade, nunca pare de treinar o básico.', author: 'Biscuit Krueger' },
+            { text: 'Não importa o quão alto seja o muro, eu vou atravessá-lo.', author: 'Gon Freecss' },
+            { text: 'Quando o corpo pede para parar, é a mente que decide continuar.', author: 'Killua Zoldyck' },
+            { text: 'A gratidão pelo treino transforma dor em poder.', author: 'Isaac Netero' },
+            { text: 'Cada repetição bem feita constrói uma armadura invisível.', author: 'Wing' }
+          ],
           accent: '#10b981', rgb: '16, 185, 129', text: '#031d13', particle: 'aura',
           fallback: 'radial-gradient(circle at 55% 22%, rgba(16,185,129,0.34), transparent 54%), radial-gradient(circle at 22% 72%, rgba(13,148,136,0.28), transparent 54%), linear-gradient(160deg, #04100b 0%, #08291d 52%, #050508 100%)'
         },
         'kaze-ga': {
-          id: 'kaze-ga', label: 'Kaze ga', kicker: 'KAZE GA TSUYOKU · HAKONE',
+          id: 'kaze-ga', label: 'Kaze ga',
+          quotes: [
+            { text: 'Você gosta de correr?', author: 'Haiji Kiyose' },
+            { text: 'Correr não é sobre ser rápido — é sobre ser forte.', author: 'Haiji Kiyose' },
+            { text: 'Não pense no que falta. Apenas coloque um pé na frente do outro.', author: 'Kakeru Kurahara' },
+            { text: 'O vento fica mais forte justamente para quem está subindo.', author: 'Haiji Kiyose' },
+            { text: 'O ritmo constante vence a pressa em qualquer distância.', author: 'Kakeru Kurahara' },
+            { text: 'Quando a respiração acerta, o corpo encontra um novo fôlego.', author: 'Musa Kamala' }
+          ],
           accent: '#38bdf8', rgb: '56, 189, 248', text: '#04121b', particle: 'wind',
           fallback: 'radial-gradient(circle at 52% 20%, rgba(56,189,248,0.34), transparent 54%), radial-gradient(circle at 80% 70%, rgba(14,165,233,0.20), transparent 50%), linear-gradient(165deg, #040d16 0%, #0b2438 52%, #050508 100%)'
         },
         'mob-psycho': {
-          id: 'mob-psycho', label: 'Mob Psycho 100', kicker: 'MOB PSYCHO 100 · ESPER',
+          id: 'mob-psycho', label: 'Mob Psycho 100',
+          quotes: [
+            { text: 'Se quiser mudar, comece mexendo o próprio corpo.', author: 'Shigeo Kageyama' },
+            { text: 'Não importa quão devagar você vá — continuar correndo já é vitória!', author: 'Musashi Goda' },
+            { text: 'Fight! On! Dê mais um passo além do que você achou possível!', author: 'Clube de Melhoria Corporal' },
+            { text: 'Você é o protagonista da sua própria evolução.', author: 'Arataka Reigen' },
+            { text: 'Músculos não mentem: cada gota de suor fica com você.', author: 'Musashi Goda' },
+            { text: 'O verdadeiro poder vem do esforço que ninguém vê.', author: 'Shigeo Kageyama' }
+          ],
           accent: '#a855f7', rgb: '168, 85, 247', text: '#ffffff', particle: 'bolts',
           fallback: 'radial-gradient(circle at 50% 22%, rgba(168,85,247,0.38), transparent 54%), radial-gradient(circle at 25% 70%, rgba(217,70,239,0.22), transparent 52%), linear-gradient(160deg, #0b0514 0%, #220b38 52%, #050508 100%)'
         },
         'botafogo': {
-          id: 'botafogo', label: 'Botafogo', kicker: 'BOTAFOGO · ESTRELA SOLITÁRIA',
+          id: 'botafogo', label: 'Botafogo',
+          quotes: [
+            { text: 'A Estrela Solitária nunca se apaga.', author: 'Botafogo' },
+            { text: 'Não se compara.', author: 'Torcida Alvinegra' },
+            { text: 'É tempo de Botafogo.', author: 'Estrela Solitária' },
+            { text: 'Quem carrega a estrela no peito nunca abaixa a cabeça.', author: 'Nilton Santos' },
+            { text: 'Tradição se constrói todos os dias, passo a passo.', author: 'Garrincha' },
+            { text: 'Glorioso é quem não desiste quando tudo parece difícil.', author: 'Estrela Solitária' }
+          ],
           accent: '#e4e4e7', rgb: '228, 228, 231', text: '#09090b', particle: 'stars',
           fallback: 'radial-gradient(circle at 50% 20%, rgba(255,255,255,0.18), transparent 52%), linear-gradient(180deg, #16161b 0%, #050508 100%)'
         }
@@ -2122,7 +2676,11 @@
         return {
           activeDay: 0,
           activeArtByTheme: {},
-          scrimPct: 56,
+          scrimPct: 28,
+          uiVersion: 2,
+          quoteWeek: 0,
+          weekDaysDone: [],
+          dayThemes: DAY_THEME_IDS.slice(),
           autoRotate: false,
           runTheme: 'kaze',
           hasSwipedOnce: false,
@@ -2141,7 +2699,16 @@
             var p = JSON.parse(raw);
             if (p && Array.isArray(p.days) && p.days.length === 5) {
               if (!p.activeArtByTheme) p.activeArtByTheme = {};
-              if (typeof p.scrimPct !== 'number') p.scrimPct = 56;
+              if (!p.uiVersion || p.uiVersion < 2) {
+                p.scrimPct = 28;
+                p.uiVersion = 2;
+              } else if (typeof p.scrimPct !== 'number') {
+                p.scrimPct = 28;
+              }
+              if (typeof p.quoteWeek !== 'number') p.quoteWeek = 0;
+              if (!Array.isArray(p.weekDaysDone)) p.weekDaysDone = [];
+              if (!Array.isArray(p.dayThemes) || p.dayThemes.length !== 5) p.dayThemes = DAY_THEME_IDS.slice();
+              if (!p.visualStyle) p.visualStyle = 'grimoire';
               if (typeof p.autoRotate !== 'boolean') p.autoRotate = false;
               if (!p.runConfig) p.runConfig = defaultState().runConfig;
               if (!Array.isArray(p.history)) p.history = [];
@@ -2316,10 +2883,28 @@
       /* ======================================================================
          TEMA ATIVO, CROSSFADE 0.9s & SCRIM
          ====================================================================== */
+      function shuffleDayThemes(prev) {
+        var base = Array.isArray(prev) && prev.length === 5 ? prev.slice() : DAY_THEME_IDS.slice();
+        var arr = base.slice();
+        for (var tries = 0; tries < 6; tries++) {
+          for (var i = arr.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1));
+            var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+          }
+          if (arr.some(function (t, idx) { return t !== base[idx]; })) break;
+        }
+        return arr;
+      }
+
+      function getDayThemeId(dayIdx) {
+        var list = (state && Array.isArray(state.dayThemes) && state.dayThemes.length === 5) ? state.dayThemes : DAY_THEME_IDS;
+        return list[dayIdx] || DAY_THEME_IDS[dayIdx] || 'black-clover';
+      }
+
       function getActiveThemeId() {
         if (activeTab === 'esteira') return state.runTheme === 'mob' ? 'mob-psycho' : 'kaze-ga';
         if (activeTab === 'historico') return 'botafogo';
-        return DAY_THEME_IDS[state.activeDay] || 'black-clover';
+        return getDayThemeId(state.activeDay);
       }
 
       function getActiveTheme() { return THEMES[getActiveThemeId()] || THEMES['black-clover']; }
@@ -2341,12 +2926,19 @@
       }
 
       function applyScrim() {
-        var op = Math.max(0.30, Math.min(0.85, (state.scrimPct || 56) / 100));
+        var op = Math.max(0.10, Math.min(0.75, (state.scrimPct || 28) / 100));
         var scrimEl = document.getElementById('bgScrim');
         if (scrimEl) {
           scrimEl.style.background =
-            'linear-gradient(180deg, rgba(5,5,8,' + (op * 0.45).toFixed(2) + ') 0%, rgba(5,5,8,' + (op * 0.28).toFixed(2) + ') 24%, rgba(5,5,8,' + (op * 0.76).toFixed(2) + ') 58%, rgba(5,5,8,' + Math.min(0.96, op + 0.24).toFixed(2) + ') 100%)';
+            'linear-gradient(180deg, rgba(5,5,8,' + (op * 0.25).toFixed(2) + ') 0%, rgba(5,5,8,' + (op * 0.14).toFixed(2) + ') 32%, rgba(5,5,8,' + (op * 0.62).toFixed(2) + ') 68%, rgba(5,5,8,' + Math.min(0.86, op + 0.18).toFixed(2) + ') 100%)';
         }
+      }
+
+      function formatThemeQuoteHtml(theme) {
+        if (!theme || !Array.isArray(theme.quotes) || !theme.quotes.length) return '';
+        var idx = (state.quoteWeek || 0) % theme.quotes.length;
+        var q = theme.quotes[idx];
+        return '“' + escHtml(q.text) + '” <span class="quote-author">— ' + escHtml(q.author) + '</span>';
       }
 
       function applyActiveBackground(withCrossfade) {
@@ -2360,23 +2952,23 @@
         document.documentElement.style.setProperty('--accent-rgb', col.rgb);
         document.documentElement.style.setProperty('--accent-text', col.text);
 
-        var hName = document.getElementById('headerArtName');
-        if (hName) hName.textContent = art ? (theme.label + ' · ' + art.name) : (theme.label + ' · Atmosférico');
-        var bLabel = document.getElementById('artBadgeLabel');
-        if (bLabel) bLabel.textContent = art ? art.name : (theme.label + ' · Fundo atmosférico');
-        var wkKicker = document.getElementById('workoutKicker');
-        if (wkKicker) wkKicker.textContent = theme.kicker;
+        var wkQuote = document.getElementById('workoutQuote');
+        if (wkQuote && activeTab === 'treino') wkQuote.innerHTML = formatThemeQuoteHtml(theme);
+        var runQ = document.getElementById('runQuote');
+        if (runQ && activeTab === 'esteira') runQ.innerHTML = formatThemeQuoteHtml(theme);
+        var histQ = document.getElementById('histQuote');
+        if (histQ && activeTab === 'historico') histQ.innerHTML = formatThemeQuoteHtml(theme);
 
         var hasArts = (themeGalleries[tId] || []).length > 0;
         var pTr = document.getElementById('importPillTreino');
         var pTrTxt = document.getElementById('importPillTreinoTxt');
         if (pTr) pTr.classList.toggle('hidden', hasArts);
-        if (pTrTxt) pTrTxt.textContent = 'Adicionar artes de ' + theme.label;
+        if (pTrTxt) pTrTxt.textContent = 'Adicionar artes';
 
         var pEs = document.getElementById('importPillEsteira');
         var pEsTxt = document.getElementById('importPillEsteiraTxt');
         if (pEs) pEs.classList.toggle('hidden', hasArts);
-        if (pEsTxt) pEsTxt.textContent = 'Adicionar artes de ' + theme.label;
+        if (pEsTxt) pEsTxt.textContent = 'Adicionar artes';
 
         var pHi = document.getElementById('importPillHist');
         if (pHi) pHi.classList.toggle('hidden', hasArts);
@@ -2476,15 +3068,46 @@
           for (var i = 0; i < particles.length; i++) {
             var p = particles[i];
             if (theme.particle === 'wind') {
-              p.x += (1.2 + p.r * 0.6) * speed;
+              p.x += (1.3 + p.r * 0.65) * speed;
               p.y += Math.sin(p.x * 0.01) * 0.25;
-              if (p.x > cW + 20) { p.x = -20; p.y = Math.random() * cH; }
+              if (p.x > cW + 24) { p.x = -24; p.y = Math.random() * cH; }
               ctx.strokeStyle = 'rgba(' + rgb + ',' + p.a + ')';
               ctx.lineWidth = 1.2;
               ctx.beginPath();
               ctx.moveTo(p.x, p.y);
-              ctx.lineTo(p.x - 22 * speed, p.y);
+              ctx.lineTo(p.x - 26 * speed, p.y);
               ctx.stroke();
+            } else if (theme.particle === 'slashes') {
+              p.x += p.vx * 1.4 * speed;
+              p.y += p.vy * 1.25 * speed;
+              if (p.y < -18) { p.y = cH + 18; p.x = Math.random() * cW; }
+              if (p.x < -18) p.x = cW + 18;
+              if (p.x > cW + 18) p.x = -18;
+              ctx.strokeStyle = 'rgba(' + rgb + ',' + (p.a * 1.15) + ')';
+              ctx.lineWidth = 1.3;
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(p.x + p.r * 5, p.y - p.r * 7);
+              ctx.stroke();
+            } else if (theme.particle === 'bolts') {
+              p.x += p.vx * 1.6 * speed;
+              p.y += p.vy * 1.4 * speed;
+              if (p.y < -18) { p.y = cH + 18; p.x = Math.random() * cW; }
+              ctx.strokeStyle = 'rgba(' + rgb + ',' + (p.a * 1.2) + ')';
+              ctx.lineWidth = 1.1;
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(p.x + 5, p.y - 6);
+              ctx.lineTo(p.x - 3, p.y - 12);
+              ctx.stroke();
+            } else if (theme.particle === 'stars') {
+              p.y += p.vy * 0.55;
+              if (p.y < -12) { p.y = cH + 12; p.x = Math.random() * cW; }
+              var twinkle = 0.4 + 0.6 * Math.abs(Math.sin(Date.now() * 0.002 + i));
+              ctx.fillStyle = 'rgba(' + rgb + ',' + (p.a * twinkle) + ')';
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, p.r * 0.9, 0, Math.PI * 2);
+              ctx.fill();
             } else {
               p.x += p.vx * speed;
               p.y += p.vy * speed;
@@ -2708,8 +3331,6 @@
         });
         var pct = totalSets ? Math.round((doneSets / totalSets) * 100) : 0;
         document.getElementById('workoutProgress').textContent = doneSets + '/' + totalSets;
-        document.getElementById('workoutPctLabel').textContent = pct + '%';
-        document.getElementById('workoutPctBar').style.width = pct + '%';
         var heroRing = document.getElementById('heroRingProg');
         if (heroRing) heroRing.style.strokeDashoffset = String(157.08 * (1 - pct / 100));
 
@@ -2753,7 +3374,10 @@
             } else {
               html += '<button class="rest-switch-btn" onclick="startRest(' + ex.restSec + ')">Iniciar ' + ex.restSec + 's</button>';
             }
+            html += '<div style="display:inline-flex;align-items:center;gap:4px;">';
+            html += '<button class="text-action-btn" onclick="openExerciseGuide(' + exIdx + ')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg><span>Guia</span></button>';
             html += '<button class="text-action-btn" onclick="openRenameSheet(' + exIdx + ')">Editar</button>';
+            html += '</div>';
             html += '</div>';
 
             var wId = 'w_' + exIdx;
@@ -2877,6 +3501,140 @@
         toast('Carga atualizada para ' + ex.weight + ' kg!');
       }
 
+      var EXERCISE_GUIDES = {
+        d1e1: { anim: 'press', muscles: ['Peitoral Superior', 'Ombro Anterior', 'Tríceps'], steps: ['Ajuste o banco entre 30° e 45°, pés firmes no chão e escápulas retraídas.', 'Desça a barra ou halteres controlando por 2–3s até a linha superior do peito.', 'Empurre de volta mantendo os cotovelos a ~45° do tronco (sem abrir demais).'], tip: 'Respiração: inspire na descida, solte o ar ao empurrar. Evite tirar os ombros do banco.' },
+        d1e2: { anim: 'ohp', muscles: ['Deltoide Anterior', 'Deltoide Lateral', 'Tríceps'], steps: ['Sente com o tronco firme e abdômen contraído, segurando os halteres na altura das orelhas.', 'Empurre para cima até quase estender totalmente os cotovelos.', 'Desça devagar mantendo os punhos alinhados acima dos cotovelos.'], tip: 'Evite arquear demais a lombar; mantenha os cotovelos levemente à frente do tronco.' },
+        d1e3: { anim: 'lat', muscles: ['Deltoide Lateral'], steps: ['Com leve flexão nos cotovelos, eleve os halteres lateralmente até a linha dos ombros.', 'Pense em levar os cotovelos para fora (não para trás) e segure 1s no topo.', 'Desça controlando sem deixar o peso despencar.'], tip: 'Evite balançar o tronco ou encolher o trapézio — prefira carga controlada.' },
+        d1e4: { anim: 'pull', muscles: ['Tríceps Braquial'], steps: ['Incline levemente o tronco, trave os cotovelos colados às costelas.', 'Estenda os braços até o final abrindo a corda na base para contrair o tríceps.', 'Retorne devagar até ~90° sem mover os ombros.'], tip: 'O único movimento deve acontecer na articulação do cotovelo.' },
+        d2e1: { anim: 'pull', muscles: ['Grande Dorsal', 'Bíceps', 'Romboides'], steps: ['Segure a barra um pouco além da largura dos ombros com o peito aberto.', 'Puxe os cotovelos para baixo e para o centro até a barra chegar na altura do queixo/clavícula.', 'Suba controlando até alongar bem as dorsais no topo.'], tip: 'Evite jogar o tronco muito para trás; puxe com os cotovelos, não com os punhos.' },
+        d2e2: { anim: 'row', muscles: ['Costas Média', 'Dorsal', 'Bíceps'], steps: ['Mantenha a coluna neutra e o peito aberto no puxador baixo.', 'Puxe o triângulo em direção ao umbigo esmagando as escápulas por 1s.', 'Estenda os braços controlando na volta sem arredondar a lombar.'], tip: 'Evite usar impulso da lombar para puxar a carga.' },
+        d2e3: { anim: 'row', muscles: ['Deltoide Posterior', 'Trapézio Médio'], steps: ['Ajuste a polia na altura do rosto (face pull) ou incline o tronco no crucifixo inverso.', 'Puxe a corda em direção à testa abrindo os cotovelos para fora.', 'Segure 1s contraindo a parte de trás dos ombros e volte devagar.'], tip: 'Priorize controle e rotação externa — carga excessiva rouba o trabalho do posterior.' },
+        d2e4: { anim: 'curl', muscles: ['Bíceps Braquial', 'Antebraço'], steps: ['Cotovelos fixos ao lado do corpo, postura firme e abdômen travado.', 'Flexione os braços subindo a carga sem jogar os cotovelos para frente.', 'Desça devagar (2–3s) até quase estender totalmente.'], tip: 'Evite balançar a lombar para iniciar a subida.' },
+        d3e1: { anim: 'squat', muscles: ['Quadríceps', 'Glúteos', 'Core'], steps: ['Pés na largura dos ombros (pontas levemente abertas), coluna neutra e peito alto.', 'Desça controlando até as coxas ficarem paralelas ou abaixo (sem tirar o calcanhar).', 'Empurre o chão com o pé inteiro mantendo os joelhos alinhados com os pés.'], tip: 'No Leg Press, não trave os joelhos no topo nem deixe a lombar sair do encosto.' },
+        d3e2: { anim: 'legext', muscles: ['Posterior de Coxa'], steps: ['Alinhe o eixo do joelho com o eixo da máquina e trave o quadril no banco.', 'Flexione os joelhos puxando o rolo com controle até o máximo da contração.', 'Retorne devagar segurando a fase excêntrica.'], tip: 'Evite levantar o quadril do banco durante a força.' },
+        d3e3: { anim: 'legext', muscles: ['Quadríceps'], steps: ['Ajuste o encosto para o joelho ficar alinhado ao eixo da máquina.', 'Estenda as pernas completamente e segure 1s no topo contraindo o quadríceps.', 'Desça controlando sem bater as placas no final.'], tip: 'Mantenha o quadril colado ao assento e evite dar trancos.' },
+        d3e4: { anim: 'calf', muscles: ['Panturrilha (Gastrocnêmio / Sóleo)'], steps: ['Apoie a ponta dos pés na plataforma e desça o calcanhar ao máximo para alongar.', 'Suba até a ponta máxima dos pés e segure 1s no topo.', 'Desça devagar por 2–3s evitando quicar no fundo.'], tip: 'Amplitude completa + pausa no alongamento valem mais do que carga alta.' },
+        d4e1: { anim: 'press', muscles: ['Peitoral Médio', 'Ombro Anterior', 'Tríceps'], steps: ['Deite com os pés firmes no chão, escápulas fechadas e leve arco natural na lombar.', 'Desça a barra/halteres até a linha média do peito com cotovelos a ~45°.', 'Empurre de volta com firmeza mantendo o controle.'], tip: 'Não quique a barra no peito.' },
+        d4e2: { anim: 'row', muscles: ['Dorsal', 'Trapézio', 'Romboides'], steps: ['Incline o tronco com coluna reta e joelhos levemente flexionados.', 'Puxe a barra em direção à parte baixa do abdômen aproximando as escápulas.', 'Desça controlando sem perder a postura da lombar.'], tip: 'Mantenha o pescoço alinhado à coluna (olhe para o chão à frente).' },
+        d4e3: { anim: 'lat', muscles: ['Deltoide Lateral'], steps: ['Eleve os halteres lateralmente com cotovelos levemente dobrados até a altura dos ombros.', 'Segure 1s no topo e desça controlando sem soltar o peso.', 'Mantenha o tronco estável durante toda a série.'], tip: 'Evite subir os ombros em direção às orelhas.' },
+        d4e4: { anim: 'curl', muscles: ['Bíceps', 'Braquial', 'Tríceps'], steps: ['Faça primeiro a rosca martelo (pegada neutra, polegares para cima) com cotovelos fixos.', 'Sem descansar, passe direto para o tríceps mantendo boa amplitude.', 'Só inicie o descanso após completar os dois exercícios.'], tip: 'Mantenha a técnica limpa mesmo com a fadiga do bi-set.' },
+        d5e1: { anim: 'hinge', muscles: ['Posterior de Coxa', 'Glúteos', 'Lombar'], steps: ['Joelhos levemente destravados, coluna totalmente reta e barra rente às coxas.', 'Empurre o quadril para trás descendo a barra até sentir alongar bem o posterior.', 'Suba contraindo glúteos e posterior sem hiperestender a lombar no topo.'], tip: 'O movimento é de dobradiça no quadril — nunca arredonde as costas.' },
+        d5e2: { anim: 'squat', muscles: ['Quadríceps', 'Glúteos'], steps: ['Apoie o peito do pé traseiro no banco e dê um passo firme à frente.', 'Desça o joelho de trás em direção ao chão mantendo o tronco levemente inclinado.', 'Empurre o chão pelo calcanhar da perna da frente para subir.'], tip: 'Mantenha o joelho da frente alinhado com a ponta do pé.' },
+        d5e3: { anim: 'hip', muscles: ['Glúteo Máximo', 'Glúteo Médio'], steps: ['Apoie a parte inferior das escápulas no banco e pés firmes no chão.', 'Empurre o quadril para cima até alinhar ombros, quadril e joelhos, segurando 1s.', 'Desça controlando mantendo o queixo levemente recolhido.'], tip: 'Evite arquear a lombar no topo — foque na contração dos glúteos.' },
+        d5e4: { anim: 'core', muscles: ['Abdômen', 'Core'], steps: ['Deitado (infra), pressione a lombar contra o chão e eleve as pernas controlando o quadril.', 'Na prancha, alinhe cabeça, tronco e quadril contraindo abdômen e glúteos.', 'Mantenha respiração contínua sem prender o ar.'], tip: 'Qualidade de contração vale mais que velocidade.' }
+      };
+
+      function buildGuideSvg(animType) {
+        if (animType === 'press') {
+          return '<svg class="guide-svg" viewBox="0 0 220 150">' +
+            '<line class="g-bench" x1="40" y1="112" x2="175" y2="112"/>' +
+            '<circle class="g-head" cx="62" cy="96" r="10"/>' +
+            '<line class="g-body" x1="74" y1="102" x2="150" y2="102"/>' +
+            '<g class="g-anim-press"><line class="g-body" x1="104" y1="100" x2="104" y2="70"/><line class="g-bar" x1="78" y1="68" x2="132" y2="68"/></g>' +
+            '</svg>';
+        }
+        if (animType === 'ohp') {
+          return '<svg class="guide-svg" viewBox="0 0 220 150">' +
+            '<line class="g-bench" x1="82" y1="126" x2="138" y2="126"/>' +
+            '<circle class="g-head" cx="110" cy="60" r="10"/>' +
+            '<line class="g-body" x1="110" y1="72" x2="110" y2="120"/>' +
+            '<g class="g-anim-ohp"><line class="g-body" x1="88" y1="78" x2="88" y2="56"/><line class="g-body" x1="132" y1="78" x2="132" y2="56"/><line class="g-bar" x1="74" y1="54" x2="146" y2="54"/></g>' +
+            '</svg>';
+        }
+        if (animType === 'lat') {
+          return '<svg class="guide-svg" viewBox="0 0 220 150">' +
+            '<circle class="g-head" cx="110" cy="42" r="10"/>' +
+            '<line class="g-body" x1="110" y1="54" x2="110" y2="104"/>' +
+            '<line class="g-body" x1="110" y1="104" x2="96" y2="138"/><line class="g-body" x1="110" y1="104" x2="124" y2="138"/>' +
+            '<g class="g-anim-lat-l"><line class="g-body" x1="100" y1="66" x2="92" y2="104"/><circle class="g-bar" cx="92" cy="106" r="4"/></g>' +
+            '<g class="g-anim-lat-r"><line class="g-body" x1="120" y1="66" x2="128" y2="104"/><circle class="g-bar" cx="128" cy="106" r="4"/></g>' +
+            '</svg>';
+        }
+        if (animType === 'pull') {
+          return '<svg class="guide-svg" viewBox="0 0 220 150">' +
+            '<line class="g-guide-arrow" x1="110" y1="14" x2="110" y2="66"/>' +
+            '<circle class="g-head" cx="110" cy="64" r="10"/>' +
+            '<line class="g-body" x1="110" y1="76" x2="110" y2="126"/>' +
+            '<g class="g-anim-pull"><line class="g-bar" x1="72" y1="48" x2="148" y2="48"/><line class="g-body" x1="86" y1="48" x2="104" y2="82"/><line class="g-body" x1="134" y1="48" x2="116" y2="82"/></g>' +
+            '</svg>';
+        }
+        if (animType === 'row') {
+          return '<svg class="guide-svg" viewBox="0 0 220 150">' +
+            '<line class="g-bench" x1="54" y1="120" x2="168" y2="120"/>' +
+            '<circle class="g-head" cx="84" cy="54" r="10"/>' +
+            '<line class="g-body" x1="84" y1="66" x2="84" y2="114"/><line class="g-body" x1="84" y1="114" x2="152" y2="114"/>' +
+            '<g class="g-anim-row"><line class="g-body" x1="86" y1="80" x2="132" y2="80"/><line class="g-bar" x1="134" y1="68" x2="134" y2="92"/></g>' +
+            '</svg>';
+        }
+        if (animType === 'curl') {
+          return '<svg class="guide-svg" viewBox="0 0 220 150">' +
+            '<circle class="g-head" cx="104" cy="38" r="10"/>' +
+            '<line class="g-body" x1="104" y1="50" x2="104" y2="102"/><line class="g-body" x1="104" y1="102" x2="96" y2="138"/><line class="g-body" x1="104" y1="102" x2="116" y2="138"/>' +
+            '<line class="g-body" x1="106" y1="58" x2="108" y2="78"/>' +
+            '<g class="g-anim-curl"><line class="g-body" x1="108" y1="78" x2="138" y2="86"/><circle class="g-bar" cx="140" cy="86" r="5"/></g>' +
+            '</svg>';
+        }
+        if (animType === 'squat') {
+          return '<svg class="guide-svg" viewBox="0 0 220 150">' +
+            '<line class="g-bench" x1="56" y1="136" x2="164" y2="136"/>' +
+            '<g class="g-anim-squat"><circle class="g-head" cx="110" cy="34" r="10"/><line class="g-bar" x1="78" y1="48" x2="142" y2="48"/><line class="g-body" x1="110" y1="46" x2="110" y2="86"/><line class="g-body" x1="110" y1="86" x2="90" y2="110"/><line class="g-body" x1="110" y1="86" x2="130" y2="110"/></g>' +
+            '</svg>';
+        }
+        if (animType === 'hinge') {
+          return '<svg class="guide-svg" viewBox="0 0 220 150">' +
+            '<line class="g-bench" x1="56" y1="138" x2="164" y2="138"/>' +
+            '<line class="g-body" x1="105" y1="96" x2="105" y2="136"/>' +
+            '<g class="g-anim-hinge"><circle class="g-head" cx="105" cy="36" r="10"/><line class="g-body" x1="105" y1="48" x2="105" y2="96"/><line class="g-body" x1="105" y1="58" x2="124" y2="94"/><circle class="g-bar" cx="126" cy="96" r="5"/></g>' +
+            '</svg>';
+        }
+        if (animType === 'legext') {
+          return '<svg class="guide-svg" viewBox="0 0 220 150">' +
+            '<line class="g-bench" x1="64" y1="96" x2="124" y2="96"/>' +
+            '<circle class="g-head" cx="76" cy="46" r="10"/>' +
+            '<line class="g-body" x1="76" y1="58" x2="76" y2="90"/><line class="g-body" x1="76" y1="90" x2="118" y2="86"/>' +
+            '<g class="g-anim-legext"><line class="g-body" x1="118" y1="86" x2="118" y2="126"/><circle class="g-bar" cx="120" cy="126" r="5"/></g>' +
+            '</svg>';
+        }
+        if (animType === 'calf') {
+          return '<svg class="guide-svg" viewBox="0 0 220 150">' +
+            '<line class="g-bench" x1="84" y1="136" x2="136" y2="136"/>' +
+            '<g class="g-anim-calf"><circle class="g-head" cx="110" cy="36" r="10"/><line class="g-body" x1="110" y1="48" x2="110" y2="126"/><line class="g-bar" x1="94" y1="128" x2="126" y2="128"/></g>' +
+            '</svg>';
+        }
+        if (animType === 'hip') {
+          return '<svg class="guide-svg" viewBox="0 0 220 150">' +
+            '<line class="g-bench" x1="48" y1="126" x2="176" y2="126"/>' +
+            '<g class="g-anim-hip"><circle class="g-head" cx="68" cy="96" r="9"/><line class="g-body" x1="78" y1="104" x2="134" y2="104"/><line class="g-body" x1="134" y1="104" x2="146" y2="126"/><circle class="g-bar" cx="112" cy="102" r="5"/></g>' +
+            '</svg>';
+        }
+        return '<svg class="guide-svg" viewBox="0 0 220 150">' +
+          '<line class="g-bench" x1="44" y1="124" x2="176" y2="124"/>' +
+          '<circle class="g-head" cx="66" cy="108" r="9"/>' +
+          '<line class="g-body" x1="76" y1="112" x2="105" y2="112"/>' +
+          '<g class="g-anim-core"><line class="g-body" x1="105" y1="112" x2="156" y2="112"/><circle class="g-bar" cx="156" cy="112" r="4"/></g>' +
+          '</svg>';
+      }
+
+      function openExerciseGuide(exIdx) {
+        var ex = state.days[state.activeDay].exercises[exIdx];
+        var g = EXERCISE_GUIDES[ex.id] || {
+          anim: 'press',
+          muscles: ['Grupo Principal'],
+          steps: ['Mantenha a postura firme e o core ativado.', 'Controle a descida (2–3s) com amplitude completa.', 'Execute a subida com firmeza sem usar impulso.'],
+          tip: 'Priorize técnica limpa antes de subir a carga.'
+        };
+        var tagsHtml = '<div class="guide-tags">' + g.muscles.map(function (m) { return '<span class="guide-tag">' + escHtml(m) + '</span>'; }).join('') + '</div>';
+        var stepsHtml = '<ul class="guide-list">' + g.steps.map(function (st) { return '<li>' + escHtml(st) + '</li>'; }).join('') + '</ul>';
+        openSheet(
+          '<div class="sheet-title">' + escHtml(ex.name) + '</div>' +
+          '<div class="guide-stage">' + buildGuideSvg(g.anim) + '<span class="guide-phase">Cadência 3-1-1</span></div>' +
+          tagsHtml +
+          stepsHtml +
+          '<div class="guide-note">' + escHtml(g.tip) + '</div>' +
+          '<button class="primary-btn" style="margin-top:0;" onclick="closeSheet()">Entendi</button>'
+        );
+      }
+
       function openRenameSheet(exIdx) {
         var ex = state.days[state.activeDay].exercises[exIdx];
         openSheet(
@@ -2917,8 +3675,48 @@
         closeSheet();
       }
 
+      var VICTORY_QUOTES = {
+        'black-clover': { text: 'Missão cumprida. Você superou o seu limite de hoje!', author: 'Yami Sukehiro' },
+        'bleach': { text: 'A batalha de hoje está vencida. Guarde a espada com orgulho.', author: 'Ichigo Kurosaki' },
+        'inazuma-eleven': { text: 'Apito final! Vitória garantida com suor até o último segundo!', author: 'Endou Mamoru' },
+        'haikyuu': { text: 'Ponto final! O treino de hoje já é vitória sua.', author: 'Shoyo Hinata' },
+        'hunter-x-hunter': { text: 'Treino concluído. Seu Nen está mais forte do que ontem.', author: 'Biscuit Krueger' }
+      };
+
+      var victoryTimer = null;
+
+      function showVictoryOverlay(themeId, durStr, volumeKg, completedWeek) {
+        var el = document.getElementById('victoryOverlay');
+        if (!el) return;
+        var vq = VICTORY_QUOTES[themeId] || VICTORY_QUOTES['black-clover'];
+        el.setAttribute('data-vtheme', themeId);
+        var qEl = document.getElementById('victoryQuote');
+        var aEl = document.getElementById('victoryAuthor');
+        var kEl = document.getElementById('victoryKicker');
+        var mEl = document.getElementById('victoryMeta');
+        if (kEl) kEl.textContent = completedWeek ? 'SEMANA COMPLETA · NOVOS TEMAS E FRASES' : 'TREINO CONCLUÍDO';
+        if (qEl) qEl.textContent = '“' + vq.text + '”';
+        if (aEl) aEl.textContent = '— ' + vq.author;
+        if (mEl) mEl.textContent = durStr + (volumeKg > 0 ? (' · ' + volumeKg + ' kg levantados') : '');
+
+        el.classList.remove('show');
+        void el.offsetWidth;
+        el.classList.add('show');
+        playBeep(784, 0.14, 'triangle');
+        safeVibrate([0, 60, 50, 120]);
+        clearTimeout(victoryTimer);
+        victoryTimer = setTimeout(dismissVictory, 3200);
+      }
+
+      function dismissVictory() {
+        var el = document.getElementById('victoryOverlay');
+        if (el) el.classList.remove('show');
+        clearTimeout(victoryTimer);
+      }
+
       function finishWorkout() {
         var day = state.days[state.activeDay];
+        var themeId = getDayThemeId(state.activeDay);
         var todayStr = new Date().toLocaleDateString('pt-BR');
         var anyChecked = day.exercises.some(function (e) { return e.sets.some(function (s) { return s.done; }); });
         var volumeKg = 0;
@@ -2938,16 +3736,29 @@
         }).join('\n');
 
         var durSec = getSessionSec();
+        var durStr = fmtClock(durSec);
+        var roundedVol = Math.round(volumeKg);
         state.history.unshift({
           id: String(Date.now()),
           ts: Date.now(),
           type: 'musculacao',
           date: todayStr,
           title: day.short + ' — ' + day.title,
-          duration: fmtClock(durSec),
-          volumeKg: Math.round(volumeKg),
+          duration: durStr,
+          volumeKg: roundedVol,
           summary: summary
         });
+        if (!Array.isArray(state.weekDaysDone)) state.weekDaysDone = [];
+        if (state.weekDaysDone.indexOf(state.activeDay) === -1) {
+          state.weekDaysDone.push(state.activeDay);
+        }
+        var completedWeek = state.weekDaysDone.length >= 5;
+        if (completedWeek) {
+          state.quoteWeek = (state.quoteWeek || 0) + 1;
+          state.weekDaysDone = [];
+          state.dayThemes = shuffleDayThemes(state.dayThemes);
+        }
+
         day.exercises.forEach(function (e) { e.sets.forEach(function (s) { s.done = false; }); });
         state.timers.sessionRunning = false;
         state.timers.sessionStartedAt = 0;
@@ -2955,8 +3766,8 @@
         clearInterval(sessionTimer);
         expandedEx = 0;
         skipRest();
-        saveState(); updateSessionUI(); renderWorkout(); renderHistory();
-        toast('Treino salvo no Histórico!');
+        saveState(); updateSessionUI(); applyActiveBackground(false); renderWorkout(); renderHistory();
+        showVictoryOverlay(themeId, durStr, roundedVol, completedWeek);
       }
 
       /* ======================================================================
@@ -3013,7 +3824,7 @@
           var pct = getMobPercent();
           ratio = pct / 100;
           clk.textContent = pct + '%';
-          kicker.textContent = pct >= 100 ? '100% — FIGHT! ON!' : 'MOB PSYCHO · ESFORÇO';
+          kicker.textContent = pct >= 100 ? '100% — LIMITE ROMPIDO' : 'ESFORÇO';
           sub.textContent = fmtClock(elapsed) + (mode === 'hiit' ? (' · ' + getHiitPhaseText()) : '');
           if (pct >= 100) clk.classList.add('mob-100');
           if (activeTab === 'esteira' && !(themeGalleries['mob-psycho'] || []).length) {
@@ -3026,7 +3837,7 @@
             var targetS = state.runConfig.targetMin * 60;
             ratio = Math.min(1, elapsed / Math.max(1, targetS));
             clk.textContent = fmtClock(Math.max(0, targetS - elapsed));
-            kicker.textContent = 'KAZE GA · META ' + state.runConfig.targetMin + 'M';
+            kicker.textContent = 'META · ' + state.runConfig.targetMin + ' MIN';
             sub.textContent = elapsed >= targetS ? 'Meta concluída!' : 'Decorrido ' + fmtClock(elapsed);
           } else if (mode === 'hiit') {
             var cyc = state.runConfig.hiitRunSec + state.runConfig.hiitWalkSec;
@@ -3039,7 +3850,7 @@
           } else {
             ratio = (elapsed % 60) / 60;
             clk.textContent = fmtClock(elapsed);
-            kicker.textContent = 'KAZE GA · LIVRE';
+            kicker.textContent = 'LIVRE';
             sub.textContent = isRunning ? 'Ritmo constante' : 'Pronto para correr';
           }
         }
@@ -3378,12 +4189,11 @@
         }
 
         openSheet(
-          '<div class="sheet-title">Galeria · ' + escHtml(theme.label) + ' (' + list.length + ')</div>' +
-          '<div class="sheet-sub">A cor dominante de cada foto é extraída automaticamente para os números, progresso e partículas.</div>' +
+          '<div class="sheet-title">Galeria (' + list.length + ')</div>' +
           gridHtml +
           '<div class="fluid-field">' +
           '<label>Escurecimento do fundo (<span id="scrimPctLbl">' + state.scrimPct + '%</span>)</label>' +
-          '<input class="fluid-range" type="range" min="30" max="85" value="' + state.scrimPct + '" oninput="updateScrimPct(this.value)" />' +
+          '<input class="fluid-range" type="range" min="10" max="75" value="' + state.scrimPct + '" oninput="updateScrimPct(this.value)" />' +
           '</div>' +
           '<div class="toggle-row">' +
           '<div><div style="font-size:13px;font-weight:600;">Troca automática (25s)</div><div style="font-size:11px;color:var(--muted);">Alterna entre as fotos deste tema</div></div>' +
@@ -3411,7 +4221,7 @@
       }
 
       function updateScrimPct(val) {
-        state.scrimPct = Math.max(30, Math.min(85, parseInt(val, 10) || 56));
+        state.scrimPct = Math.max(10, Math.min(75, parseInt(val, 10) || 28));
         var lbl = document.getElementById('scrimPctLbl');
         if (lbl) lbl.textContent = state.scrimPct + '%';
         saveState(); applyScrim();
@@ -3505,6 +4315,7 @@
       window.adjReps = adjReps;
       window.toggleSetDone = toggleSetDone;
       window.applyDoubleProgression = applyDoubleProgression;
+      window.openExerciseGuide = openExerciseGuide;
       window.openRenameSheet = openRenameSheet;
       window.confirmRename = confirmRename;
       window.finishWorkout = finishWorkout;
@@ -3529,6 +4340,17 @@
       window.triggerImportJSON = triggerImportJSON;
       window.askDeleteHistory = askDeleteHistory;
       window.confirmDeleteHistory = confirmDeleteHistory;
+      var introTimer = null;
+      function dismissIntro() {
+        var el = document.getElementById('introOverlay');
+        if (!el || el.classList.contains('leaving') || el.classList.contains('gone')) return;
+        clearTimeout(introTimer);
+        el.classList.add('leaving');
+        setTimeout(function () { el.classList.add('gone'); }, 660);
+      }
+
+      window.dismissIntro = dismissIntro;
+      window.dismissVictory = dismissVictory;
       window.closeSheet = closeSheet;
 
       window.addEventListener('resize', resizeCanvas);
@@ -3560,6 +4382,9 @@
       ensureRestInterval();
       ensureRunInterval();
       requestAnimationFrame(animateParticles);
+
+      // Fecha a intro automaticamente após 2.8s (ou antes se o usuário tocar na tela)
+      introTimer = setTimeout(dismissIntro, 2800);
 
       // Carrega IndexedDB em segundo plano sem bloquear o primeiro frame
       setTimeout(initOptionalIDB, 120);
