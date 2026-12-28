@@ -1,6 +1,6 @@
 {
-  "appId": "com.treinoexpress5d.app",
-  "appName": "Treino Express 5D",
+  "appId": "com.manazone.app",
+  "appName": "ManaZone",
   "webDir": "www",
   "bundledWebRuntime": false,
   "android": {
