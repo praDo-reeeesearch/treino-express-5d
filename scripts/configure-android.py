@@ -65,11 +65,18 @@ def apply_dark_styles():
         '    <color name="colorPrimary">#050508</color>\n'
         '    <color name="colorPrimaryDark">#050508</color>\n'
         '    <color name="colorAccent">#ef4444</color>\n'
+        "</resources>\n",
+        encoding="utf-8",
+    )
+    bg_xml = values_dir / "ic_launcher_background.xml"
+    bg_xml.write_text(
+        '<?xml version="1.0" encoding="utf-8"?>\n'
+        "<resources>\n"
         '    <color name="ic_launcher_background">#07070c</color>\n'
         "</resources>\n",
         encoding="utf-8",
     )
-    print("Dark Android colors.xml configured.")
+    print("Dark Android colors.xml and ic_launcher_background.xml configured.")
 
 
 if __name__ == "__main__":
