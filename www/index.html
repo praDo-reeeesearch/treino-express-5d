@@ -1,0 +1,3569 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#050508" />
+  <link rel="icon" type="image/png" href="./icon.png" />
+  <title>Treino Express 5D — Fluid HUD</title>
+  <style>
+    /* ==========================================================================
+       TREINO EXPRESS 5D — FLUID EDITORIAL GLASSMORPHISM HUD
+       100% Offline · Zero Dependências Externas · Renderização Imediata
+       ========================================================================== */
+    :root {
+      --bg: #050508;
+      --accent: #ef4444;
+      --accent-rgb: 239, 68, 68;
+      --accent-text: #ffffff;
+      --text: #f6f6f9;
+      --muted: rgba(246, 246, 249, 0.58);
+      --faint: rgba(246, 246, 249, 0.34);
+      --hairline: rgba(255, 255, 255, 0.08);
+      --hairline-strong: rgba(255, 255, 255, 0.16);
+      --glass-spec: rgba(255, 255, 255, 0.15);
+      --surface: rgba(12, 12, 18, 0.44);
+      --surface-tint: rgba(var(--accent-rgb), 0.06);
+      --blur: blur(26px) saturate(165%);
+      --amber: #f59e0b;
+      --danger: #ef4444;
+      --ok: #10b981;
+      --radius-lg: 26px;
+      --radius-md: 16px;
+      --safe-bottom: env(safe-area-inset-bottom, 12px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    input {
+      font: inherit;
+      color: var(--text);
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.04em;
+    }
+
+    .num-glow {
+      text-shadow: 0 0 22px rgba(var(--accent-rgb), 0.5);
+    }
+
+    @keyframes numPop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.16); color: var(--accent); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.35); }
+    }
+
+    @keyframes expandIn {
+      0% { opacity: 0; transform: translateY(-6px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    .pop {
+      animation: numPop 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* ==========================================================================
+       CAMADA DE FUNDO FULL-SCREEN (CROSSFADE 0.9s + KEN BURNS + SCRIM + CANVAS)
+       ========================================================================== */
+    .bg-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      background: #050508;
+      pointer-events: none;
+    }
+
+    .bg-slide {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity;
+    }
+
+    .bg-slide.active {
+      opacity: 1;
+    }
+
+    .bg-fallback {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .bg-photo {
+      position: absolute;
+      inset: -4%;
+      width: 108%;
+      height: 108%;
+      object-fit: cover;
+      object-position: center 22%;
+      animation: kenBurns 26s ease-in-out infinite alternate;
+      will-change: transform;
+    }
+
+    .bg-photo.hidden-img {
+      display: none;
+    }
+
+    @keyframes kenBurns {
+      0% { transform: scale(1.02) translate3d(0, 0, 0); }
+      100% { transform: scale(1.09) translate3d(-1.5%, -1.5%, 0); }
+    }
+
+    .bg-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      transition: background 0.35s ease;
+    }
+
+    #bgCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    /* ==========================================================================
+       APP SHELL & HEADER FLUTUANTE
+       ========================================================================== */
+    .app-shell {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      max-width: 520px;
+      min-height: 100vh;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: calc(96px + var(--safe-bottom));
+    }
+
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 18px 10px;
+      background: linear-gradient(180deg, rgba(5, 5, 8, 0.72) 0%, rgba(5, 5, 8, 0) 100%);
+    }
+
+    .brand-col {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text);
+    }
+
+    .brand-art-name {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 170px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .session-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 36px;
+      padding: 0 13px;
+      border-radius: 999px;
+      background: rgba(14, 14, 22, 0.48);
+      backdrop-filter: var(--blur);
+      -webkit-backdrop-filter: var(--blur);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 8px 24px rgba(0, 0, 0, 0.28);
+      font-size: 13px;
+      font-weight: 600;
+      transition: border-color 0.25s ease, color 0.25s ease, transform 0.15s ease;
+    }
+
+    .session-pill:active {
+      transform: scale(0.95);
+    }
+
+    .session-pill.running {
+      border-color: rgba(var(--accent-rgb), 0.45);
+    }
+
+    .session-pill.over {
+      border-color: rgba(245, 158, 11, 0.65);
+      color: var(--amber);
+    }
+
+    .session-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--faint);
+      transition: background 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .session-pill.running .session-dot {
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+      animation: pulseDot 1.6s ease-in-out infinite;
+    }
+
+    .session-pill.over .session-dot {
+      background: var(--amber);
+      box-shadow: 0 0 10px var(--amber);
+      animation: pulseDot 1.2s ease-in-out infinite;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(14, 14, 22, 0.48);
+      backdrop-filter: var(--blur);
+      -webkit-backdrop-filter: var(--blur);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 8px 24px rgba(0, 0, 0, 0.28);
+      color: var(--text);
+      transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.9);
+      border-color: var(--accent);
+      background: rgba(var(--accent-rgb), 0.18);
+    }
+
+    /* ==========================================================================
+       MAIN & TELAS
+       ========================================================================== */
+    .main-content {
+      flex: 1;
+      padding: 4px 16px 20px;
+    }
+
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    .swipe-stage {
+      touch-action: pan-y;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Hero flutuante direto sobre a arte */
+    .hero-float {
+      padding: 24px 2px 14px;
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .day-kicker {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      text-shadow: 0 0 18px rgba(var(--accent-rgb), 0.55);
+    }
+
+    .workout-title {
+      font-size: 31px;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 1.06;
+      color: #ffffff;
+      text-shadow: 0 4px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    .workout-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 5px;
+      letter-spacing: -0.01em;
+    }
+
+    .hero-counter {
+      position: relative;
+      width: 58px;
+      height: 58px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .hero-ring-svg {
+      position: absolute;
+      inset: 0;
+      transform: rotate(-90deg);
+    }
+
+    .hero-ring-track {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.12);
+      stroke-width: 2.5;
+    }
+
+    .hero-ring-prog {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+      filter: drop-shadow(0 0 6px rgba(var(--accent-rgb), 0.75));
+    }
+
+    .hero-counter-num {
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1;
+      color: #ffffff;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-counter-lbl {
+      font-size: 8.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      margin-top: 2px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* 5 tracinhos minimalistas (substituindo botões D1–D5) */
+    .day-dashes {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 14px;
+    }
+
+    .day-dash {
+      height: 2.5px;
+      flex: 1;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      transition: background 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .day-dash.active {
+      background: var(--accent);
+      box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.7);
+    }
+
+    .swipe-hint {
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      margin-top: 8px;
+    }
+
+    .swipe-hint.hidden {
+      display: none;
+    }
+
+    /* Pílula discreta de importação quando o tema está sem fotos */
+    .import-pill-wrap {
+      display: flex;
+      justify-content: center;
+      margin-top: 10px;
+    }
+
+    .import-pill-wrap.hidden {
+      display: none;
+    }
+
+    .import-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 30px;
+      padding: 0 14px;
+      border-radius: 999px;
+      background: rgba(var(--accent-rgb), 0.15);
+      backdrop-filter: var(--blur);
+      -webkit-backdrop-filter: var(--blur);
+      border: 1px solid rgba(var(--accent-rgb), 0.36);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+    }
+
+    .import-pill:active {
+      transform: scale(0.95);
+    }
+
+    /* Barra de progresso do treino */
+    .progress-strip {
+      margin: 8px 2px 14px;
+    }
+
+    .mech-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .mech-bar-track {
+      height: 2.5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: visible;
+      position: relative;
+    }
+
+    .mech-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(var(--accent-rgb), 0.7) 0%, var(--accent) 100%);
+      box-shadow: 0 0 14px rgba(var(--accent-rgb), 0.85);
+      transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+      position: relative;
+    }
+
+    /* ==========================================================================
+       SUPERFÍCIE LIQUID GLASS TRANSLÚCIDA (SEM CAIXAS RÍGIDAS)
+       ========================================================================== */
+    .fluid-surface {
+      border-radius: var(--radius-lg);
+      background: linear-gradient(165deg, rgba(18, 18, 28, 0.48) 0%, rgba(8, 8, 14, 0.62) 100%);
+      box-shadow:
+        inset 0 1px 0 var(--glass-spec),
+        inset 0 0 0 1px rgba(var(--accent-rgb), 0.16),
+        0 22px 48px rgba(0, 0, 0, 0.42);
+      backdrop-filter: var(--blur);
+      -webkit-backdrop-filter: var(--blur);
+      overflow: hidden;
+    }
+
+    .ex-item {
+      position: relative;
+      border-bottom: 1px solid var(--hairline);
+      transition: background 0.28s ease;
+    }
+
+    .ex-item:last-child {
+      border-bottom: none;
+    }
+
+    .ex-item.expanded {
+      background: linear-gradient(180deg, rgba(var(--accent-rgb), 0.09) 0%, rgba(var(--accent-rgb), 0.02) 100%);
+    }
+
+    .ex-item.expanded::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 14px;
+      bottom: 14px;
+      width: 2.5px;
+      border-radius: 0 4px 4px 0;
+      background: var(--accent);
+      box-shadow: 0 0 12px rgba(var(--accent-rgb), 0.85);
+    }
+
+    .ex-item.all-done .ex-name {
+      color: rgba(255, 255, 255, 0.68);
+    }
+
+    .ex-chevron {
+      color: var(--faint);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .ex-item.expanded .ex-chevron {
+      transform: rotate(180deg);
+      color: var(--accent);
+    }
+
+    .ex-body {
+      padding: 2px 16px 16px;
+      animation: expandIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .ex-head {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 15px 16px;
+      text-align: left;
+    }
+
+    .ex-head-left {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .ex-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: #ffffff;
+      line-height: 1.25;
+    }
+
+    .ex-sub-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .rest-tag {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .ex-head-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .ex-weight-mini {
+      font-size: 16px;
+      font-weight: 500;
+      color: #ffffff;
+    }
+
+    .ex-weight-mini span {
+      font-size: 10px;
+      color: var(--muted);
+      margin-left: 2px;
+      letter-spacing: 0.06em;
+    }
+
+    .ex-dots {
+      display: flex;
+      gap: 4px;
+    }
+
+    .ex-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .ex-dot.done {
+      background: var(--accent);
+      box-shadow: 0 0 8px rgba(var(--accent-rgb), 0.8);
+    }
+
+    /* Barra de ferramentas interna do exercício */
+    .ex-tools {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .rest-switch-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 999px;
+      background: rgba(var(--accent-rgb), 0.12);
+      border: 1px solid rgba(var(--accent-rgb), 0.28);
+      font-size: 11px;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .rest-switch-btn:active {
+      transform: scale(0.95);
+    }
+
+    .text-action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 4px 6px;
+    }
+
+    .text-action-btn:active {
+      color: #ffffff;
+    }
+
+    /* Controle fluido de carga */
+    .weight-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .weight-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+    }
+
+    .stepper-fluid {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .step-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--hairline-strong);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .step-circle:active {
+      background: rgba(var(--accent-rgb), 0.25);
+      border-color: var(--accent);
+      transform: scale(0.92);
+    }
+
+    .weight-big {
+      font-size: 28px;
+      font-weight: 400;
+      min-width: 78px;
+      text-align: center;
+      color: #ffffff;
+    }
+
+    .weight-big small {
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      margin-left: 2px;
+    }
+
+    /* Linhas limpas das 3 séries */
+    .set-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .set-row:last-of-type {
+      border-bottom: none;
+    }
+
+    .set-idx {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      min-width: 64px;
+      line-height: 1.25;
+    }
+
+    .set-w-tag {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0;
+      text-transform: none;
+      color: var(--accent);
+      margin-top: 2px;
+    }
+
+    .rep-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .rep-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--hairline);
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    .rep-btn:active {
+      background: rgba(255, 255, 255, 0.14);
+      transform: scale(0.9);
+    }
+
+    .rep-val {
+      font-size: 22px;
+      font-weight: 400;
+      min-width: 36px;
+      text-align: center;
+      color: #ffffff;
+    }
+
+    .rep-val small {
+      font-size: 9px;
+      color: var(--faint);
+      display: block;
+      margin-top: -2px;
+      letter-spacing: 0.08em;
+    }
+
+    .set-check-btn {
+      height: 34px;
+      min-width: 86px;
+      padding: 0 14px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--hairline-strong);
+      color: var(--text);
+      transition: all 0.2s ease;
+    }
+
+    .set-check-btn.done {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-text);
+      box-shadow: 0 0 18px rgba(var(--accent-rgb), 0.45);
+    }
+
+    /* Faixa de Progressão Dupla */
+    .dp-strip {
+      margin-top: 10px;
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(var(--accent-rgb), 0.16);
+      border: 1px solid rgba(var(--accent-rgb), 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      box-shadow: 0 0 22px rgba(var(--accent-rgb), 0.22);
+    }
+
+    .dp-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .dp-sub {
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.78);
+      margin-top: 2px;
+    }
+
+    .primary-btn {
+      width: 100%;
+      height: 48px;
+      margin-top: 16px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      box-shadow: 0 10px 28px rgba(var(--accent-rgb), 0.35);
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+
+    .primary-btn:active {
+      transform: scale(0.98);
+      opacity: 0.9;
+    }
+
+    .secondary-btn {
+      width: 100%;
+      height: 44px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid var(--hairline-strong);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .secondary-btn:active {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    /* ==========================================================================
+       ABA ESTEIRA (KAZE GA & MOB PSYCHO 100)
+       ========================================================================== */
+    .pill-tabs {
+      display: flex;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 999px;
+      background: rgba(10, 10, 15, 0.55);
+      backdrop-filter: var(--blur);
+      -webkit-backdrop-filter: var(--blur);
+      border: 1px solid var(--hairline);
+      margin-top: 8px;
+    }
+
+    .pill-tab {
+      flex: 1;
+      height: 34px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      transition: all 0.22s ease;
+    }
+
+    .pill-tab.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      box-shadow: 0 4px 16px rgba(var(--accent-rgb), 0.35);
+    }
+
+    .run-tip {
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--muted);
+      margin: 12px 4px 14px;
+    }
+
+    .run-dial-wrap {
+      padding: 22px 16px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .ring-box {
+      position: relative;
+      width: 210px;
+      height: 210px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ring-svg {
+      position: absolute;
+      inset: 0;
+      transform: rotate(-90deg);
+    }
+
+    .ring-track {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.09);
+      stroke-width: 5;
+    }
+
+    .ring-prog {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 5;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.35s linear, stroke 0.35s ease;
+      filter: drop-shadow(0 0 8px rgba(var(--accent-rgb), 0.65));
+    }
+
+    .ring-center {
+      text-align: center;
+      z-index: 2;
+    }
+
+    .ring-kicker {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .ring-clock {
+      font-size: 46px;
+      font-weight: 300;
+      line-height: 1;
+      color: #ffffff;
+    }
+
+    .ring-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    @keyframes mobPulse {
+      0%, 100% { transform: scale(1); text-shadow: 0 0 18px rgba(239, 68, 68, 0.7); }
+      50% { transform: scale(1.06); text-shadow: 0 0 32px rgba(239, 68, 68, 1); }
+    }
+
+    .mob-100 {
+      animation: mobPulse 0.8s ease-in-out infinite;
+      color: #ef4444 !important;
+    }
+
+    .run-mode-row {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+      padding: 12px 16px;
+      border-top: 1px solid var(--hairline);
+    }
+
+    .mini-chip {
+      flex: 1;
+      height: 32px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--hairline);
+    }
+
+    .mini-chip.active {
+      color: #ffffff;
+      border-color: var(--accent);
+      background: rgba(var(--accent-rgb), 0.16);
+    }
+
+    .run-config-strip {
+      padding: 10px 16px 14px;
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .run-controls {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr;
+      gap: 8px;
+      padding: 14px 16px 16px;
+      border-top: 1px solid var(--hairline);
+    }
+
+    .ctrl-btn {
+      height: 42px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid var(--hairline-strong);
+      color: var(--text);
+    }
+
+    .ctrl-btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    /* ==========================================================================
+       ABA HISTÓRICO (BOTAFOGO)
+       ========================================================================== */
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      margin-bottom: 14px;
+      padding: 16px 8px;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(165deg, rgba(18, 18, 28, 0.48) 0%, rgba(8, 8, 14, 0.62) 100%);
+      backdrop-filter: var(--blur);
+      -webkit-backdrop-filter: var(--blur);
+      box-shadow: inset 0 1px 0 var(--glass-spec), inset 0 0 0 1px var(--hairline);
+      text-align: center;
+    }
+
+    .stats-strip > div {
+      position: relative;
+    }
+
+    .stats-strip > div + div::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 18%;
+      bottom: 18%;
+      width: 1px;
+      background: var(--hairline);
+    }
+
+    .stat-val {
+      font-size: 24px;
+      font-weight: 400;
+      color: #ffffff;
+    }
+
+    .stat-lbl {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .hist-item {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .hist-item:last-child {
+      border-bottom: none;
+    }
+
+    .hist-meta {
+      font-size: 11px;
+      color: var(--accent);
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .hist-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #ffffff;
+      margin-top: 3px;
+    }
+
+    .hist-summary {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 5px;
+      line-height: 1.5;
+      white-space: pre-line;
+    }
+
+    .hist-head-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .hist-del-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--faint);
+      font-size: 16px;
+      flex-shrink: 0;
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+
+    .hist-del-btn:active {
+      color: var(--danger);
+      background: rgba(239, 68, 68, 0.16);
+    }
+
+    .ex-last-rec {
+      font-size: 11px;
+      color: var(--faint);
+      margin-top: 3px;
+    }
+
+    .empty-state {
+      padding: 28px 18px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* ==========================================================================
+       CÁPSULA FLUTUANTE DE DESCANSO + DOCK INFERIOR FLUTUANTE
+       ========================================================================== */
+    .rest-capsule {
+      position: fixed;
+      left: 50%;
+      bottom: calc(84px + var(--safe-bottom));
+      transform: translate(-50%, 24px);
+      width: calc(100% - 32px);
+      max-width: 480px;
+      z-index: 35;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 16px 13px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(12, 12, 20, 0.82);
+      backdrop-filter: var(--blur);
+      -webkit-backdrop-filter: var(--blur);
+      border: 1px solid rgba(var(--accent-rgb), 0.48);
+      box-shadow: inset 0 1px 0 var(--glass-spec), 0 14px 36px rgba(0, 0, 0, 0.58);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    }
+
+    .rest-cap-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2.5px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .rest-cap-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+      transition: width 0.35s linear;
+    }
+
+    .rest-capsule.show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(-50%, 0);
+    }
+
+    .rest-cap-left {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .rest-cap-lbl {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .rest-cap-clock {
+      font-size: 22px;
+      font-weight: 500;
+      color: #ffffff;
+    }
+
+    .rest-cap-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    .cap-btn {
+      height: 30px;
+      padding: 0 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--hairline-strong);
+      color: #ffffff;
+    }
+
+    .cap-btn:active {
+      background: rgba(var(--accent-rgb), 0.28);
+    }
+
+    .bottom-dock {
+      position: fixed;
+      left: 50%;
+      bottom: calc(14px + var(--safe-bottom));
+      transform: translateX(-50%);
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px;
+      border-radius: 999px;
+      background: rgba(12, 12, 20, 0.68);
+      backdrop-filter: var(--blur);
+      -webkit-backdrop-filter: var(--blur);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: inset 0 1px 0 var(--glass-spec), 0 16px 40px rgba(0, 0, 0, 0.58);
+    }
+
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 42px;
+      padding: 0 18px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      transition: all 0.22s ease;
+    }
+
+    .nav-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      box-shadow: 0 4px 16px rgba(var(--accent-rgb), 0.35);
+    }
+
+    /* ==========================================================================
+       BOTTOM SHEET, INPUTS FLUIDOS (UNDERLINE-ONLY) & GALERIA
+       ========================================================================== */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.62);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+
+    .sheet-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .sheet-panel {
+      width: 100%;
+      max-width: 520px;
+      max-height: 84vh;
+      overflow-y: auto;
+      padding: 12px 20px calc(22px + var(--safe-bottom));
+      border-radius: 26px 26px 0 0;
+      background: rgba(12, 12, 18, 0.92);
+      backdrop-filter: var(--blur);
+      -webkit-backdrop-filter: var(--blur);
+      border-top: 1px solid var(--hairline-strong);
+      transform: translateY(26px);
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .sheet-backdrop.open .sheet-panel {
+      transform: translateY(0);
+    }
+
+    .sheet-handle {
+      width: 38px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      margin: 0 auto 16px;
+    }
+
+    .sheet-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 12px;
+    }
+
+    .sheet-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: -6px;
+      margin-bottom: 14px;
+      line-height: 1.45;
+    }
+
+    /* Inputs fluidos sem caixa (apenas underline que brilha em --accent) */
+    .fluid-field {
+      margin-bottom: 16px;
+    }
+
+    .fluid-field label {
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .fluid-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--hairline-strong);
+      padding: 8px 2px;
+      font-size: 18px;
+      font-weight: 400;
+      color: #ffffff;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .fluid-input:focus {
+      border-bottom-color: var(--accent);
+      box-shadow: 0 2px 0 -1px var(--accent);
+    }
+
+    .fluid-textarea {
+      width: 100%;
+      min-height: 110px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--hairline-strong);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      color: var(--text);
+      outline: none;
+      resize: vertical;
+    }
+
+    .fluid-textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .fluid-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .fluid-range {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .thumb-card {
+      position: relative;
+      aspect-ratio: 3 / 4;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1.5px solid var(--hairline);
+      cursor: pointer;
+    }
+
+    .thumb-card.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 14px rgba(var(--accent-rgb), 0.55);
+    }
+
+    .thumb-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .thumb-dot {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      box-shadow: 0 0 8px rgba(0, 0, 0, 0.8);
+    }
+
+    .thumb-del {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: rgba(5, 5, 8, 0.78);
+      color: #ffffff;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .thumb-label {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 14px 6px 5px;
+      font-size: 10px;
+      font-weight: 600;
+      color: #ffffff;
+      background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.85));
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0 16px;
+    }
+
+    .toggle-btn {
+      width: 44px;
+      height: 26px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      position: relative;
+      transition: background 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .toggle-btn.on {
+      background: var(--accent);
+    }
+
+    .toggle-knob {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      background: #ffffff;
+      transition: transform 0.2s ease;
+    }
+
+    .toggle-btn.on .toggle-knob {
+      transform: translateX(18px);
+    }
+
+    .sheet-actions-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .toast {
+      position: fixed;
+      top: 66px;
+      left: 50%;
+      transform: translate(-50%, -12px);
+      z-index: 60;
+      padding: 9px 16px;
+      border-radius: 999px;
+      background: rgba(12, 12, 18, 0.9);
+      backdrop-filter: var(--blur);
+      -webkit-backdrop-filter: var(--blur);
+      border: 1px solid rgba(var(--accent-rgb), 0.45);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+  </style>
+</head>
+<body>
+  <!-- ======================================================================
+       FUNDO FULL-SCREEN (CROSSFADE + KEN BURNS + SCRIM + PARTÍCULAS CANVAS)
+       ====================================================================== -->
+  <div class="bg-stage">
+    <div class="bg-slide active" id="bgSlideA">
+      <div class="bg-fallback" id="bgFallA"></div>
+      <img class="bg-photo hidden-img" id="bgImgA" alt="" />
+    </div>
+    <div class="bg-slide" id="bgSlideB">
+      <div class="bg-fallback" id="bgFallB"></div>
+      <img class="bg-photo hidden-img" id="bgImgB" alt="" />
+    </div>
+    <div class="bg-scrim" id="bgScrim"></div>
+    <canvas id="bgCanvas"></canvas>
+  </div>
+
+  <!-- ======================================================================
+       INTERFACE PRINCIPAL
+       ====================================================================== -->
+  <div class="app-shell">
+    <header class="top-header">
+      <div class="brand-col">
+        <div class="brand-title">Treino Express 5D</div>
+        <div class="brand-art-name" id="headerArtName">Black Clover · Atmosférico</div>
+      </div>
+      <div class="header-actions">
+        <button class="session-pill num" id="sessionPill" onclick="toggleSessionTimer()" title="Cronômetro da sessão (meta 35 min)">
+          <span class="session-dot"></span>
+          <span id="sessionClock">00:00</span>
+        </button>
+        <button class="icon-btn" onclick="nextThemeArt()" aria-label="Próxima arte" title="Próxima arte">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+        <button class="icon-btn" onclick="openGallerySheet()" aria-label="Galeria e ajustes" title="Galeria e ajustes">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+            <path d="M21 15l-5-5L5 21"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- ==================== ABA 1: TREINO (SWIPE LATERAL) ==================== -->
+      <section class="screen active" id="screen-treino">
+        <div class="swipe-stage" id="workoutSwipeStage">
+          <div class="hero-float">
+            <div class="hero-top">
+              <div>
+                <div class="day-kicker" id="workoutKicker">BLACK CLOVER</div>
+                <div class="workout-title" id="workoutTitle">Dia 1 — Empurrar</div>
+                <div class="workout-sub" id="workoutSub">Peito, Ombro e Tríceps</div>
+              </div>
+              <div class="hero-counter">
+                <svg class="hero-ring-svg" width="58" height="58" viewBox="0 0 58 58">
+                  <circle class="hero-ring-track" cx="29" cy="29" r="25"></circle>
+                  <circle class="hero-ring-prog" id="heroRingProg" cx="29" cy="29" r="25" stroke-dasharray="157.08" stroke-dashoffset="157.08"></circle>
+                </svg>
+                <div class="hero-counter-num num num-glow" id="workoutProgress">0/12</div>
+                <div class="hero-counter-lbl">séries</div>
+              </div>
+            </div>
+
+            <div class="day-dashes" id="dayDashes"></div>
+            <div class="swipe-hint" id="swipeHint">Arraste para os lados para trocar o dia</div>
+            <div class="import-pill-wrap" id="importPillTreino">
+              <button class="import-pill" onclick="triggerMultiUpload()">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="17 8 12 3 7 8"></polyline>
+                  <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+                <span id="importPillTreinoTxt">Adicionar artes de Black Clover</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="progress-strip">
+            <div class="mech-row">
+              <span id="artBadgeLabel">Fundo atmosférico</span>
+              <span class="num" id="workoutPctLabel">0%</span>
+            </div>
+            <div class="mech-bar-track">
+              <div class="mech-bar-fill" id="workoutPctBar"></div>
+            </div>
+          </div>
+
+          <div class="fluid-surface" id="exerciseList"></div>
+
+          <button class="primary-btn" onclick="finishWorkout()">Finalizar Treino</button>
+        </div>
+      </section>
+
+      <!-- ==================== ABA 2: ESTEIRA (KAZE GA & MOB) ==================== -->
+      <section class="screen" id="screen-esteira">
+        <div class="pill-tabs">
+          <button class="pill-tab active" id="runThemeKaze" onclick="setRunTheme('kaze')">Kaze ga</button>
+          <button class="pill-tab" id="runThemeMob" onclick="setRunTheme('mob')">Mob Psycho 100</button>
+        </div>
+
+        <div class="import-pill-wrap" id="importPillEsteira">
+          <button class="import-pill" onclick="triggerMultiUpload()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+            <span id="importPillEsteiraTxt">Adicionar artes de Kaze ga</span>
+          </button>
+        </div>
+
+        <p class="run-tip" id="runTip"></p>
+
+        <div class="fluid-surface">
+          <div class="run-dial-wrap">
+            <div class="ring-box">
+              <svg class="ring-svg" width="210" height="210" viewBox="0 0 210 210">
+                <circle class="ring-track" cx="105" cy="105" r="96"></circle>
+                <circle class="ring-prog" id="runRingProg" cx="105" cy="105" r="96" stroke-dasharray="603.19" stroke-dashoffset="603.19"></circle>
+              </svg>
+              <div class="ring-center">
+                <div class="ring-kicker" id="runKicker">KAZE GA · LIVRE</div>
+                <div class="ring-clock num num-glow" id="runClock">00:00</div>
+                <div class="ring-sub" id="runSub">Pronto para correr</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="run-mode-row">
+            <button class="mini-chip active" id="modeLivre" onclick="setRunMode('livre')">Livre</button>
+            <button class="mini-chip" id="modeMeta" onclick="setRunMode('meta')">Meta</button>
+            <button class="mini-chip" id="modeHiit" onclick="setRunMode('hiit')">HIIT</button>
+          </div>
+
+          <div class="run-config-strip" id="runConfigStrip" style="display:none;"></div>
+
+          <div class="run-controls">
+            <button class="ctrl-btn primary" id="runToggleBtn" onclick="toggleRunTimer()">Iniciar</button>
+            <button class="ctrl-btn" onclick="openRunLogSheet()">Registrar</button>
+            <button class="ctrl-btn" onclick="resetRunTimer()">Zerar</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== ABA 3: HISTÓRICO (BOTAFOGO) ==================== -->
+      <section class="screen" id="screen-historico">
+        <div class="hero-float">
+          <div class="day-kicker" style="color:#ffffff;">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+              <polygon points="12,2 14.9,8.8 22,9.3 16.6,14 18.2,21 12,17.2 5.8,21 7.4,14 2,9.3 9.1,8.8"/>
+            </svg>
+            <span>BOTAFOGO · ESTRELA SOLITÁRIA</span>
+          </div>
+          <div class="workout-title">Histórico Alvinegro</div>
+          <div class="workout-sub" id="histSubLabel">Sessões salvas offline no seu aparelho</div>
+          <div class="import-pill-wrap" id="importPillHist" style="justify-content:flex-start;">
+            <button class="import-pill" onclick="triggerMultiUpload()">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+              <span>Adicionar artes do Botafogo</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="stats-strip num">
+          <div>
+            <div class="stat-val" id="statWorkouts">0</div>
+            <div class="stat-lbl">Treinos</div>
+          </div>
+          <div>
+            <div class="stat-val" id="statRuns">0</div>
+            <div class="stat-lbl">Corridas</div>
+          </div>
+          <div>
+            <div class="stat-val" id="statKm">0.0</div>
+            <div class="stat-lbl">KM Total</div>
+          </div>
+        </div>
+
+        <div class="fluid-surface" id="histList"></div>
+
+        <div class="sheet-actions-row">
+          <button class="secondary-btn" onclick="openBackupSheet()">Exportar / Copiar</button>
+          <button class="secondary-btn" onclick="openRestoreSheet()">Restaurar JSON</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Cápsula Flutuante de Descanso -->
+    <div class="rest-capsule" id="restCapsule">
+      <div class="rest-cap-left">
+        <span class="rest-cap-lbl">Descanso</span>
+        <span class="rest-cap-clock num num-glow" id="restClock">01:30</span>
+      </div>
+      <div class="rest-cap-btns">
+        <button class="cap-btn" onclick="addRestSeconds(15)">+15s</button>
+        <button class="cap-btn" onclick="skipRest()">Pular</button>
+      </div>
+      <div class="rest-cap-bar"><div class="rest-cap-fill" id="restCapFill"></div></div>
+    </div>
+
+    <!-- Dock Inferior Flutuante -->
+    <nav class="bottom-dock" aria-label="Navegação principal">
+      <button class="nav-btn active" id="nav-treino" onclick="switchTab('treino')">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6.5 6.5h11"></path>
+          <path d="M6.5 17.5h11"></path>
+          <path d="M3 10v4"></path>
+          <path d="M21 10v4"></path>
+          <path d="M6.5 4v16"></path>
+          <path d="M17.5 4v16"></path>
+        </svg>
+        <span>Treino</span>
+      </button>
+      <button class="nav-btn" id="nav-esteira" onclick="switchTab('esteira')">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9"></circle>
+          <polyline points="12 7 12 12 15 15"></polyline>
+        </svg>
+        <span>Esteira</span>
+      </button>
+      <button class="nav-btn" id="nav-historico" onclick="switchTab('historico')">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="12,2 14.9,8.8 22,9.3 16.6,14 18.2,21 12,17.2 5.8,21 7.4,14 2,9.3 9.1,8.8"></polygon>
+        </svg>
+        <span>Histórico</span>
+      </button>
+    </nav>
+
+    <!-- Bottom Sheet -->
+    <div class="sheet-backdrop" id="sheetBackdrop" onclick="if(event.target===this) closeSheet()">
+      <div class="sheet-panel">
+        <div class="sheet-handle"></div>
+        <div id="sheetContent"></div>
+      </div>
+    </div>
+
+    <input type="file" id="artFileInput" accept="image/*" multiple style="display:none" />
+    <input type="file" id="jsonFileInput" accept="application/json,.json" style="display:none" />
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <!-- Manifesto gerado automaticamente com todas as imagens locais de www/artes/* -->
+  <script src="./artes-manifest.js"></script>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var STORAGE_KEY = 'treino_express_5d_stable_v1';
+      var IDB_NAME = 'TreinoExpress5D_GalleryDB';
+      var IDB_STORE = 'theme_arts';
+      var memoryStorage = null;
+      var dbInstance = null;
+      var audioCtx = null;
+      var toastTimer = null;
+      var autoRotateTimer = null;
+      var activeTab = 'treino';
+      var activeSlideSlot = 'A';
+      var expandedEx = 0;
+
+      /* ======================================================================
+         UTILITÁRIOS SEGUROS (ZERO RISCO DE CRASH EM IFRAME SANDBOXED)
+         ====================================================================== */
+      function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
+
+      function safeGet(key) {
+        try {
+          if (typeof window !== 'undefined' && window.localStorage) return window.localStorage.getItem(key);
+        } catch (e) {}
+        return memoryStorage;
+      }
+
+      function safeSet(key, val) {
+        memoryStorage = val;
+        try {
+          if (typeof window !== 'undefined' && window.localStorage) window.localStorage.setItem(key, val);
+        } catch (e) {}
+      }
+
+      function safeVibrate(pattern) {
+        try {
+          if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') navigator.vibrate(pattern);
+        } catch (e) {}
+      }
+
+      function playBeep(freq, dur, type) {
+        try {
+          var Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          if (!audioCtx) audioCtx = new Ctx();
+          if (audioCtx.state === 'suspended') audioCtx.resume().catch(function () {});
+          var osc = audioCtx.createOscillator();
+          var gain = audioCtx.createGain();
+          osc.type = type || 'sine';
+          osc.frequency.value = freq || 660;
+          gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (dur || 0.16));
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + (dur || 0.16));
+        } catch (e) {}
+      }
+
+      function fmtClock(sec) {
+        sec = Math.max(0, Math.floor(sec));
+        return String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
+      }
+
+      function escHtml(str) {
+        return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function toast(msg) {
+        var el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2200);
+      }
+
+      /* ======================================================================
+         8 TEMAS NATIVOS (GRADIENTES ATMOSFÉRICOS + PARTÍCULAS DEDICADAS)
+         ====================================================================== */
+      var THEMES = {
+        'black-clover': {
+          id: 'black-clover', label: 'Black Clover', kicker: 'BLACK CLOVER · ANTIMAGIA',
+          accent: '#ef4444', rgb: '239, 68, 68', text: '#ffffff', particle: 'slashes',
+          fallback: 'radial-gradient(circle at 68% 22%, rgba(239,68,68,0.34), transparent 54%), radial-gradient(circle at 22% 72%, rgba(88,28,135,0.28), transparent 55%), linear-gradient(160deg, #090507 0%, #1c060c 52%, #050508 100%)'
+        },
+        'bleach': {
+          id: 'bleach', label: 'Bleach', kicker: 'BLEACH · REIATSU',
+          accent: '#f43f5e', rgb: '244, 63, 94', text: '#ffffff', particle: 'embers',
+          fallback: 'radial-gradient(circle at 58% 20%, rgba(244,63,94,0.30), transparent 50%), radial-gradient(circle at 25% 65%, rgba(49,46,129,0.34), transparent 56%), linear-gradient(165deg, #060714 0%, #161029 52%, #050508 100%)'
+        },
+        'inazuma-eleven': {
+          id: 'inazuma-eleven', label: 'Inazuma Eleven', kicker: 'INAZUMA ELEVEN · HISSATSU',
+          accent: '#38bdf8', rgb: '56, 189, 248', text: '#04121b', particle: 'bolts',
+          fallback: 'radial-gradient(circle at 65% 22%, rgba(56,189,248,0.32), transparent 52%), radial-gradient(circle at 24% 68%, rgba(250,204,21,0.22), transparent 50%), linear-gradient(160deg, #050a14 0%, #0b1b30 52%, #050508 100%)'
+        },
+        'haikyuu': {
+          id: 'haikyuu', label: 'Haikyuu!!', kicker: 'HAIKYUU!! · KARASUNO',
+          accent: '#f97316', rgb: '249, 115, 22', text: '#1a0802', particle: 'feathers',
+          fallback: 'radial-gradient(circle at 60% 22%, rgba(249,115,22,0.34), transparent 54%), radial-gradient(circle at 24% 72%, rgba(51,65,85,0.34), transparent 55%), linear-gradient(160deg, #100805 0%, #271207 52%, #050508 100%)'
+        },
+        'hunter-x-hunter': {
+          id: 'hunter-x-hunter', label: 'Hunter x Hunter', kicker: 'HUNTER X HUNTER · NEN',
+          accent: '#10b981', rgb: '16, 185, 129', text: '#031d13', particle: 'aura',
+          fallback: 'radial-gradient(circle at 55% 22%, rgba(16,185,129,0.34), transparent 54%), radial-gradient(circle at 22% 72%, rgba(13,148,136,0.28), transparent 54%), linear-gradient(160deg, #04100b 0%, #08291d 52%, #050508 100%)'
+        },
+        'kaze-ga': {
+          id: 'kaze-ga', label: 'Kaze ga', kicker: 'KAZE GA TSUYOKU · HAKONE',
+          accent: '#38bdf8', rgb: '56, 189, 248', text: '#04121b', particle: 'wind',
+          fallback: 'radial-gradient(circle at 52% 20%, rgba(56,189,248,0.34), transparent 54%), radial-gradient(circle at 80% 70%, rgba(14,165,233,0.20), transparent 50%), linear-gradient(165deg, #040d16 0%, #0b2438 52%, #050508 100%)'
+        },
+        'mob-psycho': {
+          id: 'mob-psycho', label: 'Mob Psycho 100', kicker: 'MOB PSYCHO 100 · ESPER',
+          accent: '#a855f7', rgb: '168, 85, 247', text: '#ffffff', particle: 'bolts',
+          fallback: 'radial-gradient(circle at 50% 22%, rgba(168,85,247,0.38), transparent 54%), radial-gradient(circle at 25% 70%, rgba(217,70,239,0.22), transparent 52%), linear-gradient(160deg, #0b0514 0%, #220b38 52%, #050508 100%)'
+        },
+        'botafogo': {
+          id: 'botafogo', label: 'Botafogo', kicker: 'BOTAFOGO · ESTRELA SOLITÁRIA',
+          accent: '#e4e4e7', rgb: '228, 228, 231', text: '#09090b', particle: 'stars',
+          fallback: 'radial-gradient(circle at 50% 20%, rgba(255,255,255,0.18), transparent 52%), linear-gradient(180deg, #16161b 0%, #050508 100%)'
+        }
+      };
+
+      var DAY_THEME_IDS = ['black-clover', 'bleach', 'inazuma-eleven', 'haikyuu', 'hunter-x-hunter'];
+
+      // Mapeia nomes de pastas em www/artes/ para os IDs de temas do app
+      var FOLDER_TO_THEME = {
+        'black-clover': 'black-clover',
+        'bleach': 'bleach',
+        'inazuma': 'inazuma-eleven',
+        'inazuma-eleven': 'inazuma-eleven',
+        'haikyuu': 'haikyuu',
+        'hxh': 'hunter-x-hunter',
+        'hunter-x-hunter': 'hunter-x-hunter',
+        'kaze-ga': 'kaze-ga',
+        'mob-psycho': 'mob-psycho',
+        'botafogo': 'botafogo'
+      };
+
+      var themeGalleries = {};
+      Object.keys(THEMES).forEach(function (k) { themeGalleries[k] = []; });
+
+      /* ======================================================================
+         CARREGAMENTO AUTOMÁTICO DAS ARTES LOCAIS (www/artes-manifest.js)
+         ====================================================================== */
+      function formatArtNameFromUrl(url) {
+        try {
+          var raw = String(url || '').split('/').pop() || 'Arte';
+          var dec = decodeURIComponent(raw);
+          var clean = dec.replace(/\.[^/.]+$/, '').replace(/[_#]+/g, ' ').replace(/\s+/g, ' ').trim();
+          return (clean || 'Arte').slice(0, 24);
+        } catch (e) {
+          return 'Arte';
+        }
+      }
+
+      function hydrateBundledArtColor(themeId, item) {
+        if (!item || item._colorExtracted || !item.dataUrl) return;
+        item._colorExtracted = true;
+        var theme = THEMES[themeId] || THEMES['black-clover'];
+        var img = new Image();
+        img.onload = function () {
+          var col = extractVibrantColor(img, theme);
+          item.accent = col.accent;
+          item.rgb = col.rgb;
+          item.text = col.text;
+          var activeItem = getActiveArtItem();
+          if (getActiveThemeId() === themeId && activeItem && activeItem.id === item.id) {
+            document.documentElement.style.setProperty('--accent', item.accent);
+            document.documentElement.style.setProperty('--accent-rgb', item.rgb);
+            document.documentElement.style.setProperty('--accent-text', item.text);
+          }
+          if (document.getElementById('sheetBackdrop').classList.contains('open') && getActiveThemeId() === themeId) {
+            openGallerySheet();
+          }
+        };
+        img.src = item.dataUrl;
+      }
+
+      function loadBundledManifestArts() {
+        var manifest = (typeof window !== 'undefined' && window.ARTES_MANIFEST) ? window.ARTES_MANIFEST : null;
+        if (!manifest || typeof manifest !== 'object') return;
+
+        Object.keys(manifest).forEach(function (folderKey) {
+          var themeId = FOLDER_TO_THEME[folderKey] || folderKey;
+          if (!THEMES[themeId]) return;
+          var theme = THEMES[themeId];
+          var entries = Array.isArray(manifest[folderKey]) ? manifest[folderKey] : [];
+          var existingUrls = {};
+          (themeGalleries[themeId] || []).forEach(function (it) { existingUrls[it.dataUrl] = true; });
+
+          entries.forEach(function (entry, idx) {
+            var isObj = entry && typeof entry === 'object';
+            var url = isObj ? entry.url : entry;
+            if (!url || existingUrls[url]) return;
+            var hasPrecomputed = !!(isObj && entry.accent && entry.rgb);
+            var item = {
+              id: 'b_' + themeId + '_' + idx,
+              name: (isObj && entry.name) ? entry.name : formatArtNameFromUrl(url),
+              dataUrl: url,
+              accent: hasPrecomputed ? entry.accent : theme.accent,
+              rgb: hasPrecomputed ? entry.rgb : theme.rgb,
+              text: (isObj && entry.text) ? entry.text : theme.text,
+              bundled: true,
+              _colorExtracted: hasPrecomputed
+            };
+            themeGalleries[themeId].push(item);
+            if (!hasPrecomputed) hydrateBundledArtColor(themeId, item);
+          });
+        });
+      }
+
+      /* ======================================================================
+         DIVISÃO PPLUL EXPRESS 5 DIAS (4 EXERCÍCIOS/DIA)
+         ====================================================================== */
+      var INITIAL_DAYS = [
+        {
+          id: 0, short: 'Dia 1', title: 'Empurrar', subtitle: 'Peito, Ombro e Tríceps',
+          treadmillTip: 'Pós-Empurrar: 15–20 min de corrida leve a moderada (6,5–8,0 km/h) ou caminhada inclinada para gasto calórico extra.',
+          exercises: [
+            { id: 'd1e1', name: 'Supino inclinado', minReps: 8, maxReps: 10, restOptions: [90, 120], restSec: 90, step: 2, weight: 20, sets: [{ reps: 8, done: false }, { reps: 8, done: false }, { reps: 8, done: false }] },
+            { id: 'd1e2', name: 'Desenvolvimento', minReps: 8, maxReps: 10, restOptions: [90, 120], restSec: 90, step: 2, weight: 14, sets: [{ reps: 8, done: false }, { reps: 8, done: false }, { reps: 8, done: false }] },
+            { id: 'd1e3', name: 'Elevação lateral', minReps: 12, maxReps: 15, restOptions: [60], restSec: 60, step: 1, weight: 8, sets: [{ reps: 12, done: false }, { reps: 12, done: false }, { reps: 12, done: false }] },
+            { id: 'd1e4', name: 'Tríceps corda', minReps: 10, maxReps: 12, restOptions: [60], restSec: 60, step: 2.5, weight: 20, sets: [{ reps: 10, done: false }, { reps: 10, done: false }, { reps: 10, done: false }] }
+          ]
+        },
+        {
+          id: 1, short: 'Dia 2', title: 'Puxar', subtitle: 'Costas, Post. Ombro e Bíceps',
+          treadmillTip: 'Pós-Puxar: 15–25 min de corrida contínua em ritmo confortável (zona 2) mantendo cadência constante.',
+          exercises: [
+            { id: 'd2e1', name: 'Puxada alta', minReps: 8, maxReps: 10, restOptions: [90, 120], restSec: 90, step: 2.5, weight: 45, sets: [{ reps: 8, done: false }, { reps: 8, done: false }, { reps: 8, done: false }] },
+            { id: 'd2e2', name: 'Remada baixa', minReps: 8, maxReps: 10, restOptions: [90, 120], restSec: 90, step: 2.5, weight: 40, sets: [{ reps: 8, done: false }, { reps: 8, done: false }, { reps: 8, done: false }] },
+            { id: 'd2e3', name: 'Crucifixo inverso / Face pull', minReps: 12, maxReps: 15, restOptions: [60], restSec: 60, step: 1, weight: 15, sets: [{ reps: 12, done: false }, { reps: 12, done: false }, { reps: 12, done: false }] },
+            { id: 'd2e4', name: 'Rosca direta', minReps: 10, maxReps: 12, restOptions: [60], restSec: 60, step: 1, weight: 12, sets: [{ reps: 10, done: false }, { reps: 10, done: false }, { reps: 10, done: false }] }
+          ]
+        },
+        {
+          id: 2, short: 'Dia 3', title: 'Pernas A', subtitle: 'Quadríceps',
+          treadmillTip: 'Dia de Quadríceps: prefira caminhada inclinada leve (5,0–5,8 km/h, inclinação 4%–8%) por 10–15 min sem impacto alto.',
+          exercises: [
+            { id: 'd3e1', name: 'Agachamento / Leg press', minReps: 8, maxReps: 10, restOptions: [90, 120], restSec: 120, step: 5, weight: 80, sets: [{ reps: 8, done: false }, { reps: 8, done: false }, { reps: 8, done: false }] },
+            { id: 'd3e2', name: 'Cadeira/mesa flexora', minReps: 10, maxReps: 12, restOptions: [60, 90], restSec: 60, step: 2.5, weight: 35, sets: [{ reps: 10, done: false }, { reps: 10, done: false }, { reps: 10, done: false }] },
+            { id: 'd3e3', name: 'Cadeira extensora', minReps: 12, maxReps: 15, restOptions: [60, 90], restSec: 60, step: 2.5, weight: 40, sets: [{ reps: 12, done: false }, { reps: 12, done: false }, { reps: 12, done: false }] },
+            { id: 'd3e4', name: 'Panturrilha', minReps: 12, maxReps: 15, restOptions: [60], restSec: 60, step: 2.5, weight: 50, sets: [{ reps: 12, done: false }, { reps: 12, done: false }, { reps: 12, done: false }] }
+          ]
+        },
+        {
+          id: 3, short: 'Dia 4', title: 'Superiores', subtitle: 'Express Completo',
+          treadmillTip: 'Pernas descansadas: excelente dia para HIIT na esteira (ex.: 1 min forte + 1 min caminhada por 12–16 min).',
+          exercises: [
+            { id: 'd4e1', name: 'Supino reto', minReps: 8, maxReps: 10, restOptions: [90, 120], restSec: 90, step: 2, weight: 22, sets: [{ reps: 8, done: false }, { reps: 8, done: false }, { reps: 8, done: false }] },
+            { id: 'd4e2', name: 'Remada curvada/cavalinho', minReps: 8, maxReps: 10, restOptions: [90, 120], restSec: 90, step: 2.5, weight: 35, sets: [{ reps: 8, done: false }, { reps: 8, done: false }, { reps: 8, done: false }] },
+            { id: 'd4e3', name: 'Elevação lateral', minReps: 12, maxReps: 15, restOptions: [60], restSec: 60, step: 1, weight: 8, sets: [{ reps: 12, done: false }, { reps: 12, done: false }, { reps: 12, done: false }] },
+            { id: 'd4e4', name: 'Bi-set Rosca martelo + Tríceps', minReps: 10, maxReps: 12, restOptions: [60], restSec: 60, step: 1, weight: 10, sets: [{ reps: 10, done: false }, { reps: 10, done: false }, { reps: 10, done: false }] }
+          ]
+        },
+        {
+          id: 4, short: 'Dia 5', title: 'Pernas B', subtitle: 'Posterior & Core',
+          treadmillTip: 'Dia de Posterior: evite tiros máximos; faça 12–15 min de trote leve ou caminhada inclinada para recuperação ativa.',
+          exercises: [
+            { id: 'd5e1', name: 'Stiff / Terra romeno', minReps: 8, maxReps: 10, restOptions: [120], restSec: 120, step: 5, weight: 40, sets: [{ reps: 8, done: false }, { reps: 8, done: false }, { reps: 8, done: false }] },
+            { id: 'd5e2', name: 'Agachamento búlgaro / Leg press', minReps: 8, maxReps: 10, restOptions: [90, 120], restSec: 90, step: 2.5, weight: 16, sets: [{ reps: 8, done: false }, { reps: 8, done: false }, { reps: 8, done: false }] },
+            { id: 'd5e3', name: 'Elevação pélvica / Abdutora', minReps: 10, maxReps: 12, restOptions: [60, 90], restSec: 90, step: 5, weight: 60, sets: [{ reps: 10, done: false }, { reps: 10, done: false }, { reps: 10, done: false }] },
+            { id: 'd5e4', name: 'Abdominal infra / Prancha', minReps: 12, maxReps: 15, restOptions: [60], restSec: 60, step: 1, weight: 0, sets: [{ reps: 12, done: false }, { reps: 12, done: false }, { reps: 12, done: false }] }
+          ]
+        }
+      ];
+
+      function defaultTimers() {
+        return {
+          sessionRunning: false,
+          sessionStartedAt: 0,
+          sessionAccumSec: 0,
+          restEndAt: 0,
+          restTotalSec: 90,
+          runRunning: false,
+          runStartedAt: 0,
+          runAccumSec: 0
+        };
+      }
+
+      function ensureSetWeights(days) {
+        if (!Array.isArray(days)) return;
+        days.forEach(function (d) {
+          if (!d || !Array.isArray(d.exercises)) return;
+          d.exercises.forEach(function (ex) {
+            if (!ex || !Array.isArray(ex.sets)) return;
+            ex.sets.forEach(function (s) {
+              if (typeof s.weight !== 'number' || isNaN(s.weight)) s.weight = ex.weight || 0;
+            });
+          });
+        });
+      }
+
+      function defaultState() {
+        var days = clone(INITIAL_DAYS);
+        ensureSetWeights(days);
+        return {
+          activeDay: 0,
+          activeArtByTheme: {},
+          scrimPct: 56,
+          autoRotate: false,
+          runTheme: 'kaze',
+          hasSwipedOnce: false,
+          bodyWeightKg: 75,
+          days: days,
+          history: [],
+          runConfig: { mode: 'livre', targetMin: 15, hiitRunSec: 60, hiitWalkSec: 60 },
+          timers: defaultTimers()
+        };
+      }
+
+      function loadState() {
+        try {
+          var raw = safeGet(STORAGE_KEY);
+          if (raw) {
+            var p = JSON.parse(raw);
+            if (p && Array.isArray(p.days) && p.days.length === 5) {
+              if (!p.activeArtByTheme) p.activeArtByTheme = {};
+              if (typeof p.scrimPct !== 'number') p.scrimPct = 56;
+              if (typeof p.autoRotate !== 'boolean') p.autoRotate = false;
+              if (!p.runConfig) p.runConfig = defaultState().runConfig;
+              if (!Array.isArray(p.history)) p.history = [];
+              if (!p.timers || typeof p.timers !== 'object') p.timers = defaultTimers();
+              ensureSetWeights(p.days);
+              return p;
+            }
+          }
+        } catch (e) {}
+        return defaultState();
+      }
+
+      var state = loadState();
+      var sessionTimer = null;
+      var restTimer = null;
+      var runTimer = null, lastHiitPhase = 'forte', mobAlerted = false;
+      var autoAdvanceTimer = null;
+      var wakeLockSentinel = null;
+
+      function syncWakeLock() {
+        var shouldLock = !!(state.timers.runRunning || state.timers.restEndAt > Date.now());
+        try {
+          if (!navigator || !navigator.wakeLock || typeof navigator.wakeLock.request !== 'function') return;
+          if (shouldLock && !wakeLockSentinel && !document.hidden) {
+            navigator.wakeLock.request('screen').then(function (sentinel) {
+              wakeLockSentinel = sentinel;
+              sentinel.addEventListener('release', function () { wakeLockSentinel = null; });
+            }).catch(function () {});
+          } else if (!shouldLock && wakeLockSentinel) {
+            wakeLockSentinel.release().catch(function () {});
+            wakeLockSentinel = null;
+          }
+        } catch (e) {}
+      }
+
+      function getSessionSec() {
+        var t = state.timers;
+        var live = t.sessionRunning && t.sessionStartedAt ? Math.max(0, Math.floor((Date.now() - t.sessionStartedAt) / 1000)) : 0;
+        return (t.sessionAccumSec || 0) + live;
+      }
+
+      function getRestRem() {
+        var endAt = state.timers.restEndAt || 0;
+        if (!endAt) return 0;
+        return Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
+      }
+
+      function getRunElapsed() {
+        var t = state.timers;
+        var live = t.runRunning && t.runStartedAt ? Math.max(0, Math.floor((Date.now() - t.runStartedAt) / 1000)) : 0;
+        return (t.runAccumSec || 0) + live;
+      }
+
+      function saveState() {
+        try { safeSet(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+
+      /* ======================================================================
+         INDEXEDDB OPCIONAL & NÃO-BLOQUEANTE PARA FOTOS IMPORTADAS
+         ====================================================================== */
+      function initOptionalIDB() {
+        try {
+          if (typeof indexedDB === 'undefined') return;
+          var req = indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = function (e) {
+            try {
+              var db = e.target.result;
+              if (!db.objectStoreNames.contains(IDB_STORE)) {
+                db.createObjectStore(IDB_STORE, { keyPath: 'themeId' });
+              }
+            } catch (err) {}
+          };
+          req.onsuccess = function (e) {
+            try {
+              dbInstance = e.target.result;
+              var tx = dbInstance.transaction(IDB_STORE, 'readonly');
+              var getAll = tx.objectStore(IDB_STORE).getAll();
+              getAll.onsuccess = function (ev) {
+                var rows = ev.target.result || [];
+                for (var i = 0; i < rows.length; i++) {
+                  if (rows[i] && rows[i].themeId && Array.isArray(rows[i].items)) {
+                    var tId = rows[i].themeId;
+                    var bundled = (themeGalleries[tId] || []).filter(function (it) { return it.bundled; });
+                    var imported = rows[i].items.filter(function (it) { return it && !it.bundled; });
+                    themeGalleries[tId] = bundled.concat(imported);
+                  }
+                }
+                applyActiveBackground(false);
+              };
+            } catch (err) {}
+          };
+          req.onerror = function () {};
+        } catch (e) {}
+      }
+
+      function saveThemeArtsIDB(themeId) {
+        try {
+          if (!dbInstance) return;
+          var importedOnly = (themeGalleries[themeId] || []).filter(function (it) { return it && !it.bundled; });
+          var tx = dbInstance.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).put({ themeId: themeId, items: importedOnly });
+        } catch (e) {}
+      }
+
+      /* ======================================================================
+         EXTRAÇÃO DE COR VIBRANTE DOMINANTE (OFFSCREEN CANVAS)
+         ====================================================================== */
+      function rgbToHsl(r, g, b) {
+        r /= 255; g /= 255; b /= 255;
+        var max = Math.max(r, g, b), min = Math.min(r, g, b);
+        var h = 0, s = 0, l = (max + min) / 2;
+        if (max !== min) {
+          var d = max - min;
+          s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+          if (max === r) h = (g - b) / d + (g < b ? 6 : 0);
+          else if (max === g) h = (b - r) / d + 2;
+          else h = (r - g) / d + 4;
+          h /= 6;
+        }
+        return [h, s, l];
+      }
+
+      function hslToRgb(h, s, l) {
+        var r, g, b;
+        if (s === 0) { r = g = b = l; }
+        else {
+          var hue2rgb = function (p, q, t) {
+            if (t < 0) t += 1;
+            if (t > 1) t -= 1;
+            if (t < 1 / 6) return p + (q - p) * 6 * t;
+            if (t < 1 / 2) return q;
+            if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+            return p;
+          };
+          var q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+          var p = 2 * l - q;
+          r = hue2rgb(p, q, h + 1 / 3);
+          g = hue2rgb(p, q, h);
+          b = hue2rgb(p, q, h - 1 / 3);
+        }
+        return [Math.round(r * 255), Math.round(g * 255), Math.round(b * 255)];
+      }
+
+      function extractVibrantColor(img, fallbackTheme) {
+        try {
+          var c = document.createElement('canvas');
+          var sz = 36;
+          c.width = sz; c.height = sz;
+          var ctx = c.getContext('2d');
+          ctx.drawImage(img, 0, 0, sz, sz);
+          var data = ctx.getImageData(0, 0, sz, sz).data;
+          var bestScore = -1, bestR = 239, bestG = 68, bestB = 68;
+          for (var i = 0; i < data.length; i += 4) {
+            if (data[i + 3] < 180) continue;
+            var hsl = rgbToHsl(data[i], data[i + 1], data[i + 2]);
+            if (hsl[2] < 0.14 || hsl[2] > 0.90) continue;
+            var score = hsl[1] * 2.2 + (1 - Math.abs(hsl[2] - 0.54));
+            if (score > bestScore) { bestScore = score; bestR = data[i]; bestG = data[i + 1]; bestB = data[i + 2]; }
+          }
+          var fHsl = rgbToHsl(bestR, bestG, bestB);
+          var adjS = fHsl[1] < 0.12 ? fHsl[1] : Math.max(0.58, Math.min(0.92, fHsl[1] * 1.15));
+          var adjL = Math.max(0.54, Math.min(0.68, fHsl[2]));
+          var rgb = hslToRgb(fHsl[0], adjS, adjL);
+          var hex = '#' + rgb.map(function (v) { return ('0' + v.toString(16)).slice(-2); }).join('');
+          var yiq = (rgb[0] * 299 + rgb[1] * 587 + rgb[2] * 114) / 1000;
+          return { accent: hex, rgb: rgb[0] + ', ' + rgb[1] + ', ' + rgb[2], text: yiq >= 165 ? '#09090b' : '#ffffff' };
+        } catch (e) {
+          return { accent: fallbackTheme.accent, rgb: fallbackTheme.rgb, text: fallbackTheme.text };
+        }
+      }
+
+      /* ======================================================================
+         TEMA ATIVO, CROSSFADE 0.9s & SCRIM
+         ====================================================================== */
+      function getActiveThemeId() {
+        if (activeTab === 'esteira') return state.runTheme === 'mob' ? 'mob-psycho' : 'kaze-ga';
+        if (activeTab === 'historico') return 'botafogo';
+        return DAY_THEME_IDS[state.activeDay] || 'black-clover';
+      }
+
+      function getActiveTheme() { return THEMES[getActiveThemeId()] || THEMES['black-clover']; }
+
+      function getActiveArtItem() {
+        var tId = getActiveThemeId();
+        var list = themeGalleries[tId] || [];
+        if (!list.length) return null;
+        var idx = state.activeArtByTheme[tId] || 0;
+        if (idx >= list.length) idx = 0;
+        return list[idx];
+      }
+
+      function getMobDynamicAccent() {
+        var pct = getMobPercent();
+        if (pct >= 80) return { accent: '#ef4444', rgb: '239, 68, 68', text: '#ffffff' };
+        if (pct >= 50) return { accent: '#d946ef', rgb: '217, 70, 239', text: '#ffffff' };
+        return { accent: '#a855f7', rgb: '168, 85, 247', text: '#ffffff' };
+      }
+
+      function applyScrim() {
+        var op = Math.max(0.30, Math.min(0.85, (state.scrimPct || 56) / 100));
+        var scrimEl = document.getElementById('bgScrim');
+        if (scrimEl) {
+          scrimEl.style.background =
+            'linear-gradient(180deg, rgba(5,5,8,' + (op * 0.45).toFixed(2) + ') 0%, rgba(5,5,8,' + (op * 0.28).toFixed(2) + ') 24%, rgba(5,5,8,' + (op * 0.76).toFixed(2) + ') 58%, rgba(5,5,8,' + Math.min(0.96, op + 0.24).toFixed(2) + ') 100%)';
+        }
+      }
+
+      function applyActiveBackground(withCrossfade) {
+        var tId = getActiveThemeId();
+        var theme = getActiveTheme();
+        var art = getActiveArtItem();
+        if (art && art.bundled && !art._colorExtracted) hydrateBundledArtColor(tId, art);
+        var col = art ? art : (tId === 'mob-psycho' ? getMobDynamicAccent() : theme);
+
+        document.documentElement.style.setProperty('--accent', col.accent);
+        document.documentElement.style.setProperty('--accent-rgb', col.rgb);
+        document.documentElement.style.setProperty('--accent-text', col.text);
+
+        var hName = document.getElementById('headerArtName');
+        if (hName) hName.textContent = art ? (theme.label + ' · ' + art.name) : (theme.label + ' · Atmosférico');
+        var bLabel = document.getElementById('artBadgeLabel');
+        if (bLabel) bLabel.textContent = art ? art.name : (theme.label + ' · Fundo atmosférico');
+        var wkKicker = document.getElementById('workoutKicker');
+        if (wkKicker) wkKicker.textContent = theme.kicker;
+
+        var hasArts = (themeGalleries[tId] || []).length > 0;
+        var pTr = document.getElementById('importPillTreino');
+        var pTrTxt = document.getElementById('importPillTreinoTxt');
+        if (pTr) pTr.classList.toggle('hidden', hasArts);
+        if (pTrTxt) pTrTxt.textContent = 'Adicionar artes de ' + theme.label;
+
+        var pEs = document.getElementById('importPillEsteira');
+        var pEsTxt = document.getElementById('importPillEsteiraTxt');
+        if (pEs) pEs.classList.toggle('hidden', hasArts);
+        if (pEsTxt) pEsTxt.textContent = 'Adicionar artes de ' + theme.label;
+
+        var pHi = document.getElementById('importPillHist');
+        if (pHi) pHi.classList.toggle('hidden', hasArts);
+
+        applyScrim();
+
+        var nextSlot = withCrossfade ? (activeSlideSlot === 'A' ? 'B' : 'A') : activeSlideSlot;
+        var prevSlot = nextSlot === 'A' ? 'B' : 'A';
+        var nextSlide = document.getElementById('bgSlide' + nextSlot);
+        var prevSlide = document.getElementById('bgSlide' + prevSlot);
+        var nextFall = document.getElementById('bgFall' + nextSlot);
+        var nextImg = document.getElementById('bgImg' + nextSlot);
+
+        if (nextFall) nextFall.style.background = theme.fallback;
+        if (nextImg) {
+          if (art && art.dataUrl) {
+            nextImg.classList.remove('hidden-img');
+            nextImg.src = art.dataUrl;
+          } else {
+            nextImg.classList.add('hidden-img');
+            nextImg.removeAttribute('src');
+          }
+        }
+        if (nextSlide && prevSlide) {
+          nextSlide.classList.add('active');
+          if (withCrossfade) prevSlide.classList.remove('active');
+          activeSlideSlot = nextSlot;
+        }
+      }
+
+      function nextThemeArt() {
+        var tId = getActiveThemeId();
+        var list = themeGalleries[tId] || [];
+        if (list.length <= 1) { openGallerySheet(); return; }
+        state.activeArtByTheme[tId] = ((state.activeArtByTheme[tId] || 0) + 1) % list.length;
+        saveState();
+        applyActiveBackground(true);
+        safeVibrate(14);
+        playBeep(540, 0.07, 'triangle');
+        toast(list[state.activeArtByTheme[tId]].name);
+      }
+
+      function syncAutoRotate() {
+        clearInterval(autoRotateTimer);
+        if (state.autoRotate) {
+          autoRotateTimer = setInterval(function () {
+            if (document.hidden) return;
+            var tId = getActiveThemeId();
+            var list = themeGalleries[tId] || [];
+            if (list.length > 1) {
+              state.activeArtByTheme[tId] = ((state.activeArtByTheme[tId] || 0) + 1) % list.length;
+              saveState();
+              applyActiveBackground(true);
+            }
+          }, 25000);
+        }
+      }
+
+      /* ======================================================================
+         MOTOR LEVE DE PARTÍCULAS EM <CANVAS>
+         ====================================================================== */
+      var canvas = document.getElementById('bgCanvas');
+      var ctx = canvas ? canvas.getContext('2d') : null;
+      var particles = [];
+      var cW = 360, cH = 640;
+
+      function resizeCanvas() {
+        if (!canvas) return;
+        cW = window.innerWidth || 360;
+        cH = window.innerHeight || 640;
+        canvas.width = cW;
+        canvas.height = cH;
+      }
+
+      function initParticles() {
+        particles = [];
+        for (var i = 0; i < 24; i++) {
+          particles.push({
+            x: Math.random() * cW,
+            y: Math.random() * cH,
+            vx: (Math.random() - 0.5) * 0.45,
+            vy: -0.25 - Math.random() * 0.55,
+            r: 1 + Math.random() * 2.2,
+            a: 0.15 + Math.random() * 0.4
+          });
+        }
+      }
+
+      function animateParticles() {
+        if (ctx) {
+          ctx.clearRect(0, 0, cW, cH);
+          var theme = getActiveTheme();
+          var art = getActiveArtItem();
+          var rgb = art ? art.rgb : (theme.id === 'mob-psycho' ? getMobDynamicAccent().rgb : theme.rgb);
+          var speed = (activeTab === 'esteira' && state.timers.runRunning) ? 2.2 : 1.0;
+
+          for (var i = 0; i < particles.length; i++) {
+            var p = particles[i];
+            if (theme.particle === 'wind') {
+              p.x += (1.2 + p.r * 0.6) * speed;
+              p.y += Math.sin(p.x * 0.01) * 0.25;
+              if (p.x > cW + 20) { p.x = -20; p.y = Math.random() * cH; }
+              ctx.strokeStyle = 'rgba(' + rgb + ',' + p.a + ')';
+              ctx.lineWidth = 1.2;
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(p.x - 22 * speed, p.y);
+              ctx.stroke();
+            } else {
+              p.x += p.vx * speed;
+              p.y += p.vy * speed;
+              if (p.y < -12) { p.y = cH + 12; p.x = Math.random() * cW; }
+              if (p.x < -12) p.x = cW + 12;
+              if (p.x > cW + 12) p.x = -12;
+              ctx.fillStyle = 'rgba(' + rgb + ',' + p.a + ')';
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
+        requestAnimationFrame(animateParticles);
+      }
+
+      /* ======================================================================
+         NAVEGAÇÃO POR SWIPE LATERAL (TOUCH + MOUSE/POINTER)
+         ====================================================================== */
+      function initSwipe() {
+        var stage = document.getElementById('workoutSwipeStage');
+        if (!stage) return;
+        var startX = 0, startY = 0, tracking = false, lockedX = false;
+
+        function onStart(x, y, target) {
+          if (target && target.closest && target.closest('button, input, .sheet-panel')) return;
+          startX = x; startY = y; tracking = true; lockedX = false;
+        }
+        function onMove(x, y) {
+          if (!tracking) return;
+          var dx = x - startX, dy = y - startY;
+          if (!lockedX && Math.abs(dx) > 16 && Math.abs(dx) > Math.abs(dy) * 1.2) lockedX = true;
+          if (lockedX) {
+            stage.style.transition = 'none';
+            stage.style.transform = 'translateX(' + (dx * 0.28) + 'px)';
+          }
+        }
+        function onEnd(x) {
+          if (!tracking) return;
+          tracking = false;
+          var dx = x - startX;
+          if (lockedX && Math.abs(dx) > 54) {
+            var dir = dx < 0 ? 1 : -1;
+            var nextDay = (state.activeDay + dir + 5) % 5;
+            changeDay(nextDay, dir);
+          } else {
+            stage.style.transition = 'transform 0.22s ease';
+            stage.style.transform = 'translateX(0)';
+          }
+        }
+
+        stage.addEventListener('touchstart', function (e) {
+          if (e.touches.length === 1) onStart(e.touches[0].clientX, e.touches[0].clientY, e.target);
+        }, { passive: true });
+        stage.addEventListener('touchmove', function (e) {
+          if (e.touches.length === 1) onMove(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+        stage.addEventListener('touchend', function (e) {
+          if (e.changedTouches.length) onEnd(e.changedTouches[0].clientX);
+        }, { passive: true });
+
+        stage.addEventListener('mousedown', function (e) { onStart(e.clientX, e.clientY, e.target); });
+        window.addEventListener('mousemove', function (e) { if (tracking) onMove(e.clientX, e.clientY); });
+        window.addEventListener('mouseup', function (e) { if (tracking) onEnd(e.clientX); });
+      }
+
+      function changeDay(nextIdx, dir) {
+        var stage = document.getElementById('workoutSwipeStage');
+        state.activeDay = nextIdx;
+        state.hasSwipedOnce = true;
+        expandedEx = 0;
+        saveState();
+        safeVibrate(16);
+        playBeep(520, 0.06, 'triangle');
+
+        stage.style.transition = 'none';
+        stage.style.transform = 'translateX(' + (dir > 0 ? 40 : -40) + 'px)';
+        stage.style.opacity = '0.35';
+        applyActiveBackground(true);
+        renderWorkout();
+        renderTreadmill();
+
+        requestAnimationFrame(function () {
+          stage.style.transition = 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease';
+          stage.style.transform = 'translateX(0)';
+          stage.style.opacity = '1';
+        });
+      }
+
+      /* ======================================================================
+         ABAS & CRONÔMETROS (SESSÃO + DESCANSO)
+         ====================================================================== */
+      function switchTab(tab) {
+        activeTab = tab;
+        var screens = document.querySelectorAll('.screen');
+        for (var i = 0; i < screens.length; i++) screens[i].classList.remove('active');
+        var navs = document.querySelectorAll('.nav-btn');
+        for (var j = 0; j < navs.length; j++) navs[j].classList.remove('active');
+        document.getElementById('screen-' + tab).classList.add('active');
+        document.getElementById('nav-' + tab).classList.add('active');
+        applyActiveBackground(true);
+        if (tab === 'treino') renderWorkout();
+        if (tab === 'esteira') renderTreadmill();
+        if (tab === 'historico') renderHistory();
+      }
+
+      function updateSessionUI() {
+        var sec = getSessionSec();
+        var pill = document.getElementById('sessionPill');
+        var clk = document.getElementById('sessionClock');
+        if (clk) clk.textContent = fmtClock(sec);
+        if (pill) {
+          pill.classList.toggle('running', !!state.timers.sessionRunning);
+          pill.classList.toggle('over', sec >= 2100);
+        }
+      }
+
+      function ensureSessionInterval() {
+        clearInterval(sessionTimer);
+        if (state.timers.sessionRunning) {
+          sessionTimer = setInterval(updateSessionUI, 500);
+        }
+      }
+
+      function toggleSessionTimer() {
+        var t = state.timers;
+        if (t.sessionRunning) {
+          t.sessionAccumSec = getSessionSec();
+          t.sessionRunning = false;
+          t.sessionStartedAt = 0;
+        } else {
+          t.sessionRunning = true;
+          t.sessionStartedAt = Date.now();
+        }
+        saveState();
+        ensureSessionInterval();
+        updateSessionUI();
+      }
+
+      function tickRestTimer(notifyOnFinish) {
+        var rem = getRestRem();
+        var cap = document.getElementById('restCapsule');
+        var clk = document.getElementById('restClock');
+        var fill = document.getElementById('restCapFill');
+        if (rem > 0) {
+          if (clk) clk.textContent = fmtClock(rem);
+          if (fill) {
+            var total = Math.max(5, state.timers.restTotalSec || rem);
+            fill.style.width = Math.max(0, Math.min(100, (rem / total) * 100)).toFixed(1) + '%';
+          }
+          if (cap) cap.classList.add('show');
+          return;
+        }
+        clearInterval(restTimer);
+        var hadRest = !!state.timers.restEndAt;
+        state.timers.restEndAt = 0;
+        saveState();
+        if (cap) cap.classList.remove('show');
+        if (hadRest && notifyOnFinish) {
+          playBeep(880, 0.22, 'sine');
+          safeVibrate([0, 220, 100, 220]);
+          toast('Descanso concluído!');
+        }
+      }
+
+      function ensureRestInterval() {
+        clearInterval(restTimer);
+        if (state.timers.restEndAt > Date.now()) {
+          tickRestTimer(false);
+          restTimer = setInterval(function () { tickRestTimer(true); }, 350);
+        } else if (state.timers.restEndAt) {
+          tickRestTimer(true);
+        }
+        syncWakeLock();
+      }
+
+      function startRest(sec) {
+        var s = Math.max(5, sec);
+        state.timers.restTotalSec = s;
+        state.timers.restEndAt = Date.now() + s * 1000;
+        saveState();
+        ensureRestInterval();
+      }
+
+      function addRestSeconds(delta) {
+        var rem = getRestRem();
+        var nextRem = Math.max(5, rem + delta);
+        state.timers.restTotalSec = Math.max(state.timers.restTotalSec || nextRem, nextRem);
+        state.timers.restEndAt = Date.now() + nextRem * 1000;
+        saveState();
+        ensureRestInterval();
+      }
+
+      function skipRest() {
+        clearInterval(restTimer);
+        state.timers.restEndAt = 0;
+        saveState();
+        var cap = document.getElementById('restCapsule');
+        if (cap) cap.classList.remove('show');
+        syncWakeLock();
+      }
+
+      /* ======================================================================
+         RENDERIZAÇÃO DA ABA TREINO (ACORDEÃO + PROGRESSÃO DUPLA)
+         ====================================================================== */
+      function renderWorkout(popTargetId) {
+        var day = state.days[state.activeDay];
+        document.getElementById('workoutTitle').textContent = day.short + ' — ' + day.title;
+        document.getElementById('workoutSub').textContent = day.subtitle;
+
+        var dashesHtml = '';
+        for (var d = 0; d < 5; d++) {
+          dashesHtml += '<span class="day-dash' + (d === state.activeDay ? ' active' : '') + '"></span>';
+        }
+        document.getElementById('dayDashes').innerHTML = dashesHtml;
+        document.getElementById('swipeHint').classList.toggle('hidden', state.hasSwipedOnce);
+
+        var doneSets = 0, totalSets = 0;
+        day.exercises.forEach(function (ex) {
+          ex.sets.forEach(function (s) { totalSets++; if (s.done) doneSets++; });
+        });
+        var pct = totalSets ? Math.round((doneSets / totalSets) * 100) : 0;
+        document.getElementById('workoutProgress').textContent = doneSets + '/' + totalSets;
+        document.getElementById('workoutPctLabel').textContent = pct + '%';
+        document.getElementById('workoutPctBar').style.width = pct + '%';
+        var heroRing = document.getElementById('heroRingProg');
+        if (heroRing) heroRing.style.strokeDashoffset = String(157.08 * (1 - pct / 100));
+
+        var html = '';
+        day.exercises.forEach(function (ex, exIdx) {
+          var isExp = expandedEx === exIdx;
+          var recText = ex.restOptions.length > 1 ? (ex.restOptions[0] + 's–' + ex.restOptions[1] + 's') : (ex.restOptions[0] + 's');
+          var readyDP = ex.sets.every(function (s) { return s.reps >= ex.maxReps; });
+
+          var dotsHtml = '<div class="ex-dots">';
+          ex.sets.forEach(function (s) { dotsHtml += '<span class="ex-dot' + (s.done ? ' done' : '') + '"></span>'; });
+          dotsHtml += '</div>';
+
+          var setWeights = ex.sets.map(function (s) { return typeof s.weight === 'number' ? s.weight : ex.weight; });
+          var minW = Math.min.apply(null, setWeights);
+          var maxW = Math.max.apply(null, setWeights);
+          var headerWeightTxt = (minW === maxW) ? String(minW) : (minW + '–' + maxW);
+
+          var allDone = ex.sets.every(function (s) { return s.done; });
+          html += '<div class="ex-item' + (isExp ? ' expanded' : '') + (allDone ? ' all-done' : '') + '">';
+          html += '<button class="ex-head" onclick="toggleExercise(' + exIdx + ')">';
+          html += '<div class="ex-head-left">';
+          html += '<div class="ex-name">' + escHtml(ex.name) + '</div>';
+          html += '<div class="ex-sub-row"><span>3 × ' + ex.minReps + '–' + ex.maxReps + '</span><span class="rest-tag">Descanso rec.: ' + recText + '</span></div>';
+          if (ex.lastRecord && (ex.lastRecord.text || ex.lastRecord.reps)) {
+            var lastTxt = ex.lastRecord.text || (ex.lastRecord.weight + 'kg · ' + ex.lastRecord.reps);
+            html += '<div class="ex-last-rec num">Último: ' + escHtml(lastTxt) + '</div>';
+          }
+          html += '</div>';
+          html += '<div class="ex-head-right">';
+          html += '<div class="ex-weight-mini num">' + headerWeightTxt + '<span>KG</span></div>';
+          html += dotsHtml;
+          html += '<svg class="ex-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>';
+          html += '</div></button>';
+
+          if (isExp) {
+            html += '<div class="ex-body">';
+            html += '<div class="ex-tools">';
+            if (ex.restOptions.length > 1) {
+              html += '<button class="rest-switch-btn" onclick="toggleRestOpt(' + exIdx + ')">Ativo: ' + ex.restSec + 's · Alternar</button>';
+            } else {
+              html += '<button class="rest-switch-btn" onclick="startRest(' + ex.restSec + ')">Iniciar ' + ex.restSec + 's</button>';
+            }
+            html += '<button class="text-action-btn" onclick="openRenameSheet(' + exIdx + ')">Editar</button>';
+            html += '</div>';
+
+            var wId = 'w_' + exIdx;
+            html += '<div class="weight-strip">';
+            html += '<span class="weight-label">Carga</span>';
+            html += '<div class="stepper-fluid">';
+            html += '<button class="step-circle num" onclick="adjWeight(' + exIdx + ',' + (-ex.step) + ')">-' + ex.step + '</button>';
+            html += '<div class="weight-big num num-glow' + (popTargetId === wId ? ' pop' : '') + '">' + ex.weight + '<small>KG</small></div>';
+            html += '<button class="step-circle num" onclick="adjWeight(' + exIdx + ',' + ex.step + ')">+' + ex.step + '</button>';
+            html += '</div></div>';
+
+            ex.sets.forEach(function (s, sIdx) {
+              var sWeight = typeof s.weight === 'number' ? s.weight : ex.weight;
+              var rId = 'r_' + exIdx + '_' + sIdx;
+              html += '<div class="set-row">';
+              html += '<span class="set-idx">Série ' + (sIdx + 1) + (s.done ? '<span class="set-w-tag num">' + sWeight + ' kg</span>' : '') + '</span>';
+              html += '<div class="rep-stepper">';
+              html += '<button class="rep-btn" onclick="adjReps(' + exIdx + ',' + sIdx + ',-1)">−</button>';
+              html += '<div class="rep-val num' + (popTargetId === rId ? ' pop' : '') + '">' + s.reps + '<small>REPS</small></div>';
+              html += '<button class="rep-btn" onclick="adjReps(' + exIdx + ',' + sIdx + ',1)">+</button>';
+              html += '</div>';
+              var doneLabel = s.done
+                ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg><span>Feita</span>'
+                : 'Concluir';
+              html += '<button class="set-check-btn' + (s.done ? ' done' : '') + '" onclick="toggleSetDone(' + exIdx + ',' + sIdx + ')">' + doneLabel + '</button>';
+              html += '</div>';
+            });
+
+            if (readyDP) {
+              var nextW = Number((maxW + ex.step).toFixed(1));
+              html += '<button class="dp-strip" onclick="applyDoubleProgression(' + exIdx + ')">';
+              html += '<div><div class="dp-title">Meta batida! Subir para ' + nextW + ' kg</div><div class="dp-sub">Toque para aplicar nas 3 séries e voltar para ' + ex.minReps + ' reps</div></div>';
+              html += '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"></polyline></svg>';
+              html += '</button>';
+            }
+
+            html += '</div>';
+          }
+          html += '</div>';
+        });
+
+        document.getElementById('exerciseList').innerHTML = html;
+      }
+
+      function toggleExercise(idx) { expandedEx = (expandedEx === idx) ? -1 : idx; renderWorkout(); }
+
+      function toggleRestOpt(exIdx) {
+        var ex = state.days[state.activeDay].exercises[exIdx];
+        if (ex.restOptions.length > 1) {
+          ex.restSec = ex.restOptions.find(function (o) { return o !== ex.restSec; }) || ex.restOptions[0];
+          saveState(); renderWorkout(); toast('Descanso ativo: ' + ex.restSec + 's');
+        }
+      }
+
+      function adjWeight(exIdx, delta) {
+        var ex = state.days[state.activeDay].exercises[exIdx];
+        ex.weight = Math.max(0, Number((ex.weight + delta).toFixed(1)));
+        ex.sets.forEach(function (s) {
+          if (!s.done) s.weight = ex.weight;
+        });
+        saveState(); renderWorkout('w_' + exIdx);
+      }
+
+      function adjSetWeight(exIdx, setIdx, delta) {
+        var ex = state.days[state.activeDay].exercises[exIdx];
+        var s = ex.sets[setIdx];
+        var cur = typeof s.weight === 'number' ? s.weight : ex.weight;
+        s.weight = Math.max(0, Number((cur + delta).toFixed(1)));
+        saveState(); renderWorkout('sw_' + exIdx + '_' + setIdx);
+      }
+
+      function adjReps(exIdx, setIdx, delta) {
+        var s = state.days[state.activeDay].exercises[exIdx].sets[setIdx];
+        s.reps = Math.max(1, s.reps + delta);
+        saveState(); renderWorkout('r_' + exIdx + '_' + setIdx);
+      }
+
+      function toggleSetDone(exIdx, setIdx) {
+        var day = state.days[state.activeDay];
+        var ex = day.exercises[exIdx];
+        var s = ex.sets[setIdx];
+        s.done = !s.done;
+        if (s.done) {
+          s.weight = ex.weight;
+          if (!state.timers.sessionRunning) toggleSessionTimer();
+          startRest(ex.restSec);
+          playBeep(640, 0.12, 'triangle');
+          safeVibrate(28);
+
+          // Ao finalizar todas as séries do exercício, avança o acordeão para o próximo incompleto
+          if (ex.sets.every(function (st) { return st.done; })) {
+            var nextIncomplete = -1;
+            for (var i = 1; i < day.exercises.length; i++) {
+              var candIdx = (exIdx + i) % day.exercises.length;
+              if (day.exercises[candIdx].sets.some(function (st) { return !st.done; })) {
+                nextIncomplete = candIdx;
+                break;
+              }
+            }
+            if (nextIncomplete !== -1 && nextIncomplete !== exIdx) {
+              clearTimeout(autoAdvanceTimer);
+              autoAdvanceTimer = setTimeout(function () {
+                if (expandedEx === exIdx) {
+                  expandedEx = nextIncomplete;
+                  renderWorkout();
+                }
+              }, 450);
+            }
+          }
+        }
+        saveState(); renderWorkout();
+      }
+
+      function applyDoubleProgression(exIdx) {
+        var ex = state.days[state.activeDay].exercises[exIdx];
+        var maxW = Math.max.apply(null, ex.sets.map(function (s) { return typeof s.weight === 'number' ? s.weight : ex.weight; }));
+        ex.weight = Number((maxW + ex.step).toFixed(1));
+        ex.sets.forEach(function (s) { s.weight = ex.weight; s.reps = ex.minReps; s.done = false; });
+        saveState(); renderWorkout('w_' + exIdx);
+        playBeep(780, 0.14, 'triangle');
+        toast('Carga atualizada para ' + ex.weight + ' kg!');
+      }
+
+      function openRenameSheet(exIdx) {
+        var ex = state.days[state.activeDay].exercises[exIdx];
+        openSheet(
+          '<div class="sheet-title">Editar Exercício</div>' +
+          '<div class="fluid-field"><label>Nome do exercício</label><input class="fluid-input" id="editExName" type="text" value="' + escHtml(ex.name) + '" /></div>' +
+          '<div class="fluid-grid-2">' +
+          '<div class="fluid-field"><label>Reps mín.</label><input class="fluid-input num" id="editExMin" type="number" min="1" max="50" value="' + ex.minReps + '" /></div>' +
+          '<div class="fluid-field"><label>Reps máx.</label><input class="fluid-input num" id="editExMax" type="number" min="1" max="50" value="' + ex.maxReps + '" /></div>' +
+          '</div>' +
+          '<div class="fluid-grid-2">' +
+          '<div class="fluid-field"><label>Incremento (kg)</label><input class="fluid-input num" id="editExStep" type="number" step="0.5" min="0.5" value="' + ex.step + '" /></div>' +
+          '<div class="fluid-field"><label>Descanso (seg)</label><input class="fluid-input num" id="editExRest" type="number" step="15" min="30" max="300" value="' + ex.restSec + '" /></div>' +
+          '</div>' +
+          '<button class="primary-btn" style="margin-top:4px;" onclick="confirmRename(' + exIdx + ')">Salvar alterações</button>'
+        );
+      }
+
+      function confirmRename(exIdx) {
+        var ex = state.days[state.activeDay].exercises[exIdx];
+        var nameInp = document.getElementById('editExName');
+        var minInp = document.getElementById('editExMin');
+        var maxInp = document.getElementById('editExMax');
+        var stepInp = document.getElementById('editExStep');
+        var restInp = document.getElementById('editExRest');
+        if (nameInp && nameInp.value.trim()) ex.name = nameInp.value.trim();
+        var minR = parseInt((minInp || {}).value, 10);
+        var maxR = parseInt((maxInp || {}).value, 10);
+        if (minR > 0) ex.minReps = minR;
+        if (maxR >= ex.minReps) ex.maxReps = maxR;
+        var stp = parseFloat((stepInp || {}).value);
+        if (stp > 0) ex.step = Number(stp.toFixed(1));
+        var rst = parseInt((restInp || {}).value, 10);
+        if (rst >= 30 && rst <= 300) {
+          ex.restSec = rst;
+          if (ex.restOptions.indexOf(rst) === -1) ex.restOptions = [rst];
+        }
+        saveState(); renderWorkout(); toast('Exercício atualizado');
+        closeSheet();
+      }
+
+      function finishWorkout() {
+        var day = state.days[state.activeDay];
+        var todayStr = new Date().toLocaleDateString('pt-BR');
+        var anyChecked = day.exercises.some(function (e) { return e.sets.some(function (s) { return s.done; }); });
+        var volumeKg = 0;
+
+        var summary = day.exercises.map(function (e) {
+          var weights = e.sets.map(function (s) { return typeof s.weight === 'number' ? s.weight : e.weight; });
+          var repsArr = e.sets.map(function (s) { return s.reps; });
+          var allSameW = weights.every(function (w) { return w === weights[0]; });
+          e.sets.forEach(function (s, idx) {
+            if (!anyChecked || s.done) volumeKg += (weights[idx] * s.reps);
+          });
+          var recText = allSameW
+            ? (weights[0] + 'kg · ' + repsArr.join('-'))
+            : e.sets.map(function (s, idx) { return weights[idx] + 'kg×' + s.reps; }).join(' / ');
+          e.lastRecord = { weight: weights[weights.length - 1], reps: repsArr.join('-'), text: recText, date: todayStr };
+          return e.name + ': ' + (allSameW ? (weights[0] + 'kg (' + repsArr.join('-') + ')') : recText);
+        }).join('\n');
+
+        var durSec = getSessionSec();
+        state.history.unshift({
+          id: String(Date.now()),
+          ts: Date.now(),
+          type: 'musculacao',
+          date: todayStr,
+          title: day.short + ' — ' + day.title,
+          duration: fmtClock(durSec),
+          volumeKg: Math.round(volumeKg),
+          summary: summary
+        });
+        day.exercises.forEach(function (e) { e.sets.forEach(function (s) { s.done = false; }); });
+        state.timers.sessionRunning = false;
+        state.timers.sessionStartedAt = 0;
+        state.timers.sessionAccumSec = 0;
+        clearInterval(sessionTimer);
+        expandedEx = 0;
+        skipRest();
+        saveState(); updateSessionUI(); renderWorkout(); renderHistory();
+        toast('Treino salvo no Histórico!');
+      }
+
+      /* ======================================================================
+         ABA ESTEIRA (KAZE GA & MOB PSYCHO 100)
+         ====================================================================== */
+      function getMobPercent() {
+        var targetSec = state.runConfig.mode === 'meta' ? (state.runConfig.targetMin * 60) : 900;
+        return Math.min(100, Math.round((getRunElapsed() / Math.max(60, targetSec)) * 100));
+      }
+
+      function renderTreadmill() {
+        var day = state.days[state.activeDay];
+        var elapsed = getRunElapsed();
+        var isRunning = !!state.timers.runRunning;
+        document.getElementById('runTip').textContent = day.treadmillTip;
+        document.getElementById('runThemeKaze').classList.toggle('active', state.runTheme === 'kaze');
+        document.getElementById('runThemeMob').classList.toggle('active', state.runTheme === 'mob');
+
+        var mode = state.runConfig.mode;
+        document.getElementById('modeLivre').classList.toggle('active', mode === 'livre');
+        document.getElementById('modeMeta').classList.toggle('active', mode === 'meta');
+        document.getElementById('modeHiit').classList.toggle('active', mode === 'hiit');
+
+        var cfgStrip = document.getElementById('runConfigStrip');
+        if (mode === 'meta') {
+          cfgStrip.style.display = 'flex';
+          cfgStrip.innerHTML =
+            '<span style="font-size:12px;color:var(--muted);">Meta de tempo</span>' +
+            '<div class="stepper-fluid">' +
+            '<button class="rep-btn" onclick="adjRunMeta(-5)">−</button>' +
+            '<span class="num" style="font-size:16px;font-weight:600;">' + state.runConfig.targetMin + ' min</span>' +
+            '<button class="rep-btn" onclick="adjRunMeta(5)">+</button></div>';
+        } else if (mode === 'hiit') {
+          cfgStrip.style.display = 'flex';
+          cfgStrip.innerHTML =
+            '<span style="font-size:12px;color:var(--muted);">Tiro / Recuperação</span>' +
+            '<div class="stepper-fluid">' +
+            '<button class="cap-btn" onclick="adjHiit(15,0)">Forte ' + state.runConfig.hiitRunSec + 's</button>' +
+            '<button class="cap-btn" onclick="adjHiit(0,15)">Leve ' + state.runConfig.hiitWalkSec + 's</button></div>';
+        } else {
+          cfgStrip.style.display = 'none';
+        }
+
+        var clk = document.getElementById('runClock');
+        var kicker = document.getElementById('runKicker');
+        var sub = document.getElementById('runSub');
+        var ring = document.getElementById('runRingProg');
+        var circum = 603.19;
+        var ratio = 0;
+
+        clk.classList.remove('mob-100');
+
+        if (state.runTheme === 'mob') {
+          var pct = getMobPercent();
+          ratio = pct / 100;
+          clk.textContent = pct + '%';
+          kicker.textContent = pct >= 100 ? '100% — FIGHT! ON!' : 'MOB PSYCHO · ESFORÇO';
+          sub.textContent = fmtClock(elapsed) + (mode === 'hiit' ? (' · ' + getHiitPhaseText()) : '');
+          if (pct >= 100) clk.classList.add('mob-100');
+          if (activeTab === 'esteira' && !(themeGalleries['mob-psycho'] || []).length) {
+            var mc = getMobDynamicAccent();
+            document.documentElement.style.setProperty('--accent', mc.accent);
+            document.documentElement.style.setProperty('--accent-rgb', mc.rgb);
+          }
+        } else {
+          if (mode === 'meta') {
+            var targetS = state.runConfig.targetMin * 60;
+            ratio = Math.min(1, elapsed / Math.max(1, targetS));
+            clk.textContent = fmtClock(Math.max(0, targetS - elapsed));
+            kicker.textContent = 'KAZE GA · META ' + state.runConfig.targetMin + 'M';
+            sub.textContent = elapsed >= targetS ? 'Meta concluída!' : 'Decorrido ' + fmtClock(elapsed);
+          } else if (mode === 'hiit') {
+            var cyc = state.runConfig.hiitRunSec + state.runConfig.hiitWalkSec;
+            var pos = elapsed % cyc;
+            var isSprint = pos < state.runConfig.hiitRunSec;
+            ratio = isSprint ? (pos / state.runConfig.hiitRunSec) : ((pos - state.runConfig.hiitRunSec) / state.runConfig.hiitWalkSec);
+            clk.textContent = fmtClock(elapsed);
+            kicker.textContent = isSprint ? 'HIIT · TIRO FORTE' : 'HIIT · CAMINHADA';
+            sub.textContent = getHiitPhaseText();
+          } else {
+            ratio = (elapsed % 60) / 60;
+            clk.textContent = fmtClock(elapsed);
+            kicker.textContent = 'KAZE GA · LIVRE';
+            sub.textContent = isRunning ? 'Ritmo constante' : 'Pronto para correr';
+          }
+        }
+
+        if (ring) ring.style.strokeDashoffset = String(circum * (1 - ratio));
+        document.getElementById('runToggleBtn').textContent = isRunning ? 'Pausar' : 'Iniciar';
+      }
+
+      function getHiitPhaseText() {
+        var cyc = state.runConfig.hiitRunSec + state.runConfig.hiitWalkSec;
+        var pos = getRunElapsed() % cyc;
+        var isSprint = pos < state.runConfig.hiitRunSec;
+        var rem = isSprint ? (state.runConfig.hiitRunSec - pos) : (cyc - pos);
+        return (isSprint ? 'Forte ' : 'Leve ') + rem + 's';
+      }
+
+      function setRunTheme(t) { state.runTheme = t; saveState(); applyActiveBackground(true); renderTreadmill(); }
+      function setRunMode(m) { state.runConfig.mode = m; saveState(); renderTreadmill(); }
+      function adjRunMeta(d) { state.runConfig.targetMin = Math.max(10, Math.min(30, state.runConfig.targetMin + d)); saveState(); renderTreadmill(); }
+      function adjHiit(dRun, dWalk) {
+        if (dRun) state.runConfig.hiitRunSec = state.runConfig.hiitRunSec >= 120 ? 30 : state.runConfig.hiitRunSec + dRun;
+        if (dWalk) state.runConfig.hiitWalkSec = state.runConfig.hiitWalkSec >= 120 ? 30 : state.runConfig.hiitWalkSec + dWalk;
+        saveState(); renderTreadmill();
+      }
+
+      function tickRunTimer() {
+        var elapsed = getRunElapsed();
+        if (state.runConfig.mode === 'hiit') {
+          var cyc = state.runConfig.hiitRunSec + state.runConfig.hiitWalkSec;
+          var phase = (elapsed % cyc) < state.runConfig.hiitRunSec ? 'forte' : 'leve';
+          if (phase !== lastHiitPhase) {
+            lastHiitPhase = phase;
+            playBeep(phase === 'forte' ? 880 : 520, 0.18, 'triangle');
+            safeVibrate([0, 180, 80, 180]);
+          }
+        }
+        if (state.runTheme === 'mob' && getMobPercent() >= 100 && !mobAlerted) {
+          mobAlerted = true;
+          playBeep(960, 0.28, 'sawtooth');
+          safeVibrate([0, 250, 100, 250]);
+          toast('100% — FIGHT! ON!');
+        }
+        renderTreadmill();
+      }
+
+      function ensureRunInterval() {
+        clearInterval(runTimer);
+        if (state.timers.runRunning) {
+          runTimer = setInterval(tickRunTimer, 500);
+        }
+        syncWakeLock();
+      }
+
+      function toggleRunTimer() {
+        var t = state.timers;
+        if (t.runRunning) {
+          t.runAccumSec = getRunElapsed();
+          t.runRunning = false;
+          t.runStartedAt = 0;
+        } else {
+          t.runRunning = true;
+          t.runStartedAt = Date.now();
+        }
+        saveState();
+        ensureRunInterval();
+        renderTreadmill();
+      }
+
+      function resetRunTimer() {
+        clearInterval(runTimer);
+        state.timers.runRunning = false;
+        state.timers.runStartedAt = 0;
+        state.timers.runAccumSec = 0;
+        mobAlerted = false;
+        saveState();
+        renderTreadmill();
+      }
+
+      function openRunLogSheet() {
+        var elapsed = getRunElapsed();
+        var defaultMin = elapsed >= 60 ? Math.round(elapsed / 60) : 15;
+        openSheet(
+          '<div class="sheet-title">Registrar Esteira</div>' +
+          '<div class="fluid-grid-2">' +
+          '<div class="fluid-field"><label>Distância (km)</label><input class="fluid-input num" id="logDist" type="number" step="0.1" value="2.5" oninput="updateRunPreview()" /></div>' +
+          '<div class="fluid-field"><label>Tempo (min)</label><input class="fluid-input num" id="logMin" type="number" step="1" value="' + defaultMin + '" oninput="updateRunPreview()" /></div>' +
+          '</div>' +
+          '<div class="fluid-grid-2">' +
+          '<div class="fluid-field"><label>Inclinação (%)</label><input class="fluid-input num" id="logInc" type="number" step="0.5" value="2" oninput="updateRunPreview()" /></div>' +
+          '<div class="fluid-field"><label>Peso Corporal (kg)</label><input class="fluid-input num" id="logBw" type="number" step="1" value="' + state.bodyWeightKg + '" oninput="updateRunPreview()" /></div>' +
+          '</div>' +
+          '<div class="fluid-field"><label>Calorias Huawei Band 10 (opcional)</label><input class="fluid-input num" id="logBandKcal" type="number" placeholder="Deixe vazio para estimativa" /></div>' +
+          '<div id="runCalcPreview" style="font-size:12px;color:var(--accent);margin-bottom:14px;"></div>' +
+          '<div class="sheet-actions-row">' +
+          '<button class="secondary-btn" onclick="useTimerInLog()">Usar tempo</button>' +
+          '<button class="primary-btn" style="margin-top:0;height:44px;" onclick="saveRunLog()">Salvar corrida</button>' +
+          '</div>'
+        );
+        updateRunPreview();
+      }
+
+      function useTimerInLog() {
+        var el = document.getElementById('logMin');
+        if (el) { el.value = String(Math.max(1, Math.round(getRunElapsed() / 60))); updateRunPreview(); }
+      }
+
+      function updateRunPreview() {
+        var dist = parseFloat((document.getElementById('logDist') || {}).value) || 0;
+        var mins = parseFloat((document.getElementById('logMin') || {}).value) || 0;
+        var inc = parseFloat((document.getElementById('logInc') || {}).value) || 0;
+        var bw = parseFloat((document.getElementById('logBw') || {}).value) || 75;
+        var spd = mins > 0 ? (dist / (mins / 60)).toFixed(1) : '0.0';
+        var pace = dist > 0 ? (mins / dist).toFixed(1) : '0.0';
+        var kcal = Math.round(dist * bw * (1.03 + inc * 0.04));
+        var prev = document.getElementById('runCalcPreview');
+        if (prev) prev.textContent = 'Vel: ' + spd + ' km/h · Pace: ' + pace + ' min/km · Est.: ' + kcal + ' kcal';
+      }
+
+      function saveRunLog() {
+        var dist = parseFloat((document.getElementById('logDist') || {}).value) || 0;
+        var mins = parseFloat((document.getElementById('logMin') || {}).value) || 0;
+        var inc = parseFloat((document.getElementById('logInc') || {}).value) || 0;
+        var bw = parseFloat((document.getElementById('logBw') || {}).value) || 75;
+        var bandRaw = ((document.getElementById('logBandKcal') || {}).value || '').trim();
+        state.bodyWeightKg = bw;
+        var spd = mins > 0 ? (dist / (mins / 60)).toFixed(1) : '0.0';
+        var pace = dist > 0 ? (mins / dist).toFixed(1) : '0.0';
+        var est = Math.round(dist * bw * (1.03 + inc * 0.04));
+        var finalKcal = bandRaw ? parseInt(bandRaw, 10) : est;
+
+        state.history.unshift({
+          id: String(Date.now()),
+          ts: Date.now(),
+          type: 'esteira',
+          km: dist,
+          date: new Date().toLocaleDateString('pt-BR'),
+          title: 'Esteira (' + state.days[state.activeDay].short + ') — ' + dist.toFixed(2) + ' km',
+          duration: mins + ' min',
+          summary: 'Vel: ' + spd + ' km/h · Pace: ' + pace + ' min/km · Inclinação: ' + inc + '% · ' + finalKcal + ' kcal' + (bandRaw ? ' (Huawei Band 10)' : ' (est.)')
+        });
+        saveState(); renderHistory(); closeSheet(); toast('Corrida salva no Histórico!');
+      }
+
+      /* ======================================================================
+         ABA HISTÓRICO & BACKUP JSON
+         ====================================================================== */
+      function renderHistory() {
+        var workoutsCount = 0, runsCount = 0, totalKm = 0, weekCount = 0;
+        var sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+        state.history.forEach(function (h) {
+          if (h.type === 'esteira') { runsCount++; totalKm += (h.km || 0); }
+          else workoutsCount++;
+          var ts = h.ts || parseInt(h.id, 10) || 0;
+          if (ts >= sevenDaysAgo) weekCount++;
+        });
+        document.getElementById('statWorkouts').textContent = String(workoutsCount);
+        document.getElementById('statRuns').textContent = String(runsCount);
+        document.getElementById('statKm').textContent = totalKm.toFixed(1);
+        var subEl = document.getElementById('histSubLabel');
+        if (subEl) {
+          subEl.textContent = weekCount > 0
+            ? ('Últimos 7 dias: ' + weekCount + (weekCount === 1 ? ' sessão' : ' sessões') + ' · Salvo offline')
+            : 'Sessões salvas offline no seu aparelho';
+        }
+
+        var el = document.getElementById('histList');
+        if (!state.history.length) {
+          el.innerHTML = '<div class="empty-state">Nenhuma sessão registrada ainda.<br/>Finalize um treino ou corrida para começar seu histórico alvinegro.</div>';
+          return;
+        }
+        el.innerHTML = state.history.map(function (h) {
+          var volText = (h.type !== 'esteira' && h.volumeKg > 0) ? (' · ' + h.volumeKg + ' kg vol.') : '';
+          return '<div class="hist-item">' +
+            '<div class="hist-head-row">' +
+            '<div>' +
+            '<div class="hist-meta">' + (h.type === 'esteira' ? 'Esteira' : 'Musculação') + ' · ' + escHtml(h.date) + ' · ' + escHtml(h.duration) + volText + '</div>' +
+            '<div class="hist-title">' + escHtml(h.title) + '</div>' +
+            '</div>' +
+            '<button class="hist-del-btn" onclick="askDeleteHistory(\'' + escHtml(h.id) + '\')" aria-label="Remover registro">×</button>' +
+            '</div>' +
+            '<div class="hist-summary">' + escHtml(h.summary) + '</div>' +
+            '</div>';
+        }).join('');
+      }
+
+      function askDeleteHistory(id) {
+        var item = state.history.find(function (h) { return String(h.id) === String(id); });
+        if (!item) return;
+        openSheet(
+          '<div class="sheet-title">Remover registro?</div>' +
+          '<div class="sheet-sub">' + escHtml(item.title) + ' (' + escHtml(item.date) + ') será removido do histórico local.</div>' +
+          '<div class="sheet-actions-row">' +
+          '<button class="secondary-btn" onclick="closeSheet()">Cancelar</button>' +
+          '<button class="primary-btn" style="margin-top:0;height:44px;background:var(--danger);color:#ffffff;" onclick="confirmDeleteHistory(\'' + escHtml(item.id) + '\')">Remover</button>' +
+          '</div>'
+        );
+      }
+
+      function confirmDeleteHistory(id) {
+        state.history = state.history.filter(function (h) { return String(h.id) !== String(id); });
+        saveState(); renderHistory(); closeSheet(); toast('Registro removido');
+      }
+
+      function exportBackupJSON() {
+        try {
+          var payload = JSON.stringify(state, null, 2);
+          if (navigator.share && typeof File !== 'undefined') {
+            var shareFile = new File([payload], 'treino-express-5d-backup.json', { type: 'application/json' });
+            if (!navigator.canShare || navigator.canShare({ files: [shareFile] })) {
+              navigator.share({ title: 'Backup Treino Express 5D', files: [shareFile] }).catch(function () {});
+              toast('Compartilhando backup JSON...');
+              return;
+            }
+          }
+          var blob = new Blob([payload], { type: 'application/json' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url; a.download = 'treino-express-5d-backup.json';
+          document.body.appendChild(a); a.click(); document.body.removeChild(a);
+          setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+          toast('Backup JSON exportado');
+        } catch (e) { toast('Use a opção Copiar JSON'); }
+      }
+
+      function copyBackupJSON() {
+        var payload = JSON.stringify(state);
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(payload).then(function () {
+              toast('JSON copiado para a área de transferência!');
+            }).catch(function () { fallbackCopyText(payload); });
+            return;
+          }
+        } catch (e) {}
+        fallbackCopyText(payload);
+      }
+
+      function fallbackCopyText(text) {
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          toast('JSON copiado!');
+        } catch (e) { toast('Não foi possível copiar'); }
+      }
+
+      function openBackupSheet() {
+        openSheet(
+          '<div class="sheet-title">Backup Offline (JSON)</div>' +
+          '<div class="sheet-sub">Salve seu histórico e cargas fora do aparelho. No Android, você pode baixar/compartilhar o arquivo ou copiar o texto JSON.</div>' +
+          '<div class="sheet-actions-row" style="margin-top:0;">' +
+          '<button class="secondary-btn" onclick="copyBackupJSON()">Copiar JSON</button>' +
+          '<button class="primary-btn" style="margin-top:0;height:44px;" onclick="exportBackupJSON()">Baixar / Enviar</button>' +
+          '</div>'
+        );
+      }
+
+      function openRestoreSheet() {
+        openSheet(
+          '<div class="sheet-title">Restaurar Backup</div>' +
+          '<div class="sheet-sub">Selecione um arquivo .json ou cole o texto copiado abaixo.</div>' +
+          '<button class="secondary-btn" style="margin-bottom:14px;" onclick="triggerImportJSON()">Escolher arquivo .json</button>' +
+          '<div class="fluid-field"><label>Ou cole o JSON aqui</label><textarea class="fluid-textarea" id="pasteJsonInput" placeholder="{&quot;days&quot;:[...]}"></textarea></div>' +
+          '<button class="primary-btn" style="margin-top:0;" onclick="restorePastedJSON()">Restaurar texto colado</button>'
+        );
+      }
+
+      function restorePastedJSON() {
+        var el = document.getElementById('pasteJsonInput');
+        var raw = el ? el.value.trim() : '';
+        if (!raw) { toast('Cole o JSON primeiro'); return; }
+        try {
+          var p = JSON.parse(raw);
+          if (p && Array.isArray(p.days) && p.days.length === 5) {
+            if (!p.timers || typeof p.timers !== 'object') p.timers = defaultTimers();
+            ensureSetWeights(p.days);
+            state = p; saveState(); applyActiveBackground(true); renderWorkout(); renderTreadmill(); renderHistory();
+            closeSheet(); toast('Backup restaurado!');
+          } else { toast('JSON inválido'); }
+        } catch (e) { toast('Erro ao ler JSON'); }
+      }
+
+      function triggerImportJSON() {
+        var inp = document.getElementById('jsonFileInput');
+        if (inp) { inp.value = ''; inp.click(); }
+      }
+
+      document.getElementById('jsonFileInput').addEventListener('change', function (e) {
+        var f = e.target.files && e.target.files[0];
+        if (!f) return;
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          try {
+            var p = JSON.parse(ev.target.result);
+            if (p && Array.isArray(p.days) && p.days.length === 5) {
+              if (!p.timers || typeof p.timers !== 'object') p.timers = defaultTimers();
+              ensureSetWeights(p.days);
+              state = p; saveState(); applyActiveBackground(true); renderWorkout(); renderTreadmill(); renderHistory();
+              toast('Backup restaurado!');
+            } else { toast('JSON inválido'); }
+          } catch (err) { toast('Erro ao ler JSON'); }
+        };
+        reader.readAsText(f);
+      });
+
+      /* ======================================================================
+         GALERIA MULTI-FOTOS + PALETA ADAPTATIVA + SCRIM
+         ====================================================================== */
+      function openGallerySheet() {
+        var tId = getActiveThemeId();
+        var theme = getActiveTheme();
+        var list = themeGalleries[tId] || [];
+        var curIdx = state.activeArtByTheme[tId] || 0;
+
+        var gridHtml = '';
+        if (!list.length) {
+          gridHtml = '<div class="empty-state" style="padding:14px 6px 18px;">Nenhuma foto importada para <b>' + escHtml(theme.label) + '</b> ainda.<br/>Toque abaixo para selecionar várias imagens da sua galeria de uma vez.</div>';
+        } else {
+          gridHtml = '<div class="gallery-grid">';
+          for (var i = 0; i < list.length; i++) {
+            var art = list[i];
+            gridHtml +=
+              '<div class="thumb-card' + (i === curIdx ? ' active' : '') + '" style="background:' + theme.fallback + '" onclick="pickGalleryArt(' + i + ')">' +
+              '<img class="thumb-img" src="' + art.dataUrl + '" alt="" />' +
+              '<span class="thumb-dot" style="background:' + art.accent + '"></span>' +
+              (art.bundled ? '' : '<button class="thumb-del" onclick="event.stopPropagation(); deleteThemeArt(' + i + ')" aria-label="Excluir">×</button>') +
+              '<div class="thumb-label">' + escHtml(art.name) + '</div>' +
+              '</div>';
+          }
+          gridHtml += '</div>';
+        }
+
+        openSheet(
+          '<div class="sheet-title">Galeria · ' + escHtml(theme.label) + ' (' + list.length + ')</div>' +
+          '<div class="sheet-sub">A cor dominante de cada foto é extraída automaticamente para os números, progresso e partículas.</div>' +
+          gridHtml +
+          '<div class="fluid-field">' +
+          '<label>Escurecimento do fundo (<span id="scrimPctLbl">' + state.scrimPct + '%</span>)</label>' +
+          '<input class="fluid-range" type="range" min="30" max="85" value="' + state.scrimPct + '" oninput="updateScrimPct(this.value)" />' +
+          '</div>' +
+          '<div class="toggle-row">' +
+          '<div><div style="font-size:13px;font-weight:600;">Troca automática (25s)</div><div style="font-size:11px;color:var(--muted);">Alterna entre as fotos deste tema</div></div>' +
+          '<button class="toggle-btn' + (state.autoRotate ? ' on' : '') + '" id="autoRotBtn" onclick="toggleAutoRotate()"><span class="toggle-knob"></span></button>' +
+          '</div>' +
+          '<button class="primary-btn" style="margin-top:0;" onclick="triggerMultiUpload()">Selecionar várias fotos (' + escHtml(theme.label) + ')</button>'
+        );
+      }
+
+      function pickGalleryArt(idx) {
+        var tId = getActiveThemeId();
+        state.activeArtByTheme[tId] = idx;
+        saveState(); applyActiveBackground(true); openGallerySheet();
+      }
+
+      function deleteThemeArt(idx) {
+        var tId = getActiveThemeId();
+        var list = themeGalleries[tId] || [];
+        if (list[idx] && list[idx].bundled) return;
+        list.splice(idx, 1);
+        themeGalleries[tId] = list;
+        if ((state.activeArtByTheme[tId] || 0) >= list.length) state.activeArtByTheme[tId] = 0;
+        saveThemeArtsIDB(tId); saveState(); applyActiveBackground(true); openGallerySheet();
+        toast('Foto removida');
+      }
+
+      function updateScrimPct(val) {
+        state.scrimPct = Math.max(30, Math.min(85, parseInt(val, 10) || 56));
+        var lbl = document.getElementById('scrimPctLbl');
+        if (lbl) lbl.textContent = state.scrimPct + '%';
+        saveState(); applyScrim();
+      }
+
+      function toggleAutoRotate() {
+        state.autoRotate = !state.autoRotate;
+        saveState(); syncAutoRotate();
+        var btn = document.getElementById('autoRotBtn');
+        if (btn) btn.classList.toggle('on', state.autoRotate);
+      }
+
+      function triggerMultiUpload() {
+        var inp = document.getElementById('artFileInput');
+        if (inp) { inp.value = ''; inp.click(); }
+      }
+
+      document.getElementById('artFileInput').addEventListener('change', function (e) {
+        var files = e.target.files;
+        if (!files || !files.length) return;
+        var tId = getActiveThemeId();
+        var theme = getActiveTheme();
+        var pending = files.length, added = 0;
+
+        for (var i = 0; i < files.length; i++) {
+          (function (file) {
+            var reader = new FileReader();
+            reader.onload = function (ev) {
+              var img = new Image();
+              img.onload = function () {
+                try {
+                  var maxW = 1080;
+                  var scale = img.width > maxW ? maxW / img.width : 1;
+                  var c = document.createElement('canvas');
+                  c.width = Math.round(img.width * scale);
+                  c.height = Math.round(img.height * scale);
+                  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+                  var dataUrl = c.toDataURL('image/jpeg', 0.82);
+                  var col = extractVibrantColor(img, theme);
+                  var name = (file.name || 'Arte').replace(/\.[^/.]+$/, '').slice(0, 22);
+                  themeGalleries[tId].push({
+                    id: 'u_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                    name: name, dataUrl: dataUrl, accent: col.accent, rgb: col.rgb, text: col.text
+                  });
+                  added++;
+                } catch (err) {}
+                pending--;
+                if (pending === 0 && added > 0) {
+                  state.activeArtByTheme[tId] = themeGalleries[tId].length - 1;
+                  saveThemeArtsIDB(tId); saveState(); applyActiveBackground(true);
+                  if (document.getElementById('sheetBackdrop').classList.contains('open')) openGallerySheet();
+                  toast(added + (added === 1 ? ' foto adicionada!' : ' fotos adicionadas!'));
+                }
+              };
+              img.onerror = function () { pending--; };
+              img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+          })(files[i]);
+        }
+      });
+
+      /* ======================================================================
+         BOTTOM SHEET HELPERS
+         ====================================================================== */
+      function openSheet(html) {
+        document.getElementById('sheetContent').innerHTML = html;
+        document.getElementById('sheetBackdrop').classList.add('open');
+      }
+
+      function closeSheet() {
+        document.getElementById('sheetBackdrop').classList.remove('open');
+      }
+
+      /* ======================================================================
+         EXPOSIÇÃO GLOBAL & INICIALIZAÇÃO IMEDIATA
+         ====================================================================== */
+      window.switchTab = switchTab;
+      window.toggleSessionTimer = toggleSessionTimer;
+      window.nextThemeArt = nextThemeArt;
+      window.openGallerySheet = openGallerySheet;
+      window.pickGalleryArt = pickGalleryArt;
+      window.deleteThemeArt = deleteThemeArt;
+      window.updateScrimPct = updateScrimPct;
+      window.toggleAutoRotate = toggleAutoRotate;
+      window.triggerMultiUpload = triggerMultiUpload;
+      window.toggleExercise = toggleExercise;
+      window.toggleRestOpt = toggleRestOpt;
+      window.adjWeight = adjWeight;
+      window.adjSetWeight = adjSetWeight;
+      window.adjReps = adjReps;
+      window.toggleSetDone = toggleSetDone;
+      window.applyDoubleProgression = applyDoubleProgression;
+      window.openRenameSheet = openRenameSheet;
+      window.confirmRename = confirmRename;
+      window.finishWorkout = finishWorkout;
+      window.startRest = startRest;
+      window.addRestSeconds = addRestSeconds;
+      window.skipRest = skipRest;
+      window.setRunTheme = setRunTheme;
+      window.setRunMode = setRunMode;
+      window.adjRunMeta = adjRunMeta;
+      window.adjHiit = adjHiit;
+      window.toggleRunTimer = toggleRunTimer;
+      window.resetRunTimer = resetRunTimer;
+      window.openRunLogSheet = openRunLogSheet;
+      window.useTimerInLog = useTimerInLog;
+      window.updateRunPreview = updateRunPreview;
+      window.saveRunLog = saveRunLog;
+      window.exportBackupJSON = exportBackupJSON;
+      window.copyBackupJSON = copyBackupJSON;
+      window.openBackupSheet = openBackupSheet;
+      window.openRestoreSheet = openRestoreSheet;
+      window.restorePastedJSON = restorePastedJSON;
+      window.triggerImportJSON = triggerImportJSON;
+      window.askDeleteHistory = askDeleteHistory;
+      window.confirmDeleteHistory = confirmDeleteHistory;
+      window.closeSheet = closeSheet;
+
+      window.addEventListener('resize', resizeCanvas);
+      document.addEventListener('visibilitychange', function () {
+        if (!document.hidden) {
+          updateSessionUI();
+          ensureSessionInterval();
+          ensureRestInterval();
+          if (state.timers.runRunning) tickRunTimer();
+          ensureRunInterval();
+          syncWakeLock();
+        }
+      });
+
+      // Carrega imediatamente as artes locais listadas em www/artes-manifest.js
+      loadBundledManifestArts();
+
+      // Renderização síncrona imediata (sem bloqueio assíncrono)
+      resizeCanvas();
+      initParticles();
+      initSwipe();
+      applyActiveBackground(false);
+      syncAutoRotate();
+      renderWorkout();
+      renderTreadmill();
+      renderHistory();
+      updateSessionUI();
+      ensureSessionInterval();
+      ensureRestInterval();
+      ensureRunInterval();
+      requestAnimationFrame(animateParticles);
+
+      // Carrega IndexedDB em segundo plano sem bloquear o primeiro frame
+      setTimeout(initOptionalIDB, 120);
+    })();
+  </script>
+</body>
+</html>

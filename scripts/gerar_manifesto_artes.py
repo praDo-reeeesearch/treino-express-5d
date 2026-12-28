@@ -1,0 +1,207 @@
+#!/usr/bin/env python3
+"""Gera www/artes-manifest.js e www/artes-manifest.json a partir de www/artes/*,
+com extração automática da cor dominante vibrante de cada imagem (100% offline)."""
+
+import colorsys
+import json
+import os
+import re
+import subprocess
+from pathlib import Path
+from urllib.parse import quote
+
+ROOT = Path(__file__).resolve().parent.parent
+ARTES_DIR = ROOT / "www" / "artes"
+OUT_JS = ROOT / "www" / "artes-manifest.js"
+OUT_JSON = ROOT / "www" / "artes-manifest.json"
+IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp", ".avif"}
+
+FALLBACK_PALETTES = {
+    "black-clover": {"accent": "#ef4444", "rgb": "239, 68, 68", "text": "#ffffff"},
+    "bleach": {"accent": "#f43f5e", "rgb": "244, 63, 94", "text": "#ffffff"},
+    "inazuma": {"accent": "#38bdf8", "rgb": "56, 189, 248", "text": "#04121b"},
+    "inazuma-eleven": {"accent": "#38bdf8", "rgb": "56, 189, 248", "text": "#04121b"},
+    "haikyuu": {"accent": "#f97316", "rgb": "249, 115, 22", "text": "#1a0802"},
+    "hxh": {"accent": "#10b981", "rgb": "16, 185, 129", "text": "#031d13"},
+    "hunter-x-hunter": {"accent": "#10b981", "rgb": "16, 185, 129", "text": "#031d13"},
+    "kaze-ga": {"accent": "#38bdf8", "rgb": "56, 189, 248", "text": "#04121b"},
+    "mob-psycho": {"accent": "#a855f7", "rgb": "168, 85, 247", "text": "#ffffff"},
+    "botafogo": {"accent": "#e4e4e7", "rgb": "228, 228, 231", "text": "#09090b"},
+}
+
+
+def natural_key(name: str):
+    return [int(part) if part.isdigit() else part.lower() for part in re.split(r"(\d+)", name)]
+
+
+def format_display_name(filename: str) -> str:
+    stem = Path(filename).stem
+    clean = re.sub(r"[_#]+", " ", stem)
+    clean = re.sub(r"\s+", " ", clean).strip()
+    return (clean or "Arte")[:24]
+
+
+def vibrant_from_rgb_pixels(pixels, fallback):
+    best_score = -1.0
+    best_r, best_g, best_b = 239, 68, 68
+    found = False
+    for r, g, b in pixels:
+        h, l, s = colorsys.rgb_to_hls(r / 255.0, g / 255.0, b / 255.0)
+        if l < 0.14 or l > 0.90:
+            continue
+        score = s * 2.2 + (1.0 - abs(l - 0.54))
+        if score > best_score:
+            best_score = score
+            best_r, best_g, best_b = r, g, b
+            found = True
+
+    if not found:
+        return dict(fallback)
+
+    h, l, s = colorsys.rgb_to_hls(best_r / 255.0, best_g / 255.0, best_b / 255.0)
+    adj_s = s if s < 0.12 else max(0.58, min(0.92, s * 1.15))
+    adj_l = max(0.54, min(0.68, l))
+    rr, gg, bb = [round(c * 255) for c in colorsys.hls_to_rgb(h, adj_l, adj_s)]
+    hex_col = f"#{rr:02x}{gg:02x}{bb:02x}"
+    yiq = (rr * 299 + gg * 587 + bb * 114) / 1000.0
+    return {
+        "accent": hex_col,
+        "rgb": f"{rr}, {gg}, {bb}",
+        "text": "#09090b" if yiq >= 165 else "#ffffff",
+    }
+
+
+def extract_colors_windows_batch(file_paths):
+    """Extrai cor dominante de varias imagens em lote usando System.Drawing do Windows."""
+    if os.name != "nt" or not file_paths:
+        return {}
+
+    ps_script = r"""
+Add-Type -AssemblyName System.Drawing
+$inputPaths = $input | ForEach-Object { $_ }
+$out = @{}
+foreach ($p in $inputPaths) {
+  if (-not (Test-Path $p)) { continue }
+  try {
+    $img = [System.Drawing.Image]::FromFile($p)
+    $bmp = New-Object System.Drawing.Bitmap 36, 36
+    $g = [System.Drawing.Graphics]::FromImage($bmp)
+    $g.DrawImage($img, 0, 0, 36, 36)
+    $g.Dispose()
+    $img.Dispose()
+    $bestScore = -1.0
+    $br = 239; $bg = 68; $bb = 68; $found = $false
+    for ($y = 0; $y -lt 36; $y++) {
+      for ($x = 0; $x -lt 36; $x++) {
+        $px = $bmp.GetPixel($x, $y)
+        if ($px.A -lt 180) { continue }
+        $r = $px.R / 255.0; $gr = $px.G / 255.0; $b = $px.B / 255.0
+        $max = [Math]::Max($r, [Math]::Max($gr, $b))
+        $min = [Math]::Min($r, [Math]::Min($gr, $b))
+        $l = ($max + $min) / 2.0
+        if ($l -lt 0.14 -or $l -gt 0.90) { continue }
+        $s = 0.0
+        if ($max -ne $min) {
+          $d = $max - $min
+          if ($l -gt 0.5) { $s = $d / (2.0 - $max - $min) } else { $s = $d / ($max + $min) }
+        }
+        $score = $s * 2.2 + (1.0 - [Math]::Abs($l - 0.54))
+        if ($score -gt $bestScore) {
+          $bestScore = $score; $br = $px.R; $bg = $px.G; $bb = $px.B; $found = $true
+        }
+      }
+    }
+    $bmp.Dispose()
+    if ($found) { $out[$p] = @($br, $bg, $bb) }
+  } catch {}
+}
+$out | ConvertTo-Json -Compress
+"""
+    try:
+        proc = subprocess.run(
+            ["powershell", "-NoProfile", "-Command", ps_script],
+            input="\n".join(str(p) for p in file_paths),
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+        if proc.returncode == 0 and proc.stdout.strip():
+            raw = json.loads(proc.stdout.strip())
+            return raw if isinstance(raw, dict) else {}
+    except Exception:
+        pass
+    return {}
+
+
+def extract_color_pil(path: Path, fallback):
+    try:
+        from PIL import Image  # type: ignore
+
+        with Image.open(path) as im:
+            im = im.convert("RGB").resize((36, 36))
+            return vibrant_from_rgb_pixels(list(im.getdata()), fallback)
+    except Exception:
+        return None
+
+
+def build_manifest():
+    ARTES_DIR.mkdir(parents=True, exist_ok=True)
+    all_images = []
+    theme_files = {}
+
+    for theme_dir in sorted((p for p in ARTES_DIR.iterdir() if p.is_dir()), key=lambda p: p.name.lower()):
+        files = [
+            f
+            for f in theme_dir.iterdir()
+            if f.is_file() and f.suffix.lower() in IMAGE_EXTS
+        ]
+        files.sort(key=lambda f: natural_key(f.name))
+        theme_files[theme_dir.name] = files
+        all_images.extend(files)
+
+    has_pil = False
+    try:
+        import PIL  # noqa: F401
+        has_pil = True
+    except Exception:
+        has_pil = False
+
+    win_rgb_map = {} if has_pil else extract_colors_windows_batch(all_images)
+
+    manifest = {}
+    for theme_name, files in theme_files.items():
+        fallback = FALLBACK_PALETTES.get(theme_name, FALLBACK_PALETTES["black-clover"])
+        items = []
+        for f in files:
+            col = None
+            if has_pil:
+                col = extract_color_pil(f, fallback)
+            elif str(f) in win_rgb_map:
+                rgb = win_rgb_map[str(f)]
+                if isinstance(rgb, list) and len(rgb) == 3:
+                    col = vibrant_from_rgb_pixels([(int(rgb[0]), int(rgb[1]), int(rgb[2]))], fallback)
+            if not col:
+                col = dict(fallback)
+
+            items.append({
+                "url": f"./artes/{theme_name}/{quote(f.name)}",
+                "name": format_display_name(f.name),
+                "accent": col["accent"],
+                "rgb": col["rgb"],
+                "text": col["text"],
+            })
+        manifest[theme_name] = items
+
+    OUT_JSON.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    js_content = (
+        "// Arquivo gerado automaticamente por scripts/gerar_manifesto_artes.py\n"
+        f"window.ARTES_MANIFEST = {json.dumps(manifest, indent=2, ensure_ascii=False)};\n"
+    )
+    OUT_JS.write_text(js_content, encoding="utf-8")
+
+    total = sum(len(v) for v in manifest.values())
+    print(f"Manifesto atualizado: {len(manifest)} temas, {total} imagens (cores pré-calculadas).")
+
+
+if __name__ == "__main__":
+    build_manifest()

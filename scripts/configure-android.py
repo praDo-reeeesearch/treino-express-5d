@@ -1,0 +1,78 @@
+#!/usr/bin/env python3
+"""Configura o projeto Android gerado pelo Capacitor (ícone, orientação retrato e tema escuro)."""
+
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+ANDROID_RES = ROOT / "android" / "app" / "src" / "main" / "res"
+MANIFEST = ROOT / "android" / "app" / "src" / "main" / "AndroidManifest.xml"
+ICON_SRC = ROOT / "assets" / "icon.png"
+
+MIPMAP_SIZES = {
+    "mipmap-mdpi": 48,
+    "mipmap-hdpi": 72,
+    "mipmap-xhdpi": 96,
+    "mipmap-xxhdpi": 144,
+    "mipmap-xxxhdpi": 192,
+}
+
+
+def apply_icons():
+    if not ICON_SRC.exists() or not ANDROID_RES.exists():
+        print("Icon source or Android res directory not found; skipping icon setup.")
+        return
+    try:
+        from PIL import Image
+    except ImportError:
+        print("Pillow not installed; skipping icon resize.")
+        return
+
+    with Image.open(ICON_SRC).convert("RGBA") as src:
+        for folder, px in MIPMAP_SIZES.items():
+            target_dir = ANDROID_RES / folder
+            target_dir.mkdir(parents=True, exist_ok=True)
+            resized = src.resize((px, px), Image.LANCZOS)
+            resized.save(target_dir / "ic_launcher.png")
+            resized.save(target_dir / "ic_launcher_round.png")
+            resized.save(target_dir / "ic_launcher_foreground.png")
+    print("Android launcher icons updated.")
+
+
+def apply_portrait_orientation():
+    if not MANIFEST.exists():
+        return
+    text = MANIFEST.read_text(encoding="utf-8")
+    if "android:screenOrientation" not in text:
+        text = re.sub(
+            r'(<activity\b[^>]*android:name="\.MainActivity")',
+            r'\1\n            android:screenOrientation="portrait"',
+            text,
+            count=1,
+        )
+        MANIFEST.write_text(text, encoding="utf-8")
+        print("Locked MainActivity to portrait orientation.")
+
+
+def apply_dark_styles():
+    values_dir = ANDROID_RES / "values"
+    if not values_dir.exists():
+        return
+    colors_xml = values_dir / "colors.xml"
+    colors_xml.write_text(
+        '<?xml version="1.0" encoding="utf-8"?>\n'
+        "<resources>\n"
+        '    <color name="colorPrimary">#050508</color>\n'
+        '    <color name="colorPrimaryDark">#050508</color>\n'
+        '    <color name="colorAccent">#ef4444</color>\n'
+        '    <color name="ic_launcher_background">#07070c</color>\n'
+        "</resources>\n",
+        encoding="utf-8",
+    )
+    print("Dark Android colors.xml configured.")
+
+
+if __name__ == "__main__":
+    apply_icons()
+    apply_portrait_orientation()
+    apply_dark_styles()
