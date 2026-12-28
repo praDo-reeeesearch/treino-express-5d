@@ -2096,6 +2096,148 @@
       margin-bottom: 14px;
     }
 
+    /* Notas de regulagem, BPM no header, Calculadora de Anilhas, Patente & Gráfico PR */
+    .ex-note-line {
+      font-size: 11.5px;
+      font-style: italic;
+      color: rgba(246, 246, 249, 0.72);
+      padding: 7px 0 4px;
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.9);
+    }
+
+    .weight-big.clickable {
+      cursor: pointer;
+    }
+
+    .bpm-pill {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 11px;
+      border-radius: 999px;
+      background: rgba(8, 8, 14, 0.34);
+      backdrop-filter: var(--blur);
+      -webkit-backdrop-filter: var(--blur);
+      border: 1px solid rgba(var(--accent-rgb), 0.45);
+      font-size: 12px;
+      font-weight: 700;
+      color: #ffffff;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
+    }
+
+    .bpm-pill.show {
+      display: inline-flex;
+    }
+
+    .rank-strip {
+      margin: 0 2px 14px;
+      padding: 10px 0;
+      border-top: 1px solid rgba(var(--accent-rgb), 0.35);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .rank-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+
+    .rank-name {
+      font-family: Georgia, "Palatino Linotype", serif;
+      font-size: 15px;
+      font-weight: 700;
+      color: #ffffff;
+      text-shadow: 0 1px 10px rgba(0, 0, 0, 0.9);
+    }
+
+    .rank-meta {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+      letter-spacing: 0.04em;
+      text-shadow: 0 1px 10px rgba(0, 0, 0, 0.9);
+    }
+
+    .rank-bar-track {
+      height: 2px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+    }
+
+    .rank-bar-fill {
+      height: 100%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+      transition: width 0.4s ease;
+    }
+
+    .pr-chart-wrap {
+      margin: 0 2px 16px;
+      padding: 10px 0 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .pr-chart-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .pr-select {
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid rgba(var(--accent-rgb), 0.45);
+      color: #ffffff;
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 4px 2px;
+      outline: none;
+      max-width: 65%;
+    }
+
+    .pr-select option {
+      background: #0c0c12;
+      color: #ffffff;
+    }
+
+    .pr-badge {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .plate-visual {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 82px;
+      margin: 10px 0 14px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .plate-bar {
+      width: 44px;
+      height: 8px;
+      border-radius: 3px;
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .plate-disc {
+      width: 14px;
+      border-radius: 4px;
+      background: var(--accent);
+      box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.55);
+    }
+
     @keyframes vicSlash {
       0% { transform: translateY(-50%) rotate(-24deg) scaleX(0); opacity: 1; }
       60% { transform: translateY(-50%) rotate(-24deg) scaleX(1); opacity: 1; }
@@ -2152,6 +2294,10 @@
   <div class="app-shell">
     <header class="top-header">
       <div class="header-actions">
+        <button class="bpm-pill num" id="headerBpmPill" onclick="switchTab('esteira')" title="BPM ao vivo da pulseira">
+          <span class="ble-dot live"></span>
+          <span id="headerBpmVal">--</span>
+        </button>
         <button class="session-pill num" id="sessionPill" onclick="toggleSessionTimer()" title="Cronômetro da sessão (meta 35 min)">
           <span class="session-dot"></span>
           <span id="sessionClock">00:00</span>
@@ -2304,6 +2450,9 @@
             <div class="stat-lbl">KM Total</div>
           </div>
         </div>
+
+        <div class="rank-strip" id="rankStrip"></div>
+        <div class="pr-chart-wrap" id="prChartWrap"></div>
 
         <div class="fluid-surface" id="histList"></div>
 
@@ -3479,13 +3628,16 @@
             html += '<button class="text-action-btn" onclick="openRenameSheet(' + exIdx + ')">Editar</button>';
             html += '</div>';
             html += '</div>';
+            if (ex.note && ex.note.trim()) {
+              html += '<div class="ex-note-line">Nota: ' + escHtml(ex.note) + '</div>';
+            }
 
             var wId = 'w_' + exIdx;
             html += '<div class="weight-strip">';
             html += '<span class="weight-label">Carga</span>';
             html += '<div class="stepper-fluid">';
             html += '<button class="step-circle num" onclick="adjWeight(' + exIdx + ',' + (-ex.step) + ')">-' + ex.step + '</button>';
-            html += '<div class="weight-big num num-glow' + (popTargetId === wId ? ' pop' : '') + '">' + ex.weight + '<small>KG</small></div>';
+            html += '<div class="weight-big clickable num num-glow' + (popTargetId === wId ? ' pop' : '') + '" onclick="openPlateCalcSheet(' + exIdx + ')" title="Toque para calcular anilhas por lado">' + ex.weight + '<small>KG</small></div>';
             html += '<button class="step-circle num" onclick="adjWeight(' + exIdx + ',' + ex.step + ')">+' + ex.step + '</button>';
             html += '</div></div>';
 
@@ -3562,6 +3714,13 @@
         s.done = !s.done;
         if (s.done) {
           s.weight = ex.weight;
+          if (typeof ex.prWeight === 'number' && ex.prWeight > 0 && s.weight > ex.prWeight) {
+            ex.prWeight = s.weight;
+            playBeep(988, 0.18, 'triangle');
+            toast('NOVO PR! ' + s.weight + ' kg em ' + ex.name);
+          } else if (typeof ex.prWeight !== 'number' && s.weight > 0) {
+            ex.prWeight = s.weight;
+          }
           if (!state.timers.sessionRunning) toggleSessionTimer();
           startRest(ex.restSec);
           playBeep(640, 0.12, 'triangle');
@@ -3735,11 +3894,58 @@
         );
       }
 
+      var plateBarKg = 20;
+
+      function openPlateCalcSheet(exIdx) {
+        var ex = state.days[state.activeDay].exercises[exIdx];
+        var totalKg = ex.weight || 0;
+        var perSide = Math.max(0, (totalKg - plateBarKg) / 2);
+        var stdPlates = [20, 15, 10, 5, 2.5, 1.25];
+        var rem = perSide;
+        var chosen = [];
+        stdPlates.forEach(function (p) {
+          while (rem + 0.001 >= p) {
+            chosen.push(p);
+            rem = Number((rem - p).toFixed(2));
+          }
+        });
+
+        var discsHtml = '<div class="plate-bar"></div>';
+        chosen.forEach(function (p) {
+          var h = Math.max(24, Math.min(72, Math.round(22 + p * 2.4)));
+          discsHtml += '<div class="plate-disc" style="height:' + h + 'px" title="' + p + ' kg"></div>';
+        });
+
+        var counts = {};
+        chosen.forEach(function (p) { counts[p] = (counts[p] || 0) + 1; });
+        var summaryTxt = chosen.length
+          ? Object.keys(counts).map(function (k) { return counts[k] + '×' + k + 'kg'; }).join(' + ')
+          : (totalKg <= plateBarKg ? 'Apenas a barra (' + plateBarKg + ' kg)' : 'Sem anilhas padrão exatas');
+
+        var barChips = [20, 15, 10, 0].map(function (b) {
+          return '<button class="mini-chip' + (plateBarKg === b ? ' active' : '') + '" onclick="setPlateBar(' + b + ',' + exIdx + ')">' + (b === 0 ? 'Sem barra' : ('Barra ' + b + 'kg')) + '</button>';
+        }).join('');
+
+        openSheet(
+          '<div class="sheet-title">Anilhas · ' + totalKg + ' kg</div>' +
+          '<div class="sheet-sub">Por lado: <b style="color:#ffffff;">' + perSide.toFixed(1) + ' kg</b> — ' + escHtml(summaryTxt) + (rem > 0.1 ? (' (sobra ' + rem + ' kg)') : '') + '</div>' +
+          '<div class="plate-visual">' + discsHtml + '</div>' +
+          '<div class="run-mode-row" style="padding:0 0 14px;border-top:none;">' + barChips + '</div>' +
+          '<button class="primary-btn" style="margin-top:0;" onclick="closeSheet()">Fechar</button>'
+        );
+      }
+
+      function setPlateBar(kg, exIdx) {
+        plateBarKg = kg;
+        openPlateCalcSheet(exIdx);
+      }
+
       function openRenameSheet(exIdx) {
         var ex = state.days[state.activeDay].exercises[exIdx];
         openSheet(
           '<div class="sheet-title">Editar Exercício</div>' +
           '<div class="fluid-field"><label>Nome do exercício</label><input class="fluid-input" id="editExName" type="text" value="' + escHtml(ex.name) + '" /></div>' +
+          '<div class="fluid-field"><label>Nota / Regulagem (opcional)</label><input class="fluid-input" id="editExNote" type="text" placeholder="Ex.: Banco furo 4 · polia 7" value="' + escHtml(ex.note || '') + '" /></div>' +
           '<div class="fluid-grid-2">' +
           '<div class="fluid-field"><label>Reps mín.</label><input class="fluid-input num" id="editExMin" type="number" min="1" max="50" value="' + ex.minReps + '" /></div>' +
           '<div class="fluid-field"><label>Reps máx.</label><input class="fluid-input num" id="editExMax" type="number" min="1" max="50" value="' + ex.maxReps + '" /></div>' +
@@ -3755,11 +3961,13 @@
       function confirmRename(exIdx) {
         var ex = state.days[state.activeDay].exercises[exIdx];
         var nameInp = document.getElementById('editExName');
+        var noteInp = document.getElementById('editExNote');
         var minInp = document.getElementById('editExMin');
         var maxInp = document.getElementById('editExMax');
         var stepInp = document.getElementById('editExStep');
         var restInp = document.getElementById('editExRest');
         if (nameInp && nameInp.value.trim()) ex.name = nameInp.value.trim();
+        ex.note = noteInp ? noteInp.value.trim() : '';
         var minR = parseInt((minInp || {}).value, 10);
         var maxR = parseInt((maxInp || {}).value, 10);
         if (minR > 0) ex.minReps = minR;
@@ -3821,9 +4029,13 @@
         var anyChecked = day.exercises.some(function (e) { return e.sets.some(function (s) { return s.done; }); });
         var volumeKg = 0;
 
+        var exWeights = {};
         var summary = day.exercises.map(function (e) {
           var weights = e.sets.map(function (s) { return typeof s.weight === 'number' ? s.weight : e.weight; });
           var repsArr = e.sets.map(function (s) { return s.reps; });
+          var maxW = Math.max.apply(null, weights);
+          exWeights[e.id] = maxW;
+          if (!e.prWeight || maxW > e.prWeight) e.prWeight = maxW;
           var allSameW = weights.every(function (w) { return w === weights[0]; });
           e.sets.forEach(function (s, idx) {
             if (!anyChecked || s.done) volumeKg += (weights[idx] * s.reps);
@@ -3846,6 +4058,7 @@
           title: day.short + ' — ' + day.title,
           duration: durStr,
           volumeKg: roundedVol,
+          exWeights: exWeights,
           summary: summary
         });
         if (!Array.isArray(state.weekDaysDone)) state.weekDaysDone = [];
@@ -3936,7 +4149,11 @@
       function updateBleUI() {
         var dot = document.getElementById('bleDot');
         var txt = document.getElementById('bleStatusTxt');
+        var hPill = document.getElementById('headerBpmPill');
+        var hVal = document.getElementById('headerBpmVal');
         if (dot) dot.classList.toggle('live', bleState.connected);
+        if (hPill) hPill.classList.toggle('show', bleState.connected && bleState.liveBpm > 0);
+        if (hVal && bleState.liveBpm > 0) hVal.textContent = bleState.liveBpm + ' BPM';
         if (!txt) return;
         if (bleState.connecting) {
           txt.textContent = 'Procurando pulseira BLE...';
@@ -4290,6 +4507,78 @@
       /* ======================================================================
          ABA HISTÓRICO & BACKUP JSON
          ====================================================================== */
+      var selectedPrExId = 'd1e1';
+
+      function getManaRank(xp) {
+        var ranks = [
+          { name: 'Aprendiz de Mana', min: 0 },
+          { name: 'Cavaleiro Mágico', min: 500 },
+          { name: 'Cavaleiro Sênior', min: 1500 },
+          { name: 'Vice-Capitão', min: 3000 },
+          { name: 'Capitão de Esquadrão', min: 5500 },
+          { name: 'Rei Mago', min: 9000 }
+        ];
+        var cur = ranks[0], next = ranks[1];
+        for (var i = 0; i < ranks.length; i++) {
+          if (xp >= ranks[i].min) { cur = ranks[i]; next = ranks[i + 1] || null; }
+        }
+        var pct = next ? Math.min(100, Math.round(((xp - cur.min) / (next.min - cur.min)) * 100)) : 100;
+        return { name: cur.name, pct: pct, nextName: next ? next.name : 'Máximo' };
+      }
+
+      function renderPrChart() {
+        var wrap = document.getElementById('prChartWrap');
+        if (!wrap) return;
+        var allEx = [];
+        state.days.forEach(function (d) { d.exercises.forEach(function (e) { allEx.push(e); }); });
+        if (!allEx.some(function (e) { return e.id === selectedPrExId; })) selectedPrExId = allEx[0].id;
+
+        var pts = [];
+        for (var i = state.history.length - 1; i >= 0; i--) {
+          var h = state.history[i];
+          if (h.exWeights && typeof h.exWeights[selectedPrExId] === 'number') {
+            pts.push({ w: h.exWeights[selectedPrExId], d: h.date });
+          }
+        }
+        var curEx = allEx.find(function (e) { return e.id === selectedPrExId; });
+        var prVal = curEx && curEx.prWeight ? curEx.prWeight : (pts.length ? Math.max.apply(null, pts.map(function (p) { return p.w; })) : (curEx ? curEx.weight : 0));
+
+        var optsHtml = allEx.map(function (e) {
+          return '<option value="' + escHtml(e.id) + '"' + (e.id === selectedPrExId ? ' selected' : '') + '>' + escHtml(e.name) + '</option>';
+        }).join('');
+
+        var svgHtml = '';
+        if (pts.length >= 2) {
+          var ws = pts.map(function (p) { return p.w; });
+          var minV = Math.min.apply(null, ws);
+          var maxV = Math.max.apply(null, ws);
+          var span = Math.max(1, maxV - minV);
+          var coords = pts.map(function (p, idx) {
+            var x = 14 + (idx / (pts.length - 1)) * 272;
+            var y = 66 - ((p.w - minV) / span) * 48;
+            return { x: x.toFixed(1), y: y.toFixed(1), w: p.w };
+          });
+          var poly = coords.map(function (c) { return c.x + ',' + c.y; }).join(' ');
+          var dots = coords.map(function (c) { return '<circle cx="' + c.x + '" cy="' + c.y + '" r="3.2" fill="var(--accent)"/>'; }).join('');
+          svgHtml = '<svg viewBox="0 0 300 78" style="width:100%;height:78px;overflow:visible;">' +
+            '<polyline fill="none" stroke="var(--accent)" stroke-width="2" points="' + poly + '" style="filter:drop-shadow(0 0 6px rgba(var(--accent-rgb),0.75));"/>' +
+            dots + '</svg>';
+        } else {
+          svgHtml = '<div style="font-size:11.5px;color:var(--faint);padding:8px 0;">Finalize 2+ sessões deste exercício para ver o gráfico de evolução.</div>';
+        }
+
+        wrap.innerHTML =
+          '<div class="pr-chart-head">' +
+          '<select class="pr-select" onchange="selectPrExercise(this.value)">' + optsHtml + '</select>' +
+          '<span class="pr-badge num">PR · ' + prVal + ' kg</span>' +
+          '</div>' + svgHtml;
+      }
+
+      function selectPrExercise(id) {
+        selectedPrExId = id;
+        renderPrChart();
+      }
+
       function renderHistory() {
         var workoutsCount = 0, runsCount = 0, totalKm = 0, weekCount = 0;
         var sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
@@ -4308,6 +4597,20 @@
             ? ('Últimos 7 dias: ' + weekCount + (weekCount === 1 ? ' sessão' : ' sessões') + ' · Salvo offline')
             : 'Sessões salvas offline no seu aparelho';
         }
+
+        var rankEl = document.getElementById('rankStrip');
+        if (rankEl) {
+          var xp = workoutsCount * 100 + Math.round(totalKm * 25);
+          var rk = getManaRank(xp);
+          var streakWeeks = state.quoteWeek || 0;
+          rankEl.innerHTML =
+            '<div class="rank-top">' +
+            '<span class="rank-name">' + escHtml(rk.name) + '</span>' +
+            '<span class="rank-meta num">' + xp + ' MANA · ' + streakWeeks + ' sem.</span>' +
+            '</div>' +
+            '<div class="rank-bar-track"><div class="rank-bar-fill" style="width:' + rk.pct + '%"></div></div>';
+        }
+        renderPrChart();
 
         var el = document.getElementById('histList');
         if (!state.history.length) {
@@ -4609,6 +4912,9 @@
       window.toggleSetDone = toggleSetDone;
       window.applyDoubleProgression = applyDoubleProgression;
       window.openExerciseGuide = openExerciseGuide;
+      window.openPlateCalcSheet = openPlateCalcSheet;
+      window.setPlateBar = setPlateBar;
+      window.selectPrExercise = selectPrExercise;
       window.openRenameSheet = openRenameSheet;
       window.confirmRename = confirmRename;
       window.finishWorkout = finishWorkout;
