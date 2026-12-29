@@ -2380,6 +2380,9 @@
       0% { transform: translate(-50%, -50%) scale(0.2); opacity: 0.95; }
       100% { transform: translate(-50%, -50%) scale(1.9); opacity: 0; }
     }
+    .fluid-surface { contain: layout style; }
+    .hist-item { content-visibility: auto; contain-intrinsic-size: 96px; }
+    .intro-overlay { will-change: opacity, transform; contain: strict; }
   </style>
 </head>
 <body>
@@ -3239,8 +3242,8 @@
         img.src = item.dataUrl;
       }
 
-      var APP_BUILD = 700;
-      var APP_VERSION = '7.0.0';
+      var APP_BUILD = 800;
+      var APP_VERSION = '8.0.0';
       var DEFAULT_CLOUD_BASE = 'https://prado-reeeesearch.github.io/treino-express-5d/';
       var CLOUD_MANIFEST_CACHE_KEY = 'manazone_cloud_manifest_v1';
 
@@ -3828,6 +3831,7 @@
             settingRowHtml(accTitle, accSub, 'openAuthSheet()', true) +
             settingRowHtml('Rankeada &amp; Amigos', 'Placar global, amigos e título exclusivo de #1', 'openRankingSheet()', false) +
             settingRowHtml('Chave Gemini (ManaSensei IA)', 'Opcional — ativar IA avançada online', 'openCloudSyncSheet()', false) +
+            settingRowHtml('Logs &amp; Diagnóstico', (getAppLogs().length ? (getAppLogs().length + ' evento(s) registrado(s)') : 'Nenhum erro registrado'), 'openLogsSheet()', false) +
             '<div class="sheet-actions-row" style="margin-top:4px;">' +
             '<button class="secondary-btn" onclick="syncCloudArts(false)">Sincronizar Artes</button>' +
             '<button class="secondary-btn" onclick="checkOtaUpdate(false)">Checar Atualização</button>' +
@@ -4096,7 +4100,9 @@
 
       function animateParticles(ts) {
         requestAnimationFrame(animateParticles);
-        if (!ctx || document.hidden || swipeAnimating || state.fxEnabled === false) return;
+        if (!ctx || document.hidden || swipeAnimating || state.fxEnabled === false || !introFinished) return;
+        var sb = document.getElementById('sheetBackdrop');
+        if (sb && sb.classList.contains('open')) return;
         if (ts && ts - lastParticleFrame < 42) return;
         lastParticleFrame = ts || 0;
         ctx.clearRect(0, 0, cW, cH);
@@ -7697,13 +7703,121 @@
       window.triggerImportJSON = triggerImportJSON;
       window.askDeleteHistory = askDeleteHistory;
       window.confirmDeleteHistory = confirmDeleteHistory;
+      /* ======================================================================
+         LOGS DE ERRO & DIAGNÓSTICO LOCAL
+         ====================================================================== */
+      var LOGS_KEY = 'manazone_error_logs_v1';
+
+      function getAppLogs() {
+        try {
+          var raw = safeGet(LOGS_KEY);
+          if (raw) {
+            var arr = JSON.parse(raw);
+            if (Array.isArray(arr)) return arr;
+          }
+        } catch (e) {}
+        return [];
+      }
+
+      function logAppError(kind, msg, extra) {
+        try {
+          var logs = getAppLogs();
+          var entry = {
+            t: new Date().toLocaleString('pt-BR'),
+            v: APP_VERSION,
+            tab: activeTab,
+            k: String(kind || 'err'),
+            m: String(msg || '').slice(0, 260),
+            e: extra ? String(extra).slice(0, 200) : ''
+          };
+          logs.unshift(entry);
+          if (logs.length > 40) logs.length = 40;
+          safeSet(LOGS_KEY, JSON.stringify(logs));
+          if (typeof fetch === 'function' && navigator.onLine !== false) {
+            var cfg = getCloudCfg();
+            fetch(cfg.url + '/rest/v1/manazone_logs', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'apikey': cfg.anonKey,
+                'Authorization': 'Bearer ' + getSupabaseAuthToken()
+              },
+              body: JSON.stringify([{
+                app_version: APP_VERSION,
+                user_nick: cfg.displayName || (cfg.userEmail ? cfg.userEmail.split('@')[0] : 'visitante'),
+                tab: activeTab,
+                kind: entry.k,
+                message: entry.m,
+                extra: entry.e,
+                device_ua: String(navigator.userAgent || '').slice(0, 140)
+              }])
+            }).catch(function () {});
+          }
+        } catch (err) {}
+      }
+
+      window.addEventListener('error', function (ev) {
+        logAppError('JS', ev.message || 'Erro desconhecido', (ev.filename || '') + ':' + (ev.lineno || 0));
+      });
+
+      window.addEventListener('unhandledrejection', function (ev) {
+        var reason = ev && ev.reason ? (ev.reason.message || String(ev.reason)) : 'Promise rejeitada';
+        logAppError('ASYNC', reason, '');
+      });
+
+      function openLogsSheet() {
+        var logs = getAppLogs();
+        var listHtml = logs.length
+          ? logs.map(function (l) {
+              return '<div style="padding:8px 10px;margin-bottom:6px;border-radius:10px;background:rgba(255,255,255,0.05);border:1px solid var(--hairline);font-size:11px;line-height:1.4;">' +
+                '<div style="color:var(--accent);font-weight:700;">[' + escHtml(l.k) + '] ' + escHtml(l.t) + ' · v' + escHtml(l.v) + ' (' + escHtml(l.tab) + ')</div>' +
+                '<div style="color:#ffffff;margin-top:2px;word-break:break-word;">' + escHtml(l.m) + '</div>' +
+                (l.e ? '<div style="color:var(--muted);margin-top:2px;font-size:10px;">' + escHtml(l.e) + '</div>' : '') +
+                '</div>';
+            }).join('')
+          : '<div class="empty-state">Nenhum erro registrado até o momento. Tudo rodando limpo!</div>';
+
+        openSheet(
+          '<div class="sheet-title">Logs &amp; Diagnóstico</div>' +
+          '<div class="sheet-sub">ManaZone v' + APP_VERSION + ' · ' + (navigator.onLine ? 'Online' : 'Offline') + ' · ' + logs.length + ' registro(s)</div>' +
+          '<div style="max-height:42vh;overflow-y:auto;margin-bottom:12px;">' + listHtml + '</div>' +
+          '<div class="sheet-actions-row" style="margin-top:0;">' +
+          '<button class="secondary-btn" onclick="copyAppLogs()">Copiar Logs</button>' +
+          '<button class="secondary-btn" onclick="clearAppLogs()">Limpar</button>' +
+          '</div>'
+        );
+      }
+
+      function copyAppLogs() {
+        var txt = JSON.stringify(getAppLogs(), null, 2);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(function () { toast('Logs copiados!'); }).catch(function () { toast('Não foi possível copiar'); });
+        } else {
+          toast('Clipboard indisponível');
+        }
+      }
+
+      function clearAppLogs() {
+        safeSet(LOGS_KEY, '[]');
+        openLogsSheet();
+        toast('Logs limpos');
+      }
+
+      window.openLogsSheet = openLogsSheet;
+      window.copyAppLogs = copyAppLogs;
+      window.clearAppLogs = clearAppLogs;
+
       var introTimer = null;
+      var introFinished = false;
       function dismissIntro() {
         var el = document.getElementById('introOverlay');
         if (!el || el.classList.contains('leaving') || el.classList.contains('gone')) return;
         clearTimeout(introTimer);
         el.classList.add('leaving');
-        setTimeout(function () { el.classList.add('gone'); }, 660);
+        setTimeout(function () {
+          el.classList.add('gone');
+          introFinished = true;
+        }, 660);
       }
 
       window.dismissIntro = dismissIntro;
@@ -7725,7 +7839,7 @@
       // Carrega imediatamente as artes locais listadas em www/artes-manifest.js
       loadBundledManifestArts();
 
-      // Renderização síncrona imediata (sem bloqueio assíncrono)
+      // Renderização imediata leve (sem competir com a animação da intro)
       document.body.classList.toggle('no-fx', state.fxEnabled === false);
       resizeCanvas();
       initParticles();
@@ -7733,19 +7847,21 @@
       applyActiveBackground(false);
       syncAutoRotate();
       renderWorkout();
-      renderTreadmill();
-      renderHistory();
       updateSessionUI();
       ensureSessionInterval();
       ensureRestInterval();
       ensureRunInterval();
       requestAnimationFrame(animateParticles);
 
-      // Fecha a intro automaticamente após 2.8s (ou antes se o usuário tocar na tela)
-      introTimer = setTimeout(dismissIntro, 2800);
+      // Fecha a intro automaticamente após 2.6s (ou antes se o usuário tocar na tela)
+      introTimer = setTimeout(dismissIntro, 2600);
 
-      // Carrega IndexedDB em segundo plano sem bloquear o primeiro frame
-      setTimeout(initOptionalIDB, 120);
+      // Adia telas secundárias e IndexedDB para após a intro (zero engasgo na abertura)
+      setTimeout(function () {
+        renderTreadmill();
+        renderHistory();
+      }, 350);
+      setTimeout(initOptionalIDB, 3100);
 
       // Service Worker Offline-First + sincronização silenciosa de artes na nuvem
       if ('serviceWorker' in navigator && /^https?:/.test(window.location.protocol)) {
