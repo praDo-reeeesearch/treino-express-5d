@@ -40,7 +40,20 @@ jobs:
           python3 scripts/configure-android.py
           npx cap sync android
 
-      - name: Build Debug APK (pronto para instalar no celular)
+      - name: Configure persistent APK signing keystore
+        env:
+          MANAZONE_KEYSTORE_B64: ${{ secrets.MANAZONE_KEYSTORE_B64 }}
+        run: |
+          mkdir -p ~/.android
+          if [ -n "$MANAZONE_KEYSTORE_B64" ]; then
+            echo "$MANAZONE_KEYSTORE_B64" | base64 -d > ~/.android/debug.keystore
+            echo "Restored persistent signing keystore from secret."
+          else
+            keytool -genkey -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=ManaZone,O=ManaZone,C=BR"
+            echo "Generated temporary debug keystore (set MANAZONE_KEYSTORE_B64 secret for in-place updates)."
+          fi
+
+      - name: Build Debug APK (pronto para instalar/atualizar no celular)
         working-directory: android
         run: |
           chmod +x gradlew

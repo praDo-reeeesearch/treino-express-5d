@@ -27,6 +27,18 @@ FALLBACK_PALETTES = {
     "kaze-ga": {"accent": "#38bdf8", "rgb": "56, 189, 248", "text": "#04121b"},
     "mob-psycho": {"accent": "#a855f7", "rgb": "168, 85, 247", "text": "#ffffff"},
     "botafogo": {"accent": "#e4e4e7", "rgb": "228, 228, 231", "text": "#09090b"},
+    "solo-leveling": {"accent": "#a855f7", "rgb": "168, 85, 247", "text": "#ffffff"},
+    "mashle": {"accent": "#facc15", "rgb": "250, 204, 21", "text": "#09090b"},
+    "blue-lock": {"accent": "#38bdf8", "rgb": "56, 189, 248", "text": "#04121b"},
+    "jujutsu": {"accent": "#818cf8", "rgb": "129, 140, 248", "text": "#ffffff"},
+    "vagabond": {"accent": "#f59e0b", "rgb": "245, 158, 11", "text": "#09090b"},
+    "aot": {"accent": "#10b981", "rgb": "16, 185, 129", "text": "#031d13"},
+    "tensura": {"accent": "#38bdf8", "rgb": "56, 189, 248", "text": "#04121b"},
+    "fate": {"accent": "#eab308", "rgb": "234, 179, 8", "text": "#09090b"},
+    "hero-x": {"accent": "#f4f4f5", "rgb": "244, 244, 245", "text": "#09090b"},
+    "made-in-abyss": {"accent": "#fef08a", "rgb": "254, 240, 138", "text": "#09090b"},
+    "magi": {"accent": "#0ea5e9", "rgb": "14, 165, 233", "text": "#ffffff"},
+    "kuroko": {"accent": "#f43f5e", "rgb": "244, 63, 94", "text": "#ffffff"},
 }
 
 
@@ -91,10 +103,13 @@ foreach ($p in $inputPaths) {
     $img.Dispose()
     $bestScore = -1.0
     $br = 239; $bg = 68; $bb = 68; $found = $false
+    $lumaSum = 0.0; $lumaCnt = 0
     for ($y = 0; $y -lt 36; $y++) {
       for ($x = 0; $x -lt 36; $x++) {
         $px = $bmp.GetPixel($x, $y)
         if ($px.A -lt 180) { continue }
+        $lumaSum += (0.299 * $px.R + 0.587 * $px.G + 0.114 * $px.B)
+        $lumaCnt += 1
         $r = $px.R / 255.0; $gr = $px.G / 255.0; $b = $px.B / 255.0
         $max = [Math]::Max($r, [Math]::Max($gr, $b))
         $min = [Math]::Min($r, [Math]::Min($gr, $b))
@@ -112,7 +127,8 @@ foreach ($p in $inputPaths) {
       }
     }
     $bmp.Dispose()
-    if ($found) { $out[$p] = @($br, $bg, $bb) }
+    $avgLuma = if ($lumaCnt -gt 0) { [Math]::Round($lumaSum / $lumaCnt) } else { 90 }
+    if ($found) { $out[$p] = @($br, $bg, $bb, $avgLuma) }
   } catch {}
 }
 $out | ConvertTo-Json -Compress
@@ -139,7 +155,11 @@ def extract_color_pil(path: Path, fallback):
 
         with Image.open(path) as im:
             im = im.convert("RGB").resize((36, 36))
-            return vibrant_from_rgb_pixels(list(im.getdata()), fallback)
+            pxs = list(im.getdata())
+            col = vibrant_from_rgb_pixels(pxs, fallback)
+            luma = round(sum(0.299 * r + 0.587 * g + 0.114 * b for r, g, b in pxs) / max(1, len(pxs)))
+            col["luma"] = luma
+            return col
     except Exception:
         return None
 
@@ -178,10 +198,12 @@ def build_manifest():
                 col = extract_color_pil(f, fallback)
             elif str(f) in win_rgb_map:
                 rgb = win_rgb_map[str(f)]
-                if isinstance(rgb, list) and len(rgb) == 3:
+                if isinstance(rgb, list) and len(rgb) >= 3:
                     col = vibrant_from_rgb_pixels([(int(rgb[0]), int(rgb[1]), int(rgb[2]))], fallback)
+                    col["luma"] = int(rgb[3]) if len(rgb) >= 4 else 90
             if not col:
                 col = dict(fallback)
+                col["luma"] = 90
 
             items.append({
                 "url": f"./artes/{theme_name}/{quote(f.name)}",
@@ -189,6 +211,7 @@ def build_manifest():
                 "accent": col["accent"],
                 "rgb": col["rgb"],
                 "text": col["text"],
+                "luma": col.get("luma", 90),
             })
         manifest[theme_name] = items
 

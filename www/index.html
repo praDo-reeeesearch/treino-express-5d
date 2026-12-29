@@ -2568,6 +2568,7 @@
         </div>
 
         <div class="rank-strip" id="rankStrip"></div>
+        <button class="secondary-btn" style="margin-bottom:14px;" onclick="openRankingSheet()">Rankeada · ManaZone</button>
         <div class="pr-chart-wrap" id="prChartWrap"></div>
 
         <div class="fluid-surface" id="histList"></div>
@@ -2637,6 +2638,16 @@
     <input type="file" id="artFileInput" accept="image/*" multiple style="display:none" />
     <input type="file" id="jsonFileInput" accept="application/json,.json" style="display:none" />
     <div class="toast" id="toast"></div>
+    <div id="updateBanner" style="display:none;position:fixed;top:calc(12px + env(safe-area-inset-top, 0px));left:50%;transform:translateX(-50%);width:calc(100% - 28px);max-width:480px;z-index:75;padding:12px 14px;border-radius:16px;background:rgba(12,12,18,0.96);border:1px solid var(--accent);box-shadow:0 14px 36px rgba(0,0,0,0.65);align-items:center;justify-content:space-between;gap:10px;">
+      <div style="min-width:0;flex:1;">
+        <div id="updBannerTitle" style="font-size:13px;font-weight:700;color:#ffffff;">Nova versão disponível</div>
+        <div id="updBannerNotes" style="font-size:11px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Toque para atualizar o ManaZone</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+        <button id="updBannerBtn" class="cap-btn" style="background:var(--accent);border-color:var(--accent);color:var(--accent-text);font-weight:700;" onclick="triggerBannerUpdate()">Atualizar</button>
+        <button class="cap-btn" style="padding:0 9px;" onclick="dismissUpdateBanner()" aria-label="Fechar">×</button>
+      </div>
+    </div>
 
     <!-- Animação de Vitória Tematizada -->
     <div class="victory-overlay" id="victoryOverlay" onclick="dismissVictory()" aria-label="Treino concluído">
@@ -2839,10 +2850,170 @@
           ],
           accent: '#e4e4e7', rgb: '228, 228, 231', text: '#09090b', particle: 'stars',
           fallback: 'radial-gradient(circle at 50% 20%, rgba(255,255,255,0.18), transparent 52%), linear-gradient(180deg, #16161b 0%, #050508 100%)'
+        },
+        'solo-leveling': {
+          id: 'solo-leveling', label: 'Solo Leveling',
+          quotes: [
+            { text: 'Erga-se.', author: 'Sung Jin-Woo' },
+            { text: 'Se você não treinar todos os dias, será devorado.', author: 'Sung Jin-Woo' },
+            { text: 'Eu não preciso de ninguém para ficar mais forte.', author: 'Sung Jin-Woo' },
+            { text: 'O sistema só recompensa quem cumpre a missão diária.', author: 'Sung Jin-Woo' },
+            { text: 'Quando o limite chegar, quebre-o e suba de nível.', author: 'Sung Jin-Woo' },
+            { text: 'A diferença entre caça e caçador é a disciplina.', author: 'Sung Jin-Woo' }
+          ],
+          accent: '#a855f7', rgb: '168, 85, 247', text: '#ffffff', particle: 'aura',
+          fallback: 'radial-gradient(circle at 60% 20%, rgba(168,85,247,0.34), transparent 55%), linear-gradient(160deg, #070412 0%, #1a0b2e 55%, #050508 100%)'
+        },
+        'mashle': {
+          id: 'mashle', label: 'Mashle',
+          quotes: [
+            { text: 'Quando a magia falha, os músculos resolvem.', author: 'Mash Burnedead' },
+            { text: 'Treinar todo dia é o único feitiço que eu preciso.', author: 'Mash Burnedead' },
+            { text: 'Não importa o obstáculo, eu passo por cima.', author: 'Mash Burnedead' },
+            { text: 'Força bruta construída com paciência vence qualquer truque.', author: 'Mash Burnedead' },
+            { text: 'Levanta o peso primeiro, conversa depois.', author: 'Mash Burnedead' },
+            { text: 'Se a porta não abrir, é só treinar até derrubar.', author: 'Mash Burnedead' }
+          ],
+          accent: '#facc15', rgb: '250, 204, 21', text: '#09090b', particle: 'bolts',
+          fallback: 'radial-gradient(circle at 60% 20%, rgba(250,204,21,0.28), transparent 55%), linear-gradient(160deg, #121006 0%, #241e09 55%, #050508 100%)'
+        },
+        'blue-lock': {
+          id: 'blue-lock', label: 'Blue Lock',
+          quotes: [
+            { text: 'Seja o egoísta número um do mundo.', author: 'Jinpachi Ego' },
+            { text: 'Destrua quem você era ontem para evoluir hoje.', author: 'Yoichi Isagi' },
+            { text: 'Só quem tem fome de vencer chega ao topo.', author: 'Rin Itoshi' },
+            { text: 'Sem pressão não existe evolução real.', author: 'Jinpachi Ego' },
+            { text: 'Eu não treino para participar — treino para dominar.', author: 'Shoei Barou' },
+            { text: 'A cada série, reescreva o seu próprio limite.', author: 'Yoichi Isagi' }
+          ],
+          accent: '#38bdf8', rgb: '56, 189, 248', text: '#04121b', particle: 'bolts',
+          fallback: 'radial-gradient(circle at 60% 20%, rgba(56,189,248,0.32), transparent 55%), linear-gradient(160deg, #040b16 0%, #091e36 55%, #050508 100%)'
+        },
+        'jujutsu': {
+          id: 'jujutsu', label: 'Jujutsu Kaisen',
+          quotes: [
+            { text: 'Entre o céu e a terra, eu sou o mais honrado.', author: 'Satoru Gojo' },
+            { text: 'Eu vou vencer.', author: 'Satoru Gojo' },
+            { text: 'Não recue quando a pressão aumentar.', author: 'Yuji Itadori' },
+            { text: 'Expanda seu domínio até não sobrar dúvida.', author: 'Satoru Gojo' },
+            { text: 'Força sem técnica é desperdício — domine os dois.', author: 'Aoi Todo' },
+            { text: 'Fique orgulhoso, você é forte.', author: 'Ryomen Sukuna' }
+          ],
+          accent: '#818cf8', rgb: '129, 140, 248', text: '#ffffff', particle: 'aura',
+          fallback: 'radial-gradient(circle at 60% 20%, rgba(129,140,248,0.34), transparent 55%), linear-gradient(160deg, #080616 0%, #171236 55%, #050508 100%)'
+        },
+        'vagabond': {
+          id: 'vagabond', label: 'Vagabond',
+          quotes: [
+            { text: 'Invencível é apenas uma palavra — a busca nunca termina.', author: 'Miyamoto Musashi' },
+            { text: 'A verdadeira força nasce da calma e da disciplina.', author: 'Takuan Soho' },
+            { text: 'Cada repetição molda o espírito tanto quanto o corpo.', author: 'Miyamoto Musashi' },
+            { text: 'Não lute contra o cansaço — atravesse-o em silêncio.', author: 'Miyamoto Musashi' },
+            { text: 'Quem domina a si mesmo não teme nenhum peso.', author: 'Sasaki Kojiro' },
+            { text: 'A perfeição está no passo que você dá hoje.', author: 'Miyamoto Musashi' }
+          ],
+          accent: '#f59e0b', rgb: '245, 158, 11', text: '#09090b', particle: 'embers',
+          fallback: 'radial-gradient(circle at 60% 20%, rgba(245,158,11,0.28), transparent 55%), linear-gradient(160deg, #120b04 0%, #241608 55%, #050508 100%)'
+        },
+        'aot': {
+          id: 'aot', label: 'Attack on Titan',
+          quotes: [
+            { text: 'Se você não lutar, não pode vencer.', author: 'Eren Yeager' },
+            { text: 'Faça a escolha da qual menos vai se arrepender.', author: 'Levi Ackerman' },
+            { text: 'Entregue seu coração.', author: 'Erwin Smith' },
+            { text: 'Avance — mesmo quando tudo parecer pesado demais.', author: 'Erwin Smith' },
+            { text: 'Disciplina é o que mantém você de pé no caos.', author: 'Levi Ackerman' },
+            { text: 'Continue seguindo em frente até concluir.', author: 'Eren Yeager' }
+          ],
+          accent: '#10b981', rgb: '16, 185, 129', text: '#031d13', particle: 'embers',
+          fallback: 'radial-gradient(circle at 60% 20%, rgba(16,185,129,0.28), transparent 55%), linear-gradient(160deg, #05100b 0%, #0d2419 55%, #050508 100%)'
+        },
+        'tensura': {
+          id: 'tensura', label: 'Tensura',
+          quotes: [
+            { text: 'Evolução constante transforma o impossível em rotina.', author: 'Rimuru Tempest' },
+            { text: 'Não subestime quem constrói poder passo a passo.', author: 'Rimuru Tempest' },
+            { text: 'Cada batalha vencida libera uma nova habilidade.', author: 'Rimuru Tempest' },
+            { text: 'Estratégia e consistência sempre superam o acaso.', author: 'Rafael' },
+            { text: 'Quem protege o próprio objetivo nunca recua.', author: 'Benimaru' },
+            { text: 'A força real é silenciosa até a hora de agir.', author: 'Diablo' }
+          ],
+          accent: '#38bdf8', rgb: '56, 189, 248', text: '#04121b', particle: 'aura',
+          fallback: 'radial-gradient(circle at 60% 20%, rgba(56,189,248,0.32), transparent 55%), linear-gradient(160deg, #040d16 0%, #0b2438 55%, #050508 100%)'
+        },
+        'fate': {
+          id: 'fate', label: 'Fate',
+          quotes: [
+            { text: 'O caminho do herói é forjado na disciplina diária.', author: 'Archer' },
+            { text: 'Mostre do que você é feito, mestiço.', author: 'Gilgamesh' },
+            { text: 'Eu sou o osso da minha espada — aço é meu corpo.', author: 'Shirou Emiya' },
+            { text: 'Um rei não duvida do próprio passo.', author: 'Iskandar' },
+            { text: 'A honra está em dar tudo até a última série.', author: 'Saber' },
+            { text: 'Não aceite menos do que a sua melhor versão.', author: 'Gilgamesh' }
+          ],
+          accent: '#eab308', rgb: '234, 179, 8', text: '#09090b', particle: 'embers',
+          fallback: 'radial-gradient(circle at 60% 20%, rgba(234,179,8,0.30), transparent 55%), linear-gradient(160deg, #140f04 0%, #291e07 55%, #050508 100%)'
+        },
+        'hero-x': {
+          id: 'hero-x', label: 'To Be Hero X',
+          quotes: [
+            { text: 'O topo pertence a quem nunca para de subir.', author: 'Hero X' },
+            { text: 'Confiança se conquista com resultado.', author: 'Hero X' },
+            { text: 'Ninguém segura quem domina a própria mente.', author: 'Hero X' },
+            { text: 'Ranking se ganha no esforço que ninguém vê.', author: 'Hero X' },
+            { text: 'Entre em cena e prove por que você é o número um.', author: 'Hero X' },
+            { text: 'Cada treino é um voto na sua melhor versão.', author: 'Hero X' }
+          ],
+          accent: '#f4f4f5', rgb: '244, 244, 245', text: '#09090b', particle: 'stars',
+          fallback: 'radial-gradient(circle at 60% 20%, rgba(244,244,245,0.22), transparent 55%), linear-gradient(160deg, #111116 0%, #1c1c24 55%, #050508 100%)'
+        },
+        'made-in-abyss': {
+          id: 'made-in-abyss', label: 'Made in Abyss',
+          quotes: [
+            { text: 'Quanto mais fundo você vai, mais forte precisa ser.', author: 'Ozen' },
+            { text: 'O valor está em continuar descendo sem temer o peso.', author: 'Bondrewd' },
+            { text: 'Apenas os perseverantes conquistam o Apito Branco.', author: 'Ozen' },
+            { text: 'Resista à maldição do cansaço e continue.', author: 'Reg' },
+            { text: 'Cada camada vencida exige mais coragem que a anterior.', author: 'Riko' },
+            { text: 'O progresso real exige sacrifício e constância.', author: 'Bondrewd' }
+          ],
+          accent: '#fef08a', rgb: '254, 240, 138', text: '#09090b', particle: 'aura',
+          fallback: 'radial-gradient(circle at 60% 20%, rgba(254,240,138,0.24), transparent 55%), linear-gradient(160deg, #0b0e12 0%, #182026 55%, #050508 100%)'
+        },
+        'magi': {
+          id: 'magi', label: 'Magi',
+          quotes: [
+            { text: 'Conquiste sua própria masmorra todos os dias.', author: 'Sinbad' },
+            { text: 'Um rei não espera o destino — ele o constrói.', author: 'Sinbad' },
+            { text: 'Força verdadeira é levantar mesmo depois de cair.', author: 'Alibaba' },
+            { text: 'A coragem de começar já te coloca na frente.', author: 'Aladdin' },
+            { text: 'Transforme esforço em poder sob seu comando.', author: 'Sinbad' },
+            { text: 'Quem tem determinação move os próprios mares.', author: 'Sinbad' }
+          ],
+          accent: '#0ea5e9', rgb: '14, 165, 233', text: '#ffffff', particle: 'wind',
+          fallback: 'radial-gradient(circle at 60% 20%, rgba(14,165,233,0.32), transparent 55%), linear-gradient(160deg, #040d18 0%, #09223a 55%, #050508 100%)'
+        },
+        'kuroko': {
+          id: 'kuroko', label: 'Kuroko no Basket',
+          quotes: [
+            { text: 'Minhas ordens são absolutas. Entre na Zona.', author: 'Seijuro Akashi' },
+            { text: 'O único que pode me vencer sou eu mesmo.', author: 'Daiki Aomine' },
+            { text: 'Eu nunca falho quando o preparo é absoluto.', author: 'Shintaro Midorima' },
+            { text: 'Treine até o impossível virar instinto.', author: 'Taiga Kagami' },
+            { text: 'Faça tudo o que está ao seu alcance antes de cobrar o resultado.', author: 'Shintaro Midorima' },
+            { text: 'Quando a Zona abre, só existe você e o próximo alvo.', author: 'Daiki Aomine' }
+          ],
+          accent: '#f43f5e', rgb: '244, 63, 94', text: '#ffffff', particle: 'bolts',
+          fallback: 'radial-gradient(circle at 60% 20%, rgba(244,63,94,0.32), transparent 55%), linear-gradient(160deg, #14050a 0%, #2a0a16 55%, #050508 100%)'
         }
       };
 
-      var DAY_THEME_IDS = ['black-clover', 'bleach', 'inazuma-eleven', 'haikyuu', 'hunter-x-hunter'];
+      var DAY_THEME_IDS = [
+        'black-clover', 'bleach', 'inazuma-eleven', 'haikyuu', 'hunter-x-hunter',
+        'solo-leveling', 'mashle', 'blue-lock', 'jujutsu', 'vagabond',
+        'aot', 'tensura', 'fate', 'hero-x', 'made-in-abyss', 'magi', 'kuroko'
+      ];
 
       // Mapeia nomes de pastas em www/artes/ para os IDs de temas do app
       var FOLDER_TO_THEME = {
@@ -2855,7 +3026,19 @@
         'hunter-x-hunter': 'hunter-x-hunter',
         'kaze-ga': 'kaze-ga',
         'mob-psycho': 'mob-psycho',
-        'botafogo': 'botafogo'
+        'botafogo': 'botafogo',
+        'solo-leveling': 'solo-leveling',
+        'mashle': 'mashle',
+        'blue-lock': 'blue-lock',
+        'jujutsu': 'jujutsu',
+        'vagabond': 'vagabond',
+        'aot': 'aot',
+        'tensura': 'tensura',
+        'fate': 'fate',
+        'hero-x': 'hero-x',
+        'made-in-abyss': 'made-in-abyss',
+        'magi': 'magi',
+        'kuroko': 'kuroko'
       };
 
       var themeGalleries = {};
@@ -2992,6 +3175,38 @@
           });
       }
 
+      var pendingUpdateInfo = null;
+
+      function showUpdateBanner(info) {
+        pendingUpdateInfo = info || null;
+        var el = document.getElementById('updateBanner');
+        var t = document.getElementById('updBannerTitle');
+        var n = document.getElementById('updBannerNotes');
+        if (!el) return;
+        if (t) t.textContent = 'Nova versão v' + (info && info.version ? info.version : '') + ' disponível';
+        if (n) n.textContent = (info && info.notes) ? info.notes : 'Toque para baixar e atualizar o ManaZone';
+        el.style.display = 'flex';
+      }
+
+      function dismissUpdateBanner() {
+        var el = document.getElementById('updateBanner');
+        if (el) el.style.display = 'none';
+      }
+
+      function triggerBannerUpdate() {
+        if (pendingUpdateInfo && pendingUpdateInfo.apkUrl) {
+          window.open(pendingUpdateInfo.apkUrl, '_blank', 'noopener');
+          dismissUpdateBanner();
+          return;
+        }
+        if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+          navigator.serviceWorker.getRegistrations().then(function (regs) {
+            regs.forEach(function (r) { r.update().catch(function () {}); });
+          });
+        }
+        window.location.reload();
+      }
+
       function checkOtaUpdate(silent) {
         if (typeof fetch !== 'function' || (typeof navigator !== 'undefined' && navigator.onLine === false)) {
           if (!silent) toast('Sem conexão com a internet');
@@ -3006,19 +3221,14 @@
           })
           .then(function (info) {
             if (info && typeof info.build === 'number' && info.build > APP_BUILD) {
-              if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
-                navigator.serviceWorker.getRegistrations().then(function (regs) {
-                  regs.forEach(function (r) { r.update().catch(function () {}); });
-                });
-              }
-              toast('Nova versão v' + (info.version || info.build) + ' disponível! Recarregando...');
-              setTimeout(function () { window.location.reload(); }, 1600);
+              showUpdateBanner(info);
+              if (!silent) toast('Nova versão v' + (info.version || info.build) + ' encontrada!');
             } else if (!silent) {
               toast('ManaZone v' + APP_VERSION + ' já está atualizado');
             }
           })
           .catch(function () {
-            if (!silent) toast('Servidor OTA ainda não publicado');
+            if (!silent) toast('Servidor de atualizações ainda não publicado');
           });
       }
 
@@ -3114,7 +3324,7 @@
           uiVersion: 3,
           quoteWeek: 0,
           weekDaysDone: [],
-          dayThemes: DAY_THEME_IDS.slice(),
+          dayThemes: DAY_THEME_IDS.slice(0, 5),
           disabledThemes: [],
           autoRotate: false,
           fxEnabled: true,
@@ -3145,7 +3355,7 @@
               }
               if (typeof p.quoteWeek !== 'number') p.quoteWeek = 0;
               if (!Array.isArray(p.weekDaysDone)) p.weekDaysDone = [];
-              if (!Array.isArray(p.dayThemes) || p.dayThemes.length !== 5) p.dayThemes = DAY_THEME_IDS.slice();
+              if (!Array.isArray(p.dayThemes) || p.dayThemes.length !== 5) p.dayThemes = DAY_THEME_IDS.slice(0, 5);
               if (!Array.isArray(p.disabledThemes)) p.disabledThemes = [];
               if (!p.visualStyle) p.visualStyle = 'grimoire';
               if (typeof p.autoRotate !== 'boolean') p.autoRotate = false;
@@ -3374,50 +3584,102 @@
         openSettingsSheet();
       }
 
-      function openSettingsSheet() {
-        var disabled = Array.isArray(state.disabledThemes) ? state.disabledThemes : [];
-        var themesHtml = DAY_THEME_IDS.map(function (id) {
-          var th = THEMES[id];
-          var isOn = disabled.indexOf(id) === -1;
-          return '<div class="toggle-row" style="padding:8px 0;border-bottom:1px solid var(--hairline);">' +
-            '<div style="font-size:13px;font-weight:600;color:#ffffff;">' + escHtml(th.label) + '</div>' +
-            '<button class="toggle-btn' + (isOn ? ' on' : '') + '" onclick="toggleThemeEnabled(\'' + id + '\')"><span class="toggle-knob"></span></button>' +
+      var activeSettingsTab = 'treino';
+
+      function settingRowHtml(title, sub, onclickJs, accent) {
+        return '<button onclick="' + onclickJs + '" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;margin-bottom:8px;border-radius:14px;text-align:left;background:' +
+          (accent ? 'rgba(var(--accent-rgb),0.16)' : 'rgba(255,255,255,0.05)') +
+          ';border:1px solid ' + (accent ? 'rgba(var(--accent-rgb),0.55)' : 'var(--hairline)') + ';">' +
+          '<div style="min-width:0;flex:1;">' +
+          '<div style="font-size:13px;font-weight:700;color:#ffffff;">' + title + '</div>' +
+          '<div style="font-size:11px;color:var(--muted);margin-top:2px;">' + sub + '</div>' +
+          '</div>' +
+          '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="color:' + (accent ? 'var(--accent)' : 'var(--muted)') + ';flex-shrink:0;"><polyline points="9 18 15 12 9 6"></polyline></svg>' +
+          '</button>';
+      }
+
+      function setAllThemesEnabled(enableAll) {
+        state.disabledThemes = enableAll ? [] : DAY_THEME_IDS.slice(5);
+        saveState();
+        applyActiveBackground(false);
+        openSettingsSheet('visual');
+        toast(enableAll ? 'Todos os 17 temas ativados!' : 'Mantidos os 5 temas principais');
+      }
+
+      function openSettingsSheet(tab) {
+        if (tab) activeSettingsTab = tab;
+        var t = activeSettingsTab || 'treino';
+
+        var tabsBar =
+          '<div class="run-mode-row" style="padding:0 0 14px;border-top:none;">' +
+          '<button class="mini-chip' + (t === 'treino' ? ' active' : '') + '" onclick="openSettingsSheet(\'treino\')">Treino</button>' +
+          '<button class="mini-chip' + (t === 'visual' ? ' active' : '') + '" onclick="openSettingsSheet(\'visual\')">Visual</button>' +
+          '<button class="mini-chip' + (t === 'nuvem' ? ' active' : '') + '" onclick="openSettingsSheet(\'nuvem\')">Nuvem</button>' +
+          '</div>';
+
+        var bodyHtml = '';
+        if (t === 'treino') {
+          bodyHtml =
+            settingRowHtml('Montar / Editar Divisão', 'Trocar exercícios, equipamentos e número de séries', 'openWorkoutSplitSheet()', true) +
+            settingRowHtml('ManaSensei (IA)', 'Montar treinos sob medida e dicas de progressão', 'openAiCoachSheet()', false) +
+            settingRowHtml('Pulseira &amp; Frequência Cardíaca', 'Huawei Band 10 (BLE) e zonas do Mob Psycho 100', 'openHrConfigSheet()', false) +
+            settingRowHtml('Backup Manual (JSON)', 'Exportar, copiar ou restaurar arquivo local', 'openBackupSheet()', false);
+        } else if (t === 'visual') {
+          var disabled = Array.isArray(state.disabledThemes) ? state.disabledThemes : [];
+          var activeCount = DAY_THEME_IDS.length - disabled.length;
+          var themesGrid = DAY_THEME_IDS.map(function (id) {
+            var th = THEMES[id];
+            if (!th) return '';
+            var isOn = disabled.indexOf(id) === -1;
+            return '<button onclick="toggleThemeEnabled(\'' + id + '\')" style="padding:6px 10px;border-radius:999px;font-size:11px;font-weight:600;border:1px solid ' +
+              (isOn ? th.accent : 'var(--hairline)') + ';background:' +
+              (isOn ? ('rgba(' + th.rgb + ',0.20)') : 'rgba(255,255,255,0.03)') + ';color:' +
+              (isOn ? '#ffffff' : 'var(--muted)') + ';">' + escHtml(th.label) + '</button>';
+          }).join('');
+          bodyHtml =
+            settingRowHtml('Galeria de Artes', 'Escolher, trocar ou importar fotos do tema atual', 'openGallerySheet()', false) +
+            '<div class="fluid-field" style="margin-top:4px;">' +
+            '<label>Escurecimento do fundo (<span id="scrimPctLbl">' + state.scrimPct + '%</span>)</label>' +
+            '<input class="fluid-range" type="range" min="10" max="75" value="' + state.scrimPct + '" oninput="updateScrimPct(this.value)" />' +
+            '</div>' +
+            '<div class="toggle-row" style="padding:4px 0 10px;">' +
+            '<div><div style="font-size:13px;font-weight:600;">Troca automática de arte (25s)</div><div style="font-size:11px;color:var(--muted);">Alterna entre as fotos do tema</div></div>' +
+            '<button class="toggle-btn' + (state.autoRotate ? ' on' : '') + '" id="autoRotBtn" onclick="toggleAutoRotate()"><span class="toggle-knob"></span></button>' +
+            '</div>' +
+            '<div class="toggle-row" style="padding:4px 0 12px;">' +
+            '<div><div style="font-size:13px;font-weight:600;">Efeitos de fundo</div><div style="font-size:11px;color:var(--muted);">Desative para fluidez máxima e bateria</div></div>' +
+            '<button class="toggle-btn' + (state.fxEnabled !== false ? ' on' : '') + '" id="fxEnabledBtn" onclick="toggleFxEnabled()"><span class="toggle-knob"></span></button>' +
+            '</div>' +
+            '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">' +
+            '<span style="font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);">Temas ativos (' + activeCount + '/' + DAY_THEME_IDS.length + ')</span>' +
+            '<div style="display:flex;gap:8px;">' +
+            '<button class="text-action-btn" style="font-size:11px;padding:2px 4px;" onclick="setAllThemesEnabled(true)">Todos</button>' +
+            '<button class="text-action-btn" style="font-size:11px;padding:2px 4px;" onclick="setAllThemesEnabled(false)">Só 5</button>' +
+            '</div></div>' +
+            '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px;">' + themesGrid + '</div>';
+        } else {
+          var cfg = getCloudCfg();
+          var onlineTxt = navigator.onLine ? 'Online' : 'Offline';
+          var accTitle = cfg.userEmail ? (escHtml(cfg.displayName || cfg.userEmail.split('@')[0]) + '#' + escHtml(cfg.userTag || '0001')) : 'Entrar / Criar Conta';
+          var accSub = cfg.userEmail ? (escHtml(cfg.userEmail) + (cfg.lastSyncAt ? (' · Sync: ' + cfg.lastSyncAt) : '')) : 'Sincronize treinos e participe da Rankeada';
+          bodyHtml =
+            '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-size:11px;color:var(--muted);">' +
+            '<span>Status: <b style="color:#ffffff;">' + onlineTxt + '</b></span>' +
+            '<span>ManaZone v' + APP_VERSION + '</span>' +
+            '</div>' +
+            settingRowHtml(accTitle, accSub, 'openAuthSheet()', true) +
+            settingRowHtml('Rankeada &amp; Amigos', 'Placar global, amigos e título exclusivo de #1', 'openRankingSheet()', false) +
+            settingRowHtml('Servidor Supabase &amp; Gemini', 'Configurar URL, chaves e copiar SQL', 'openCloudSyncSheet()', false) +
+            '<div class="sheet-actions-row" style="margin-top:4px;">' +
+            '<button class="secondary-btn" onclick="syncCloudArts(false)">Sincronizar Artes</button>' +
+            '<button class="secondary-btn" onclick="checkOtaUpdate(false)">Checar Atualização</button>' +
             '</div>';
-        }).join('');
+        }
 
         openSheet(
           '<div class="sheet-title">Configurações</div>' +
-          '<div class="sheet-actions-row" style="margin-top:0;margin-bottom:16px;">' +
-          '<button class="primary-btn" style="margin-top:0;height:42px;font-size:13px;" onclick="openWorkoutSplitSheet()">Montar Treino</button>' +
-          '<button class="secondary-btn" style="height:42px;" onclick="openGallerySheet()">Galeria de Artes</button>' +
-          '</div>' +
-          '<div class="fluid-field">' +
-          '<label>Escurecimento do fundo (<span id="scrimPctLbl">' + state.scrimPct + '%</span>)</label>' +
-          '<input class="fluid-range" type="range" min="10" max="75" value="' + state.scrimPct + '" oninput="updateScrimPct(this.value)" />' +
-          '</div>' +
-          '<div class="toggle-row" style="padding:6px 0 14px;">' +
-          '<div><div style="font-size:13px;font-weight:600;">Troca automática de arte (25s)</div><div style="font-size:11px;color:var(--muted);">Alterna entre as fotos do tema</div></div>' +
-          '<button class="toggle-btn' + (state.autoRotate ? ' on' : '') + '" id="autoRotBtn" onclick="toggleAutoRotate()"><span class="toggle-knob"></span></button>' +
-          '</div>' +
-          '<div class="toggle-row" style="padding:6px 0 14px;">' +
-          '<div><div style="font-size:13px;font-weight:600;">Efeitos de fundo (Partículas e Movimento)</div><div style="font-size:11px;color:var(--muted);">Desative para fluidez máxima e menos bateria</div></div>' +
-          '<button class="toggle-btn' + (state.fxEnabled !== false ? ' on' : '') + '" id="fxEnabledBtn" onclick="toggleFxEnabled()"><span class="toggle-knob"></span></button>' +
-          '</div>' +
-          '<div style="font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);margin-bottom:6px;">Temas ativos nos dias de treino</div>' +
-          '<div style="margin-bottom:16px;">' + themesHtml + '</div>' +
-          '<div style="font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);margin-bottom:6px;">Nuvem &amp; OTA (' + (navigator.onLine ? 'Online' : 'Offline') + ' · v' + APP_VERSION + ')</div>' +
-          '<div class="sheet-actions-row" style="margin-top:0;margin-bottom:10px;">' +
-          '<button class="secondary-btn" onclick="openCloudSyncSheet()">Sync Supabase</button>' +
-          '<button class="secondary-btn" onclick="openAiCoachSheet()">ManaSensei</button>' +
-          '</div>' +
-          '<div class="sheet-actions-row" style="margin-top:0;margin-bottom:14px;">' +
-          '<button class="secondary-btn" onclick="syncCloudArts(false)">Sincronizar Artes</button>' +
-          '<button class="secondary-btn" onclick="checkOtaUpdate(false)">Checar OTA</button>' +
-          '</div>' +
-          '<div class="sheet-actions-row" style="margin-top:0;">' +
-          '<button class="secondary-btn" onclick="openHrConfigSheet()">Config. FC (BPM)</button>' +
-          '<button class="secondary-btn" onclick="openBackupSheet()">Backup JSON</button>' +
-          '</div>'
+          tabsBar +
+          bodyHtml
         );
       }
 
@@ -4933,12 +5195,22 @@
         clearTimeout(victoryTimer);
       }
 
+      function isLegDaySession(day) {
+        var txt = (String(day.title || '') + ' ' + String(day.subtitle || '')).toLowerCase();
+        if (/(perna|inferior|quadr[ií]ceps|posterior|gl[uú]teo|lower)/i.test(txt)) return true;
+        var legEx = (day.exercises || []).filter(function (e) {
+          return /(agach|leg press|flexora|extensora|stiff|romeno|terra|b[uú]lgaro|p[eé]lvica|panturrilha|abdutora|adutora)/i.test(String(e.name || ''));
+        }).length;
+        return legEx >= 2;
+      }
+
       function finishWorkout() {
         var day = state.days[state.activeDay];
         var themeId = getDayThemeId(state.activeDay);
         var todayStr = new Date().toLocaleDateString('pt-BR');
         var anyChecked = day.exercises.some(function (e) { return e.sets.some(function (s) { return s.done; }); });
         var volumeKg = 0;
+        var prsHit = 0;
 
         var exWeights = {};
         var summary = day.exercises.map(function (e) {
@@ -4946,7 +5218,12 @@
           var repsArr = e.sets.map(function (s) { return s.reps; });
           var maxW = Math.max.apply(null, weights);
           exWeights[e.id] = maxW;
-          if (!e.prWeight || maxW > e.prWeight) e.prWeight = maxW;
+          if (typeof e.prWeight === 'number' && e.prWeight > 0 && maxW > e.prWeight) {
+            prsHit++;
+            e.prWeight = maxW;
+          } else if (!e.prWeight && maxW > 0) {
+            e.prWeight = maxW;
+          }
           var allSameW = weights.every(function (w) { return w === weights[0]; });
           e.sets.forEach(function (s, idx) {
             if (!anyChecked || s.done) volumeKg += (weights[idx] * s.reps);
@@ -4961,6 +5238,10 @@
         var durSec = getSessionSec();
         var durStr = fmtClock(durSec);
         var roundedVol = Math.round(volumeKg);
+        var legDay = isLegDaySession(day);
+        var prBonus = Math.min(45, prsHit * 15);
+        var xpEarned = (legDay ? 125 : 100) + prBonus;
+
         state.history.unshift({
           id: String(Date.now()),
           ts: Date.now(),
@@ -4969,6 +5250,9 @@
           title: day.short + ' — ' + day.title,
           duration: durStr,
           volumeKg: roundedVol,
+          isLegDay: legDay,
+          prsHit: prsHit,
+          xpEarned: xpEarned,
           exWeights: exWeights,
           summary: summary
         });
@@ -4981,13 +5265,16 @@
           state.quoteWeek = (state.quoteWeek || 0) + 1;
           state.weekDaysDone = [];
           state.dayThemes = shuffleDayThemes(state.dayThemes);
+          xpEarned += 200;
         }
+        toast('+' + xpEarned + ' XP' + (legDay ? ' · Perna' : '') + (prsHit ? (' · ' + prsHit + ' PR') : '') + (completedWeek ? ' · Semana!' : ''));
 
         day.exercises.forEach(function (e) { e.sets.forEach(function (s) { s.done = false; }); });
         state.timers.sessionRunning = false;
         state.timers.sessionStartedAt = 0;
         state.timers.sessionAccumSec = 0;
         pushSupabaseSync(true);
+        pushRankingEntry(true);
         clearInterval(sessionTimer);
         expandedEx = 0;
         skipRest();
@@ -5417,6 +5704,7 @@
         bleState.bpmSum = 0; bleState.bpmCount = 0; bleState.bpmMax = 0; bleState.mobPeakSec = 0;
         saveState(); renderHistory(); closeSheet(); toast('Corrida salva no Histórico!');
         pushSupabaseSync(true);
+        pushRankingEntry(true);
       }
 
       /* ======================================================================
@@ -5820,7 +6108,148 @@
         '  updated_at timestamptz default now()\n' +
         ');\n' +
         'alter table public.manazone_sync enable row level security;\n' +
-        'create policy "manazone_open_sync" on public.manazone_sync for all using (true) with check (true);';
+        'drop policy if exists "manazone_open_sync" on public.manazone_sync;\n' +
+        'drop policy if exists "manazone_user_sync" on public.manazone_sync;\n' +
+        'create policy "manazone_user_sync" on public.manazone_sync for all using (auth.uid()::text = profile_id) with check (auth.uid()::text = profile_id);\n\n' +
+        'create table if not exists public.manazone_ranking (\n' +
+        '  user_id text primary key,\n' +
+        '  display_name text not null,\n' +
+        '  tag text not null default \'0001\',\n' +
+        '  xp integer not null default 0,\n' +
+        '  mana_rank text not null default \'Aprendiz de Mana\',\n' +
+        '  workouts_count integer not null default 0,\n' +
+        '  runs_count integer not null default 0,\n' +
+        '  total_km numeric(6,1) not null default 0,\n' +
+        '  top_title text not null default \'Rei Mago\',\n' +
+        '  updated_at timestamptz default now()\n' +
+        ');\n' +
+        'alter table public.manazone_ranking add column if not exists top_title text not null default \'Rei Mago\';\n' +
+        'alter table public.manazone_ranking add column if not exists tag text not null default \'0001\';\n' +
+        'alter table public.manazone_ranking enable row level security;\n' +
+        'drop policy if exists "manazone_rank_read" on public.manazone_ranking;\n' +
+        'drop policy if exists "manazone_rank_write" on public.manazone_ranking;\n' +
+        'create policy "manazone_rank_read" on public.manazone_ranking for select using (true);\n' +
+        'create policy "manazone_rank_write" on public.manazone_ranking for all using (auth.uid()::text = user_id) with check (auth.uid()::text = user_id);';
+
+      function openAuthSheet(mode) {
+        var cfg = getCloudCfg();
+        if (cfg.userEmail && cfg.accessToken) {
+          openSheet(
+            '<div class="sheet-title">Minha Conta</div>' +
+            '<div class="sheet-sub">Conectado como <b style="color:#ffffff;">' + escHtml(cfg.userEmail) + '</b>.<br/>Seus treinos sincronizam automaticamente ao finalizar cada sessão.</div>' +
+            '<div class="sheet-actions-row" style="margin-top:0;margin-bottom:10px;">' +
+            '<button class="primary-btn" style="margin-top:0;height:42px;font-size:13px;" onclick="pushSupabaseSync(false)">Enviar p/ Nuvem</button>' +
+            '<button class="secondary-btn" style="height:42px;" onclick="pullSupabaseSync()">Baixar da Nuvem</button>' +
+            '</div>' +
+            '<button class="secondary-btn" onclick="doSupabaseLogout()">Sair da Conta</button>'
+          );
+          return;
+        }
+        var isSignup = (mode === 'signup');
+        var missingCfg = (!cfg.url || !cfg.anonKey);
+        openSheet(
+          '<div class="sheet-title">' + (isSignup ? 'Criar Conta' : 'Entrar no ManaZone') + '</div>' +
+          '<div class="run-mode-row" style="padding:0 0 12px;border-top:none;">' +
+          '<button class="mini-chip' + (!isSignup ? ' active' : '') + '" onclick="openAuthSheet(\'login\')">Entrar</button>' +
+          '<button class="mini-chip' + (isSignup ? ' active' : '') + '" onclick="openAuthSheet(\'signup\')">Criar Conta</button>' +
+          '</div>' +
+          (missingCfg ? '<div class="guide-note" style="margin-bottom:12px;">Configure primeiro a URL e Anon Key do Supabase em <b>Configurar Servidor</b>.</div>' : '') +
+          '<div class="fluid-field"><label>E-mail</label><input class="fluid-input" id="authEmail" type="email" autocomplete="email" placeholder="seu@email.com" /></div>' +
+          '<div class="fluid-field"><label>Senha (mín. 6 caracteres)</label><input class="fluid-input" id="authPass" type="password" autocomplete="' + (isSignup ? 'new-password' : 'current-password') + '" placeholder="••••••••" /></div>' +
+          '<button class="primary-btn" style="margin-top:0;margin-bottom:10px;height:44px;" onclick="' + (isSignup ? 'doSupabaseSignup()' : 'doSupabaseLogin()') + '">' + (isSignup ? 'Criar Conta' : 'Entrar') + '</button>' +
+          (missingCfg ? '<button class="secondary-btn" onclick="openCloudSyncSheet()">Configurar Servidor Supabase</button>' : '')
+        );
+      }
+
+      function doSupabaseLogin() {
+        var cfg = getCloudCfg();
+        if (!cfg.url || !cfg.anonKey) { toast('Configure a URL e Anon Key do Supabase'); openCloudSyncSheet(); return; }
+        if (navigator.onLine === false) { toast('Sem conexão com a internet'); return; }
+        var email = ((document.getElementById('authEmail') || {}).value || '').trim();
+        var password = ((document.getElementById('authPass') || {}).value || '');
+        if (!email || password.length < 6) { toast('Informe e-mail e senha (mín. 6 caracteres)'); return; }
+        toast('Entrando...');
+        fetch(cfg.url + '/auth/v1/token?grant_type=password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'apikey': cfg.anonKey },
+          body: JSON.stringify({ email: email, password: password })
+        })
+          .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+          .then(function (res) {
+            if (!res.ok || !res.data || !res.data.access_token) {
+              toast((res.data && (res.data.error_description || res.data.msg)) || 'E-mail ou senha inválidos');
+              return;
+            }
+            cfg.accessToken = res.data.access_token;
+            cfg.refreshToken = res.data.refresh_token || '';
+            cfg.userId = (res.data.user && res.data.user.id) ? res.data.user.id : cfg.profileId;
+            cfg.userEmail = (res.data.user && res.data.user.email) ? res.data.user.email : email;
+            cfg.profileId = cfg.userId;
+            saveState();
+            toast('Bem-vindo, ' + cfg.userEmail + '!');
+            closeSheet();
+            pullSupabaseSync(true);
+          })
+          .catch(function () { toast('Erro de rede ao entrar'); });
+      }
+
+      function doSupabaseSignup() {
+        var cfg = getCloudCfg();
+        if (!cfg.url || !cfg.anonKey) { toast('Configure a URL e Anon Key do Supabase'); openCloudSyncSheet(); return; }
+        if (navigator.onLine === false) { toast('Sem conexão com a internet'); return; }
+        var email = ((document.getElementById('authEmail') || {}).value || '').trim();
+        var password = ((document.getElementById('authPass') || {}).value || '');
+        if (!email || password.length < 6) { toast('Informe e-mail e senha (mín. 6 caracteres)'); return; }
+        toast('Criando conta...');
+        fetch(cfg.url + '/auth/v1/signup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'apikey': cfg.anonKey },
+          body: JSON.stringify({ email: email, password: password })
+        })
+          .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+          .then(function (res) {
+            if (!res.ok) {
+              toast((res.data && (res.data.msg || res.data.error_description)) || 'Não foi possível criar conta');
+              return;
+            }
+            if (res.data && res.data.access_token) {
+              cfg.accessToken = res.data.access_token;
+              cfg.refreshToken = res.data.refresh_token || '';
+              cfg.userId = (res.data.user && res.data.user.id) ? res.data.user.id : cfg.profileId;
+              cfg.userEmail = (res.data.user && res.data.user.email) ? res.data.user.email : email;
+              cfg.profileId = cfg.userId;
+              saveState();
+              toast('Conta criada e conectada!');
+              closeSheet();
+              pushSupabaseSync(true);
+            } else {
+              toast('Conta criada! Confirme seu e-mail e faça login.');
+              openAuthSheet('login');
+            }
+          })
+          .catch(function () { toast('Erro de rede ao criar conta'); });
+      }
+
+      function doSupabaseLogout() {
+        var cfg = getCloudCfg();
+        cfg.accessToken = '';
+        cfg.refreshToken = '';
+        cfg.userId = '';
+        cfg.userEmail = '';
+        saveState();
+        closeSheet();
+        toast('Você saiu da conta (dados locais mantidos)');
+      }
+
+      function getSupabaseAuthToken() {
+        var cfg = getCloudCfg();
+        return cfg.accessToken || cfg.anonKey;
+      }
+
+      function getSupabaseSyncProfileId() {
+        var cfg = getCloudCfg();
+        return cfg.userId || cfg.profileId || 'principal';
+      }
 
       function openCloudSyncSheet() {
         var cfg = getCloudCfg();
@@ -5875,18 +6304,19 @@
           return;
         }
         var endpoint = cfg.url + '/rest/v1/manazone_sync?on_conflict=profile_id';
+        var syncId = getSupabaseSyncProfileId();
         var payloadCopy = clone(state);
-        if (payloadCopy.cloudSync) payloadCopy.cloudSync = { profileId: cfg.profileId };
+        if (payloadCopy.cloudSync) payloadCopy.cloudSync = { profileId: syncId };
         if (!silent) toast('Enviando backup para o Supabase...');
         fetch(endpoint, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
             'apikey': cfg.anonKey,
-            'Authorization': 'Bearer ' + cfg.anonKey,
+            'Authorization': 'Bearer ' + getSupabaseAuthToken(),
             'Prefer': 'resolution=merge-duplicates'
           },
-          body: JSON.stringify([{ profile_id: cfg.profileId, payload: payloadCopy, updated_at: new Date().toISOString() }])
+          body: JSON.stringify([{ profile_id: syncId, payload: payloadCopy, updated_at: new Date().toISOString() }])
         })
           .then(function (res) {
             if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -5899,17 +6329,18 @@
           });
       }
 
-      function pullSupabaseSync() {
+      function pullSupabaseSync(silent) {
         var cfg = getCloudCfg();
-        if (!cfg.url || !cfg.anonKey || !cfg.profileId) {
-          toast('Preencha URL e Anon Key do Supabase');
+        if (!cfg.url || !cfg.anonKey) {
+          if (!silent) toast('Preencha URL e Anon Key do Supabase');
           return;
         }
-        if (navigator.onLine === false) { toast('Sem conexão com a internet'); return; }
-        var endpoint = cfg.url + '/rest/v1/manazone_sync?profile_id=eq.' + encodeURIComponent(cfg.profileId) + '&select=payload,updated_at';
-        toast('Baixando dados da nuvem...');
+        if (navigator.onLine === false) { if (!silent) toast('Sem conexão com a internet'); return; }
+        var syncId = getSupabaseSyncProfileId();
+        var endpoint = cfg.url + '/rest/v1/manazone_sync?profile_id=eq.' + encodeURIComponent(syncId) + '&select=payload,updated_at';
+        if (!silent) toast('Baixando dados da nuvem...');
         fetch(endpoint, {
-          headers: { 'apikey': cfg.anonKey, 'Authorization': 'Bearer ' + cfg.anonKey }
+          headers: { 'apikey': cfg.anonKey, 'Authorization': 'Bearer ' + getSupabaseAuthToken() }
         })
           .then(function (res) {
             if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -5969,35 +6400,287 @@
         return insights;
       }
 
-      function openAiCoachSheet() {
-        var insights = buildLocalCoachSummary();
-        var cfg = getCloudCfg();
-        var listHtml = '<ul class="guide-list">' + insights.map(function (t) { return '<li>' + escHtml(t) + '</li>'; }).join('') + '</ul>';
-        var gemBtn = cfg.geminiKey
-          ? '<button class="primary-btn" style="margin-top:0;height:44px;" onclick="runGeminiCoach()">Consultar ManaSensei</button>'
-          : '<button class="secondary-btn" onclick="openCloudSyncSheet()">Ativar ManaSensei (Gemini)</button>';
-        openSheet(
-          '<div class="sheet-title">ManaSensei</div>' +
-          '<div class="sheet-sub">Seu treinador no ManaZone — diagnóstico baseado no seu histórico, PRs e Progressão Dupla.</div>' +
-          listHtml +
-          '<div id="aiCoachOutput" class="guide-note" style="display:none;white-space:pre-line;"></div>' +
-          '<div class="sheet-actions-row" style="margin-top:0;">' +
-          gemBtn +
-          '<button class="secondary-btn" onclick="closeSheet()">Fechar</button>' +
-          '</div>'
-        );
+      var pendingSenseiPlan = null;
+
+      function getSenseiChat() {
+        if (!Array.isArray(state.senseiChat)) state.senseiChat = [];
+        return state.senseiChat;
       }
 
-      function runGeminiCoach() {
+      function clearSenseiChat() {
+        state.senseiChat = [];
+        pendingSenseiPlan = null;
+        saveState();
+        openAiCoachSheet();
+        toast('Conversa limpa');
+      }
+
+      function makeSenseiExercise(libItem, equipOverride, idx) {
+        var eq = equipOverride || (libItem.equips && libItem.equips[0]) || '';
+        var setsArr = [];
+        for (var i = 0; i < 3; i++) setsArr.push({ reps: libItem.minReps, done: false, weight: libItem.weight });
+        return {
+          id: 'ms_' + Date.now() + '_' + idx,
+          name: libItem.name,
+          equip: eq,
+          anim: libItem.anim || 'press',
+          minReps: libItem.minReps || 8,
+          maxReps: libItem.maxReps || 12,
+          restOptions: libItem.restOptions ? libItem.restOptions.slice() : [60, 90],
+          restSec: libItem.restSec || 90,
+          step: libItem.step || 2,
+          weight: libItem.weight || 20,
+          sets: setsArr
+        };
+      }
+
+      function generateLocalWorkoutPlan(requestText) {
+        var q = String(requestText || '').toLowerCase();
+        var equipPref = '';
+        if (q.indexOf('máquina') !== -1 || q.indexOf('maquina') !== -1) equipPref = 'Máquina';
+        else if (q.indexOf('halter') !== -1) equipPref = 'Livre (Halter)';
+        else if (q.indexOf('barra') !== -1) equipPref = 'Livre (Barra)';
+        else if (q.indexOf('polia') !== -1 || q.indexOf('cabo') !== -1) equipPref = 'Polia';
+
+        var groups = [];
+        if (q.indexOf('peito') !== -1) groups.push('Peito');
+        if (q.indexOf('costa') !== -1 || q.indexOf('dorsal') !== -1) groups.push('Costas');
+        if (q.indexOf('ombro') !== -1 || q.indexOf('deltoide') !== -1) groups.push('Ombro');
+        if (q.indexOf('braço') !== -1 || q.indexOf('braco') !== -1 || q.indexOf('bíceps') !== -1 || q.indexOf('biceps') !== -1 || q.indexOf('tríceps') !== -1 || q.indexOf('triceps') !== -1) groups.push('Braços');
+        if (q.indexOf('perna') !== -1 || q.indexOf('quadríceps') !== -1 || q.indexOf('quadriceps') !== -1 || q.indexOf('posterior') !== -1 || q.indexOf('glúteo') !== -1 || q.indexOf('gluteo') !== -1) groups.push('Pernas');
+        if (q.indexOf('core') !== -1 || q.indexOf('abdom') !== -1) groups.push('Core');
+        if (!groups.length) {
+          if (q.indexOf('superior') !== -1) groups = ['Peito', 'Costas', 'Ombro', 'Braços'];
+          else if (q.indexOf('inferior') !== -1) groups = ['Pernas', 'Core'];
+          else groups = ['Peito', 'Costas', 'Ombro', 'Braços'];
+        }
+
+        var picked = [];
+        var usedNames = {};
+        var pool = [];
+        groups.forEach(function (g) {
+          (EXERCISE_LIBRARY[g] || []).forEach(function (item) {
+            if (!equipPref || (item.equips && item.equips.indexOf(equipPref) !== -1)) {
+              pool.push({ group: g, item: item });
+            }
+          });
+        });
+        if (pool.length < 4) {
+          groups.forEach(function (g) {
+            (EXERCISE_LIBRARY[g] || []).forEach(function (item) { pool.push({ group: g, item: item }); });
+          });
+        }
+
+        // Seleciona até 4 exercícios balanceados entre os grupos pedidos
+        var gIdx = 0;
+        var guard = 0;
+        while (picked.length < 4 && guard < 40) {
+          guard++;
+          var targetGroup = groups[gIdx % groups.length];
+          gIdx++;
+          var cand = pool.find(function (p) { return p.group === targetGroup && !usedNames[p.item.name]; });
+          if (cand) {
+            usedNames[cand.item.name] = true;
+            var chosenEq = (equipPref && cand.item.equips && cand.item.equips.indexOf(equipPref) !== -1) ? equipPref : ((cand.item.equips && cand.item.equips[0]) || '');
+            picked.push(makeSenseiExercise(cand.item, chosenEq, picked.length));
+          }
+        }
+
+        var title = groups.length === 1 ? ('Foco ' + groups[0]) : (groups.slice(0, 2).join(' & '));
+        var subtitle = (equipPref ? (equipPref + ' · ') : '') + groups.join(', ');
+        return {
+          scope: 'day',
+          title: title,
+          subtitle: subtitle,
+          exercises: picked
+        };
+      }
+
+      function applyPendingSenseiPlan() {
+        if (!pendingSenseiPlan || !Array.isArray(pendingSenseiPlan.exercises) || !pendingSenseiPlan.exercises.length) {
+          toast('Nenhum treino pendente para aplicar');
+          return;
+        }
+        var day = state.days[state.activeDay];
+        day.title = pendingSenseiPlan.title || day.title;
+        day.subtitle = pendingSenseiPlan.subtitle || day.subtitle;
+        day.exercises = pendingSenseiPlan.exercises;
+        expandedEx = 0;
+        ensureSetWeights(state.days);
+        saveState();
+        renderWorkout();
+        pendingSenseiPlan = null;
+        closeSheet();
+        toast('Treino aplicado no ' + day.short + '!');
+      }
+
+      function isWorkoutBuildRequest(q) {
+        return /(monta|monte|cria|crie|gera|gere|foco|só máquina|so maquina|só halter|so halter|treino de|treino para|treino rápido|treino rapido)/i.test(q);
+      }
+
+      function buildLocalSenseiReply(question) {
+        var q = String(question || '').toLowerCase();
+        var day = state.days[state.activeDay];
+
+        if (isWorkoutBuildRequest(q)) {
+          var plan = generateLocalWorkoutPlan(q);
+          pendingSenseiPlan = plan;
+          var list = plan.exercises.map(function (e, i) {
+            return (i + 1) + '. ' + e.name + (e.equip ? (' (' + e.equip + ')') : '') + ' — 3×' + e.minReps + '–' + e.maxReps + ' · ' + e.restSec + 's';
+          }).join('\n');
+          return 'Treino montado para ' + day.short + ' (' + plan.title + '):\n' + list + '\n\nToque no botão abaixo para aplicar direto no seu dia atual.';
+        }
+
+        if (q.indexOf('esteira') !== -1 || q.indexOf('corrida') !== -1 || q.indexOf('cardio') !== -1) {
+          return 'Para ' + day.short + ' (' + day.title + '): ' + (day.treadmillTip || '15 min em ritmo moderado.');
+        }
+
+        if (q.indexOf('semana') !== -1 || q.indexOf('avaliar') !== -1 || q.indexOf('histórico') !== -1) {
+          var w = state.history.filter(function (h) { return h.type === 'musculacao'; });
+          var r = state.history.filter(function (h) { return h.type === 'esteira'; });
+          var km = r.reduce(function (a, x) { return a + (Number(x.km) || 0); }, 0);
+          var doneW = (state.weekDaysDone || []).length;
+          return 'Semana atual: ' + doneW + '/5 dias concluídos. Acumulado: ' + w.length + ' treinos de força e ' + r.length + ' corridas (' + km.toFixed(1) + ' km).';
+        }
+
+        var lines = [];
+        day.exercises.forEach(function (ex) {
+          var ready = ex.sets.every(function (s) { return s.reps >= ex.maxReps; });
+          if (ready) {
+            lines.push('• ' + ex.name + ': subir para ' + Number((ex.weight + ex.step).toFixed(1)) + ' kg (meta batida).');
+          } else {
+            lines.push('• ' + ex.name + ': manter ' + ex.weight + ' kg e buscar ' + ex.maxReps + ' reps.');
+          }
+        });
+        return 'Alvos para ' + day.short + ' (' + day.title + '):\n' + lines.join('\n');
+      }
+
+      function tryExtractGeminiPlan(rawText) {
+        var m = String(rawText || '').match(/---TREINO_JSON---([\s\S]*?)---FIM_JSON---/);
+        if (!m) return { cleanText: rawText, plan: null };
+        var clean = rawText.replace(m[0], '').trim();
+        try {
+          var parsed = JSON.parse(m[1].trim());
+          if (parsed && Array.isArray(parsed.exercises) && parsed.exercises.length) {
+            var built = parsed.exercises.slice(0, 6).map(function (e, idx) {
+              var minR = Math.max(4, parseInt(e.minReps, 10) || 8);
+              var maxR = Math.max(minR, parseInt(e.maxReps, 10) || 12);
+              var w = Math.max(0, Number(e.weight) || 20);
+              var rest = Math.max(30, parseInt(e.restSec, 10) || 90);
+              var setsN = Math.max(1, Math.min(6, parseInt(e.sets, 10) || 3));
+              var setsArr = [];
+              for (var i = 0; i < setsN; i++) setsArr.push({ reps: minR, done: false, weight: w });
+              return {
+                id: 'gm_' + Date.now() + '_' + idx,
+                name: String(e.name || 'Exercício'),
+                equip: String(e.equip || ''),
+                anim: String(e.anim || 'press'),
+                minReps: minR,
+                maxReps: maxR,
+                restOptions: [rest],
+                restSec: rest,
+                step: Number(e.step) || 2,
+                weight: w,
+                sets: setsArr
+              };
+            });
+            return {
+              cleanText: clean || 'Treino personalizado pronto! Toque abaixo para aplicar no dia atual.',
+              plan: { scope: 'day', title: String(parsed.title || 'Treino Personalizado'), subtitle: String(parsed.subtitle || 'Montado pelo ManaSensei'), exercises: built }
+            };
+          }
+        } catch (err) {}
+        return { cleanText: clean || rawText, plan: null };
+      }
+
+      function openAiCoachSheet() {
         var cfg = getCloudCfg();
-        var out = document.getElementById('aiCoachOutput');
-        if (!cfg.geminiKey) { openCloudSyncSheet(); return; }
-        if (navigator.onLine === false) { toast('Sem conexão para análise Gemini'); return; }
-        if (out) { out.style.display = 'block'; out.textContent = 'ManaSensei está analisando seu histórico...'; }
-        var recent = state.history.slice(0, 10).map(function (h) {
-          return h.date + ' | ' + h.title + ' (' + (h.duration || '') + '): ' + String(h.summary || '').replace(/\n/g, '; ');
-        }).join('\n');
-        var prompt = 'Você é o ManaSensei, treinador objetivo, estratégico e motivador do app ManaZone (musculação express <35 min + esteira). Com base nos últimos treinos abaixo, dê 3 recomendações curtas e práticas em português (sem emojis, máx 8 linhas):\n' + (recent || 'Sem histórico ainda, usuário iniciando PPLUL 5 dias.');
+        var chat = getSenseiChat();
+        var day = state.days[state.activeDay];
+
+        var quickBar =
+          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px;">' +
+          '<button class="mini-chip" style="height:30px;font-size:11px;" onclick="askManaSensei(\'Monta um treino foco em peito e costas\')">Foco Peito &amp; Costas</button>' +
+          '<button class="mini-chip" style="height:30px;font-size:11px;" onclick="askManaSensei(\'Monta um treino foco em pernas e glúteos\')">Foco Pernas</button>' +
+          '<button class="mini-chip" style="height:30px;font-size:11px;" onclick="askManaSensei(\'Monta um treino de superiores só com máquinas\')">Só Máquinas</button>' +
+          '<button class="mini-chip" style="height:30px;font-size:11px;" onclick="askManaSensei(\'Como progredir no treino de hoje?\')">Progredir hoje</button>' +
+          '</div>';
+
+        var msgsHtml = chat.length
+          ? chat.map(function (m) {
+              var isUser = m.role === 'user';
+              return '<div style="margin-bottom:8px;padding:10px 12px;border-radius:12px;font-size:12px;line-height:1.48;white-space:pre-line;' +
+                (isUser
+                  ? 'background:rgba(var(--accent-rgb),0.18);border:1px solid rgba(var(--accent-rgb),0.4);color:#ffffff;margin-left:18px;'
+                  : 'background:rgba(255,255,255,0.06);border:1px solid var(--hairline);color:rgba(255,255,255,0.92);margin-right:10px;') +
+                '">' + (isUser ? '' : '<div style="font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent);margin-bottom:4px;">ManaSensei</div>') +
+                escHtml(m.text) + '</div>';
+            }).join('')
+          : '<div class="guide-note" style="margin-bottom:10px;">Peça qualquer treino (ex.: "monta um treino de braços só com halteres" ou "foco em posterior de coxa") que eu monto e aplico direto no seu ' + escHtml(day.short) + '.</div>';
+
+        var applyBtnHtml = pendingSenseiPlan
+          ? '<button class="primary-btn" style="margin-top:0;margin-bottom:10px;height:42px;font-size:13px;" onclick="applyPendingSenseiPlan()">Aplicar "' + escHtml(pendingSenseiPlan.title) + '" no ' + escHtml(day.short) + '</button>'
+          : '';
+
+        var modeTag = (cfg.geminiKey && navigator.onLine !== false)
+          ? 'Gemini IA ativo · cria e aplica treinos sob medida'
+          : 'Modo offline ativo · monta treinos locais (chave Gemini opcional em Nuvem)';
+
+        openSheet(
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">' +
+          '<div class="sheet-title" style="margin-bottom:0;">ManaSensei</div>' +
+          (chat.length ? '<button class="text-action-btn" onclick="clearSenseiChat()">Limpar</button>' : '') +
+          '</div>' +
+          '<div class="sheet-sub" style="margin-top:0;margin-bottom:10px;">' + escHtml(modeTag) + '</div>' +
+          quickBar +
+          '<div id="senseiChatBox" style="max-height:34vh;overflow-y:auto;margin-bottom:10px;">' + msgsHtml + '</div>' +
+          applyBtnHtml +
+          '<div style="display:flex;gap:8px;align-items:center;">' +
+          '<input class="fluid-input" id="senseiInput" style="font-size:14px;padding:8px 4px;" placeholder="Ex.: monta um treino de ombro e braços..." onkeydown="if(event.key===\'Enter\') askManaSensei()" />' +
+          '<button class="primary-btn" style="margin-top:0;width:auto;padding:0 18px;height:38px;font-size:12px;flex-shrink:0;" onclick="askManaSensei()">Enviar</button>' +
+          '</div>'
+        );
+        var box = document.getElementById('senseiChatBox');
+        if (box) box.scrollTop = box.scrollHeight;
+      }
+
+      function askManaSensei(presetQuestion) {
+        var inp = document.getElementById('senseiInput');
+        var q = (typeof presetQuestion === 'string' && presetQuestion.trim()) ? presetQuestion.trim() : (inp ? inp.value.trim() : '');
+        if (!q) return;
+        if (inp) inp.value = '';
+
+        var chat = getSenseiChat();
+        chat.push({ role: 'user', text: q });
+        if (chat.length > 12) chat.splice(0, chat.length - 12);
+
+        var cfg = getCloudCfg();
+        if (!cfg.geminiKey || navigator.onLine === false) {
+          chat.push({ role: 'sensei', text: buildLocalSenseiReply(q) });
+          saveState();
+          openAiCoachSheet();
+          return;
+        }
+
+        chat.push({ role: 'sensei', text: 'Montando resposta...' });
+        saveState();
+        openAiCoachSheet();
+
+        var day = state.days[state.activeDay];
+        var todayCtx = day.short + ' (' + day.title + '): ' + day.exercises.map(function (e) {
+          return e.name + (e.equip ? ' [' + e.equip + ']' : '') + ' ' + e.weight + 'kg';
+        }).join('; ');
+
+        var prompt =
+          'Você é o ManaSensei, treinador do app ManaZone (treinos express de 4 exercícios, <35 min). ' +
+          'Responda em português, direto e sem emojis.\n' +
+          'Se o aluno pedir para montar/criar/trocar um treino, responda brevemente e inclua AO FINAL exatamente este bloco JSON válido:\n' +
+          '---TREINO_JSON---\n' +
+          '{"title":"Nome curto","subtitle":"Grupos","exercises":[{"name":"Exercicio","equip":"Livre (Halter)|Livre (Barra)|Máquina|Smith|Polia","anim":"press|shoulder|latraise|triceps|pulldown|row|curl|squat|hinge|legext|calf|hip|core","minReps":8,"maxReps":10,"restSec":90,"sets":3,"weight":20,"step":2}]}\n' +
+          '---FIM_JSON---\n' +
+          'Dia atual: ' + todayCtx + '\n' +
+          'Pedido do aluno: ' + q;
+
         fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(cfg.geminiKey), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -6005,20 +6688,348 @@
         })
           .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
           .then(function (data) {
-            var txt = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
-            if (out) out.textContent = txt || 'Sem resposta do modelo.';
+            var raw = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
+            if (raw) {
+              var extracted = tryExtractGeminiPlan(raw);
+              if (extracted.plan) pendingSenseiPlan = extracted.plan;
+              chat[chat.length - 1].text = extracted.cleanText;
+            } else {
+              chat[chat.length - 1].text = buildLocalSenseiReply(q);
+            }
+            saveState();
+            if (document.getElementById('senseiChatBox')) openAiCoachSheet();
           })
-          .catch(function (err) {
-            if (out) out.textContent = 'Não foi possível conectar ao Gemini (' + (err && err.message ? err.message : 'erro') + ').';
+          .catch(function () {
+            chat[chat.length - 1].text = buildLocalSenseiReply(q);
+            saveState();
+            if (document.getElementById('senseiChatBox')) openAiCoachSheet();
           });
       }
 
+      var RANKING_CACHE_KEY = 'manazone_ranking_cache_v1';
+
+      function computeUserRankingStats() {
+        var workouts = state.history.filter(function (h) { return h.type === 'musculacao'; });
+        var runs = state.history.filter(function (h) { return h.type === 'esteira'; });
+        var totalKm = runs.reduce(function (a, r) { return a + (Number(r.km) || 0); }, 0);
+        var workoutXp = workouts.reduce(function (acc, h) {
+          if (typeof h.xpEarned === 'number') return acc + h.xpEarned;
+          var leg = h.isLegDay || /(perna|inferior|lower)/i.test(String(h.title || ''));
+          return acc + (leg ? 125 : 100) + Math.min(45, (Number(h.prsHit) || 0) * 15);
+        }, 0);
+        var runXp = runs.reduce(function (acc, r) {
+          var baseRun = Math.min(120, 30 + Math.round((Number(r.km) || 0) * 10));
+          return acc + baseRun + (r.mob100 ? 20 : 0);
+        }, 0);
+        var xp = workoutXp + runXp + ((state.quoteWeek || 0) * 200);
+        var rk = getManaRank(xp);
+        return {
+          xp: xp,
+          mana_rank: rk.name,
+          workouts_count: workouts.length,
+          runs_count: runs.length,
+          total_km: Number(totalKm.toFixed(1))
+        };
+      }
+
+      var TOP1_TITLES = [
+        { id: 'Monarca', bg: 'linear-gradient(135deg, rgba(88,28,135,0.52) 0%, rgba(15,10,30,0.92) 100%)', border: '#a855f7', accent: '#c084fc' },
+        { id: 'Rei Mago', bg: 'linear-gradient(135deg, rgba(180,83,9,0.48) 0%, rgba(24,12,8,0.92) 100%)', border: '#facc15', accent: '#fde047' },
+        { id: 'Visionário Divino', bg: 'linear-gradient(135deg, rgba(250,204,21,0.34) 0%, rgba(24,22,16,0.92) 100%)', border: '#fde047', accent: '#fef08a' },
+        { id: 'Egoísta', bg: 'linear-gradient(135deg, rgba(14,116,144,0.52) 0%, rgba(8,16,28,0.92) 100%)', border: '#38bdf8', accent: '#7dd3fc' },
+        { id: 'O Mais Honrado', bg: 'linear-gradient(135deg, rgba(109,40,217,0.50) 0%, rgba(14,10,28,0.92) 100%)', border: '#818cf8', accent: '#c4b5fd' },
+        { id: 'Invencível Sob o Sol', bg: 'linear-gradient(135deg, rgba(217,119,6,0.52) 0%, rgba(28,14,6,0.92) 100%)', border: '#f59e0b', accent: '#fcd34d' },
+        { id: 'O Mais Forte da Humanidade', bg: 'linear-gradient(135deg, rgba(5,150,105,0.46) 0%, rgba(8,22,18,0.92) 100%)', border: '#10b981', accent: '#6ee7b7' },
+        { id: 'Lorde Demônio', bg: 'linear-gradient(135deg, rgba(153,27,27,0.54) 0%, rgba(20,6,10,0.92) 100%)', border: '#ef4444', accent: '#fca5a5' },
+        { id: 'Rei dos Heróis', bg: 'linear-gradient(135deg, rgba(202,138,4,0.54) 0%, rgba(28,20,6,0.92) 100%)', border: '#eab308', accent: '#fef08a' },
+        { id: 'Hero X', bg: 'linear-gradient(135deg, rgba(228,228,231,0.28) 0%, rgba(12,12,18,0.94) 100%)', border: '#f4f4f5', accent: '#ffffff' },
+        { id: 'Apito Branco', bg: 'linear-gradient(135deg, rgba(244,244,245,0.30) 0%, rgba(20,18,14,0.92) 100%)', border: '#e4e4e7', accent: '#fef9c3' },
+        { id: 'Rei dos Sete Mares', bg: 'linear-gradient(135deg, rgba(3,105,161,0.52) 0%, rgba(6,18,32,0.92) 100%)', border: '#0ea5e9', accent: '#7dd3fc' },
+        { id: 'Imperador da Zona', bg: 'linear-gradient(135deg, rgba(190,18,60,0.52) 0%, rgba(22,8,14,0.92) 100%)', border: '#f43f5e', accent: '#fda4af' }
+      ];
+
+      function getTop1TitleTheme(titleId) {
+        return TOP1_TITLES.find(function (t) { return t.id === titleId; }) || TOP1_TITLES[1];
+      }
+
+      function selectTop1Title(titleId) {
+        var cfg = getCloudCfg();
+        cfg.topTitle = titleId;
+        saveState();
+        pushRankingEntry(true);
+        openRankingSheet();
+        toast('Título de #1 definido: ' + titleId);
+      }
+
+      function pushRankingEntry(silent) {
+        var cfg = getCloudCfg();
+        if (!cfg.url || !cfg.anonKey || !cfg.accessToken || !cfg.userId) return;
+        if (navigator.onLine === false) return;
+        var st = computeUserRankingStats();
+        var nick = (cfg.displayName || (cfg.userEmail ? cfg.userEmail.split('@')[0] : 'Mago')).slice(0, 16);
+        var tag = (cfg.userTag || '0001').replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, 4) || '0001';
+        fetch(cfg.url + '/rest/v1/manazone_ranking?on_conflict=user_id', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': cfg.anonKey,
+            'Authorization': 'Bearer ' + cfg.accessToken,
+            'Prefer': 'resolution=merge-duplicates'
+          },
+          body: JSON.stringify([{
+            user_id: cfg.userId,
+            display_name: nick,
+            tag: tag,
+            xp: st.xp,
+            mana_rank: st.mana_rank,
+            workouts_count: st.workouts_count,
+            runs_count: st.runs_count,
+            total_km: st.total_km,
+            top_title: cfg.topTitle || 'Rei Mago',
+            updated_at: new Date().toISOString()
+          }])
+        }).then(function (r) {
+          if (r.ok && !silent) toast('Perfil ' + nick + '#' + tag + ' atualizado!');
+        }).catch(function () {});
+      }
+
+      var activeRankTab = 'global';
+
+      function getFriendsList() {
+        if (!Array.isArray(state.friends)) state.friends = [];
+        return state.friends;
+      }
+
+      function saveRankingDisplayName() {
+        var cfg = getCloudCfg();
+        var elN = document.getElementById('rankNickInput');
+        var elT = document.getElementById('rankTagInput');
+        if (elN) cfg.displayName = elN.value.trim().slice(0, 16) || 'Mago';
+        if (elT) cfg.userTag = elT.value.trim().replace(/^#/, '').replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, 4) || '0001';
+        saveState();
+        pushRankingEntry(false);
+        pushSupabaseSync(true);
+        setTimeout(function () { openRankingSheet(activeRankTab); }, 350);
+      }
+
+      function addFriendByTag() {
+        var cfg = getCloudCfg();
+        var inp = document.getElementById('friendTagInput');
+        var raw = (inp ? inp.value : '').trim();
+        if (!raw || raw.indexOf('#') === -1) { toast('Use o formato Nick#TAG (ex.: Yami#0001)'); return; }
+        if (!cfg.url || !cfg.anonKey) { toast('Configure o servidor Supabase em Nuvem'); return; }
+        if (navigator.onLine === false) { toast('Sem conexão com a internet'); return; }
+        var parts = raw.split('#');
+        var fNick = parts[0].trim();
+        var fTag = parts[1].trim().replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, 4);
+        if (!fNick || !fTag) { toast('Formato inválido. Ex.: Felipe#0001'); return; }
+        toast('Buscando ' + fNick + '#' + fTag + '...');
+        fetch(cfg.url + '/rest/v1/manazone_ranking?display_name=ilike.' + encodeURIComponent(fNick) + '&tag=eq.' + encodeURIComponent(fTag) + '&select=user_id,display_name,tag,xp,mana_rank', {
+          headers: { 'apikey': cfg.anonKey, 'Authorization': 'Bearer ' + getSupabaseAuthToken() }
+        })
+          .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+          .then(function (rows) {
+            if (!Array.isArray(rows) || !rows.length) {
+              toast('Jogador ' + fNick + '#' + fTag + ' não encontrado');
+              return;
+            }
+            var found = rows[0];
+            if (cfg.userId && found.user_id === cfg.userId) { toast('Esse é o seu próprio perfil!'); return; }
+            var list = getFriendsList();
+            if (list.some(function (f) { return f.user_id === found.user_id; })) {
+              toast(found.display_name + '#' + found.tag + ' já está nos seus amigos');
+              return;
+            }
+            list.push({ user_id: found.user_id, display_name: found.display_name, tag: found.tag || '0001' });
+            saveState();
+            pushSupabaseSync(true);
+            toast(found.display_name + '#' + (found.tag || '0001') + ' adicionado aos amigos!');
+            openRankingSheet('amigos');
+          })
+          .catch(function () { toast('Erro ao buscar jogador'); });
+      }
+
+      function removeFriend(uid) {
+        state.friends = getFriendsList().filter(function (f) { return f.user_id !== uid; });
+        saveState();
+        pushSupabaseSync(true);
+        openRankingSheet('amigos');
+        toast('Amigo removido');
+      }
+
+      function renderRankingRows(rows, myUserId) {
+        if (!Array.isArray(rows) || !rows.length) {
+          return '<div class="empty-state">Nenhum jogador na Rankeada ainda. Faça login e finalize um treino para estrear o placar.</div>';
+        }
+        var cfg = getCloudCfg();
+        var top1 = rows[0];
+        var top1IsMe = !!(myUserId && top1 && top1.user_id === myUserId);
+        var activeTitle = (top1IsMe && cfg.topTitle) ? cfg.topTitle : (top1.top_title || 'Rei Mago');
+        var theme = getTop1TitleTheme(activeTitle);
+        var topInit = String(top1.display_name || 'M').slice(0, 2).toUpperCase();
+
+        var topCardHtml =
+          '<div style="padding:14px 14px 12px;border-radius:16px;margin-bottom:10px;background:' + theme.bg + ';border:1.5px solid ' + theme.border + ';box-shadow:0 10px 28px rgba(0,0,0,0.45);">' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">' +
+          '<span style="font-size:10px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;padding:3px 9px;border-radius:999px;background:rgba(0,0,0,0.45);border:1px solid ' + theme.border + ';color:' + theme.accent + ';">#1 · ' + escHtml(activeTitle) + '</span>' +
+          '<span class="num" style="font-size:16px;font-weight:800;color:' + theme.accent + ';">' + (top1.xp || 0) + ' XP</span>' +
+          '</div>' +
+          '<div style="display:flex;align-items:center;gap:10px;">' +
+          '<div style="width:38px;height:38px;border-radius:999px;background:rgba(0,0,0,0.5);border:1.5px solid ' + theme.border + ';display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#ffffff;flex-shrink:0;">' + escHtml(topInit) + '</div>' +
+          '<div style="min-width:0;flex:1;">' +
+          '<div style="font-size:16px;font-weight:700;color:#ffffff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escHtml(top1.display_name) + '<span style="font-size:11px;font-weight:600;color:' + theme.accent + ';opacity:0.85;">#' + escHtml(top1.tag || '0001') + '</span>' + (top1IsMe ? ' · VOCÊ' : '') + '</div>' +
+          '<div style="font-size:11px;color:rgba(255,255,255,0.78);">' + escHtml(top1.mana_rank) + ' · ' + (top1.workouts_count || 0) + ' treinos · ' + (top1.total_km || 0) + ' km</div>' +
+          '</div></div></div>';
+
+        var titlePickerHtml = '';
+        if (top1IsMe) {
+          titlePickerHtml =
+            '<div style="margin-bottom:12px;">' +
+            '<div style="font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);margin-bottom:6px;">Seu Título Exclusivo de #1</div>' +
+            '<div style="display:flex;flex-wrap:wrap;gap:5px;">' +
+            TOP1_TITLES.map(function (t) {
+              var on = t.id === activeTitle;
+              return '<button class="mini-chip' + (on ? ' active' : '') + '" style="flex:0 0 auto;height:26px;padding:0 10px;font-size:11px;' + (on ? ('border-color:' + t.border + ';color:' + t.accent + ';') : '') + '" onclick="selectTop1Title(\'' + t.id + '\')">' + escHtml(t.id) + '</button>';
+            }).join('') +
+            '</div></div>';
+        }
+
+        var otherCards = rows.slice(1).map(function (r, idx) {
+          var pos = idx + 2;
+          var isMe = myUserId && r.user_id === myUserId;
+          var posCol = pos === 2 ? '#e4e4e7' : (pos === 3 ? '#fb923c' : 'var(--muted)');
+          var borderCol = isMe ? 'var(--accent)' : (pos === 2 ? 'rgba(228,228,231,0.35)' : (pos === 3 ? 'rgba(251,146,60,0.35)' : 'var(--hairline)'));
+          var init = String(r.display_name || 'M').slice(0, 2).toUpperCase();
+          return '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;margin-bottom:8px;border-radius:14px;background:' + (isMe ? 'rgba(var(--accent-rgb),0.14)' : 'rgba(255,255,255,0.04)') + ';border:1px solid ' + borderCol + ';">' +
+            '<div style="display:flex;align-items:center;gap:10px;min-width:0;">' +
+            '<span class="num" style="font-size:13px;font-weight:800;width:24px;color:' + posCol + ';">#' + pos + '</span>' +
+            '<div style="width:30px;height:30px;border-radius:999px;background:rgba(0,0,0,0.45);border:1px solid ' + borderCol + ';display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#ffffff;flex-shrink:0;">' + escHtml(init) + '</div>' +
+            '<div style="min-width:0;">' +
+            '<div style="font-size:13px;font-weight:700;color:#ffffff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escHtml(r.display_name) + '<span style="font-size:11px;font-weight:500;color:var(--muted);">#' + escHtml(r.tag || '0001') + '</span>' + (isMe ? ' · VOCÊ' : '') + '</div>' +
+            '<div style="font-size:11px;color:var(--muted);">' + escHtml(r.mana_rank) + ' · ' + (r.workouts_count || 0) + 'T · ' + (r.total_km || 0) + 'km</div>' +
+            '</div></div>' +
+            '<div class="num" style="font-size:13px;font-weight:700;color:var(--accent);flex-shrink:0;">' + (r.xp || 0) + ' XP</div>' +
+            '</div>';
+        }).join('');
+
+        return topCardHtml + titlePickerHtml + otherCards;
+      }
+
+      function openRankingSheet(tab) {
+        if (tab) activeRankTab = tab;
+        var t = activeRankTab || 'global';
+        var cfg = getCloudCfg();
+        var st = computeUserRankingStats();
+        var nick = cfg.displayName || (cfg.userEmail ? cfg.userEmail.split('@')[0] : 'Mago');
+        var tag = cfg.userTag || '0001';
+        var friends = getFriendsList();
+        var cachedRows = [];
+        try {
+          var raw = safeGet(RANKING_CACHE_KEY);
+          if (raw) cachedRows = JSON.parse(raw) || [];
+        } catch (e) {}
+
+        var tabsBar =
+          '<div class="run-mode-row" style="padding:0 0 12px;border-top:none;">' +
+          '<button class="mini-chip' + (t === 'global' ? ' active' : '') + '" onclick="openRankingSheet(\'global\')">Global</button>' +
+          '<button class="mini-chip' + (t === 'amigos' ? ' active' : '') + '" onclick="openRankingSheet(\'amigos\')">Amigos (' + friends.length + ')</button>' +
+          '<button class="mini-chip' + (t === 'perfil' ? ' active' : '') + '" onclick="openRankingSheet(\'perfil\')">Meu Perfil</button>' +
+          '</div>';
+
+        var xpRulesHtml =
+          '<div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px;">' +
+          '<span class="guide-tag">Superiores +100</span>' +
+          '<span class="guide-tag" style="border-color:#facc15;color:#fde047;">Pernas +125</span>' +
+          '<span class="guide-tag">PR +15 (máx 45)</span>' +
+          '<span class="guide-tag">Esteira 30+10/km</span>' +
+          '<span class="guide-tag">Semana 5/5 +200</span>' +
+          '</div>';
+
+        var bodyHtml = '';
+        if (t === 'perfil') {
+          var profileBox = (cfg.userId && cfg.accessToken)
+            ? '<div class="sheet-sub" style="margin-top:0;margin-bottom:12px;">Seu ID para amigos: <b style="color:#ffffff;">' + escHtml(nick) + '#' + escHtml(tag) + '</b></div>' +
+              '<div class="fluid-grid-2">' +
+              '<div class="fluid-field"><label>Nick</label><input class="fluid-input" id="rankNickInput" maxlength="16" value="' + escHtml(nick) + '" placeholder="Seu nick" /></div>' +
+              '<div class="fluid-field"><label>#TAG (até 4)</label><input class="fluid-input" id="rankTagInput" maxlength="4" value="' + escHtml(tag) + '" placeholder="0001" /></div>' +
+              '</div>' +
+              '<button class="primary-btn" style="margin-top:0;margin-bottom:10px;height:42px;font-size:13px;" onclick="saveRankingDisplayName()">Salvar Nick#TAG</button>'
+            : '<button class="primary-btn" style="margin-top:0;margin-bottom:12px;height:42px;font-size:13px;" onclick="openAuthSheet(\'login\')">Entrar para criar seu Nick#TAG</button>';
+          bodyHtml = xpRulesHtml + profileBox;
+        } else if (t === 'amigos') {
+          var friendIds = {};
+          friends.forEach(function (f) { friendIds[f.user_id] = true; });
+          if (cfg.userId) friendIds[cfg.userId] = true;
+          var friendRows = cachedRows.filter(function (r) { return friendIds[r.user_id]; });
+          var addBox =
+            '<div style="display:flex;gap:8px;align-items:center;margin-bottom:12px;">' +
+            '<input class="fluid-input" id="friendTagInput" style="font-size:14px;padding:6px 4px;" placeholder="Adicionar amigo (ex.: Yami#0001)" onkeydown="if(event.key===\'Enter\') addFriendByTag()" />' +
+            '<button class="primary-btn" style="margin-top:0;width:auto;padding:0 14px;height:36px;font-size:12px;flex-shrink:0;" onclick="addFriendByTag()">Adicionar</button>' +
+            '</div>';
+          var manageList = friends.length
+            ? '<div style="margin-top:8px;margin-bottom:10px;font-size:11px;color:var(--muted);">Amigos: ' +
+              friends.map(function (f) {
+                return '<span style="display:inline-flex;align-items:center;gap:4px;margin:2px 6px 2px 0;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,0.06);border:1px solid var(--hairline);color:#ffffff;">' +
+                  escHtml(f.display_name) + '#' + escHtml(f.tag || '0001') +
+                  ' <button onclick="removeFriend(\'' + f.user_id + '\')" style="color:var(--muted);font-weight:700;">×</button></span>';
+              }).join('') + '</div>'
+            : '';
+          bodyHtml = addBox + '<div id="rankingListBox" style="max-height:38vh;overflow-y:auto;margin-bottom:8px;">' + renderRankingRows(friendRows, cfg.userId) + '</div>' + manageList;
+        } else {
+          bodyHtml = xpRulesHtml + '<div id="rankingListBox" style="max-height:42vh;overflow-y:auto;margin-bottom:12px;">' + renderRankingRows(cachedRows, cfg.userId) + '</div>';
+        }
+
+        openSheet(
+          '<div class="sheet-title">Rankeada · ManaZone</div>' +
+          '<div class="sheet-sub">Seu placar: <b style="color:#ffffff;">' + st.xp + ' XP</b> · ' + escHtml(st.mana_rank) + '</div>' +
+          tabsBar +
+          bodyHtml +
+          '<button class="secondary-btn" onclick="closeSheet()">Fechar</button>'
+        );
+
+        if (t !== 'perfil' && cfg.url && cfg.anonKey && navigator.onLine !== false) {
+          pushRankingEntry(true);
+          fetch(cfg.url + '/rest/v1/manazone_ranking?select=user_id,display_name,tag,xp,mana_rank,workouts_count,runs_count,total_km,top_title&order=xp.desc&limit=50', {
+            headers: { 'apikey': cfg.anonKey, 'Authorization': 'Bearer ' + getSupabaseAuthToken() }
+          })
+            .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+            .then(function (rows) {
+              if (Array.isArray(rows)) {
+                safeSet(RANKING_CACHE_KEY, JSON.stringify(rows));
+                var box = document.getElementById('rankingListBox');
+                if (box) {
+                  if (activeRankTab === 'amigos') {
+                    var fMap = {};
+                    getFriendsList().forEach(function (f) { fMap[f.user_id] = true; });
+                    if (cfg.userId) fMap[cfg.userId] = true;
+                    box.innerHTML = renderRankingRows(rows.filter(function (x) { return fMap[x.user_id]; }), cfg.userId);
+                  } else {
+                    box.innerHTML = renderRankingRows(rows, cfg.userId);
+                  }
+                }
+              }
+            })
+            .catch(function () {});
+        }
+      }
+
+      window.openRankingSheet = openRankingSheet;
+      window.saveRankingDisplayName = saveRankingDisplayName;
+      window.selectTop1Title = selectTop1Title;
+      window.addFriendByTag = addFriendByTag;
+      window.removeFriend = removeFriend;
+      window.openAuthSheet = openAuthSheet;
+      window.doSupabaseLogin = doSupabaseLogin;
+      window.doSupabaseSignup = doSupabaseSignup;
+      window.doSupabaseLogout = doSupabaseLogout;
       window.openCloudSyncSheet = openCloudSyncSheet;
       window.saveAndPushSupabase = saveAndPushSupabase;
       window.saveAndPullSupabase = saveAndPullSupabase;
       window.copySupabaseSql = copySupabaseSql;
       window.openAiCoachSheet = openAiCoachSheet;
-      window.runGeminiCoach = runGeminiCoach;
+      window.clearSenseiChat = clearSenseiChat;
+      window.askManaSensei = askManaSensei;
+      window.applyPendingSenseiPlan = applyPendingSenseiPlan;
 
       function closeSheet() {
         document.getElementById('sheetBackdrop').classList.remove('open');
@@ -6032,6 +7043,7 @@
       window.nextThemeArt = nextThemeArt;
       window.openGallerySheet = openGallerySheet;
       window.openSettingsSheet = openSettingsSheet;
+      window.setAllThemesEnabled = setAllThemesEnabled;
       window.toggleThemeEnabled = toggleThemeEnabled;
       window.pickGalleryArt = pickGalleryArt;
       window.deleteThemeArt = deleteThemeArt;
@@ -6040,6 +7052,8 @@
       window.toggleFxEnabled = toggleFxEnabled;
       window.syncCloudArts = syncCloudArts;
       window.checkOtaUpdate = checkOtaUpdate;
+      window.dismissUpdateBanner = dismissUpdateBanner;
+      window.triggerBannerUpdate = triggerBannerUpdate;
       window.triggerMultiUpload = triggerMultiUpload;
       window.toggleExercise = toggleExercise;
       window.toggleRestOpt = toggleRestOpt;
@@ -6145,6 +7159,7 @@
       }
       if (navigator.onLine) {
         setTimeout(function () { syncCloudArts(true); }, 1800);
+        setTimeout(function () { checkOtaUpdate(true); }, 3200);
       }
     })();
   </script>

@@ -2,5 +2,6 @@
   "version": "4.0.0",
   "build": 400,
   "releasedAt": "2026-12-28",
-  "notes": "Fluidez nativa, arquitetura Offline-First, Google Fonts e Artes na Nuvem."
+  "apkUrl": "",
+  "notes": "Fluidez nativa, ManaSensei montador de treinos, Login Supabase e Configurações em abas."
 }

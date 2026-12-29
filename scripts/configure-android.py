@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Configura o projeto Android gerado pelo Capacitor (ícone, orientação retrato e tema escuro)."""
 
+import os
 import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 ANDROID_RES = ROOT / "android" / "app" / "src" / "main" / "res"
 MANIFEST = ROOT / "android" / "app" / "src" / "main" / "AndroidManifest.xml"
+BUILD_GRADLE = ROOT / "android" / "app" / "build.gradle"
 ICON_SRC = ROOT / "assets" / "icon.png"
 
 MIPMAP_SIZES = {
@@ -92,7 +94,21 @@ def apply_dark_styles():
     print("Dark Android colors.xml and ic_launcher_background.xml configured.")
 
 
+def apply_version_code():
+    if not BUILD_GRADLE.exists():
+        return
+    run_num = int(os.environ.get("GITHUB_RUN_NUMBER", "1"))
+    version_code = 100 + run_num
+    version_name = f"4.0.{run_num}"
+    text = BUILD_GRADLE.read_text(encoding="utf-8")
+    text = re.sub(r"versionCode\s+\d+", f"versionCode {version_code}", text, count=1)
+    text = re.sub(r'versionName\s+"[^"]*"', f'versionName "{version_name}"', text, count=1)
+    BUILD_GRADLE.write_text(text, encoding="utf-8")
+    print(f"Android versionCode={version_code}, versionName={version_name} configured.")
+
+
 if __name__ == "__main__":
     apply_icons()
     apply_portrait_orientation()
     apply_dark_styles()
+    apply_version_code()
