@@ -2380,6 +2380,75 @@
       0% { transform: translate(-50%, -50%) scale(0.2); opacity: 0.95; }
       100% { transform: translate(-50%, -50%) scale(1.9); opacity: 0; }
     }
+    @keyframes top1Aura {
+      0%, 100% { box-shadow: 0 0 18px var(--t1-glow), inset 0 0 18px rgba(0,0,0,0.55); }
+      50% { box-shadow: 0 0 32px var(--t1-glow), 0 0 8px var(--t1-border), inset 0 0 12px rgba(0,0,0,0.45); }
+    }
+    .gjm-top1-wrap {
+      position: relative;
+      margin: 14px 0 12px;
+      padding: 2px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, var(--t1-border), rgba(255,255,255,0.18), var(--t1-border));
+      animation: top1Aura 3.2s ease-in-out infinite;
+    }
+    .gjm-top1-crown {
+      position: absolute;
+      top: -13px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 4;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: #08080e;
+      border: 1.5px solid var(--t1-border);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--t1-accent);
+      white-space: nowrap;
+    }
+    .gjm-top1-card {
+      position: relative;
+      overflow: hidden;
+      border-radius: 18px;
+      padding: 20px 15px 14px;
+      background: #090910;
+    }
+    .gjm-top1-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 22%;
+      opacity: 0.42;
+      filter: contrast(1.12) saturate(1.18);
+      pointer-events: none;
+    }
+    .gjm-top1-scrim {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .gjm-corner {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      border-color: var(--t1-accent);
+      border-style: solid;
+      z-index: 3;
+      pointer-events: none;
+      opacity: 0.85;
+    }
+    .gjm-c-tl { top: 6px; left: 6px; border-width: 2px 0 0 2px; border-radius: 4px 0 0 0; }
+    .gjm-c-tr { top: 6px; right: 6px; border-width: 2px 2px 0 0; border-radius: 0 4px 0 0; }
+    .gjm-c-bl { bottom: 6px; left: 6px; border-width: 0 0 2px 2px; border-radius: 0 0 0 4px; }
+    .gjm-c-br { bottom: 6px; right: 6px; border-width: 0 2px 2px 0; border-radius: 0 0 4px 0; }
     .fluid-surface { contain: layout style; }
     .hist-item { content-visibility: auto; contain-intrinsic-size: 96px; }
     .intro-overlay { will-change: opacity, transform; contain: strict; }
@@ -2615,7 +2684,10 @@
         </div>
 
         <div class="rank-strip" id="rankStrip"></div>
-        <button class="secondary-btn" style="margin-bottom:14px;" onclick="openRankingSheet()">Rankeada · ManaZone</button>
+        <div class="sheet-actions-row" style="margin-top:0;margin-bottom:14px;">
+          <button class="secondary-btn" onclick="openRankingSheet()">Grandes Jogos Mágicos</button>
+          <button class="secondary-btn" onclick="openAchievementsSheet()">Conquistas</button>
+        </div>
         <div class="pr-chart-wrap" id="prChartWrap"></div>
 
         <div class="fluid-surface" id="histList"></div>
@@ -3242,8 +3314,8 @@
         img.src = item.dataUrl;
       }
 
-      var APP_BUILD = 800;
-      var APP_VERSION = '8.0.0';
+      var APP_BUILD = 900;
+      var APP_VERSION = '9.0.0';
       var DEFAULT_CLOUD_BASE = 'https://prado-reeeesearch.github.io/treino-express-5d/';
       var CLOUD_MANIFEST_CACHE_KEY = 'manazone_cloud_manifest_v1';
 
@@ -3829,7 +3901,7 @@
             '<span>ManaZone v' + APP_VERSION + '</span>' +
             '</div>' +
             settingRowHtml(accTitle, accSub, 'openAuthSheet()', true) +
-            settingRowHtml('Rankeada &amp; Amigos', 'Placar global, amigos e título exclusivo de #1', 'openRankingSheet()', false) +
+            settingRowHtml('Grandes Jogos Mágicos', 'Placar global, amigos e título exclusivo de #1', 'openRankingSheet()', false) +
             settingRowHtml('Chave Gemini (ManaSensei IA)', 'Opcional — ativar IA avançada online', 'openCloudSyncSheet()', false) +
             settingRowHtml('Logs &amp; Diagnóstico', (getAppLogs().length ? (getAppLogs().length + ' evento(s) registrado(s)') : 'Nenhum erro registrado'), 'openLogsSheet()', false) +
             '<div class="sheet-actions-row" style="margin-top:4px;">' +
@@ -7325,19 +7397,19 @@
       }
 
       var TOP1_TITLES = [
-        { id: 'Monarca', bg: 'linear-gradient(135deg, rgba(88,28,135,0.52) 0%, rgba(15,10,30,0.92) 100%)', border: '#a855f7', accent: '#c084fc' },
-        { id: 'Rei Mago', bg: 'linear-gradient(135deg, rgba(180,83,9,0.48) 0%, rgba(24,12,8,0.92) 100%)', border: '#facc15', accent: '#fde047' },
-        { id: 'Visionário Divino', bg: 'linear-gradient(135deg, rgba(250,204,21,0.34) 0%, rgba(24,22,16,0.92) 100%)', border: '#fde047', accent: '#fef08a' },
-        { id: 'Egoísta', bg: 'linear-gradient(135deg, rgba(14,116,144,0.52) 0%, rgba(8,16,28,0.92) 100%)', border: '#38bdf8', accent: '#7dd3fc' },
-        { id: 'O Mais Honrado', bg: 'linear-gradient(135deg, rgba(109,40,217,0.50) 0%, rgba(14,10,28,0.92) 100%)', border: '#818cf8', accent: '#c4b5fd' },
-        { id: 'Invencível Sob o Sol', bg: 'linear-gradient(135deg, rgba(217,119,6,0.52) 0%, rgba(28,14,6,0.92) 100%)', border: '#f59e0b', accent: '#fcd34d' },
-        { id: 'O Mais Forte da Humanidade', bg: 'linear-gradient(135deg, rgba(5,150,105,0.46) 0%, rgba(8,22,18,0.92) 100%)', border: '#10b981', accent: '#6ee7b7' },
-        { id: 'Lorde Demônio', bg: 'linear-gradient(135deg, rgba(153,27,27,0.54) 0%, rgba(20,6,10,0.92) 100%)', border: '#ef4444', accent: '#fca5a5' },
-        { id: 'Rei dos Heróis', bg: 'linear-gradient(135deg, rgba(202,138,4,0.54) 0%, rgba(28,20,6,0.92) 100%)', border: '#eab308', accent: '#fef08a' },
-        { id: 'Hero X', bg: 'linear-gradient(135deg, rgba(228,228,231,0.28) 0%, rgba(12,12,18,0.94) 100%)', border: '#f4f4f5', accent: '#ffffff' },
-        { id: 'Apito Branco', bg: 'linear-gradient(135deg, rgba(244,244,245,0.30) 0%, rgba(20,18,14,0.92) 100%)', border: '#e4e4e7', accent: '#fef9c3' },
-        { id: 'Rei dos Sete Mares', bg: 'linear-gradient(135deg, rgba(3,105,161,0.52) 0%, rgba(6,18,32,0.92) 100%)', border: '#0ea5e9', accent: '#7dd3fc' },
-        { id: 'Imperador da Zona', bg: 'linear-gradient(135deg, rgba(190,18,60,0.52) 0%, rgba(22,8,14,0.92) 100%)', border: '#f43f5e', accent: '#fda4af' }
+        { id: 'Monarca', themeId: 'solo-leveling', bg: 'linear-gradient(135deg, rgba(88,28,135,0.72) 0%, rgba(10,6,22,0.88) 100%)', border: '#a855f7', accent: '#d8b4fe', glow: 'rgba(168,85,247,0.55)' },
+        { id: 'Rei Mago', themeId: 'black-clover', bg: 'linear-gradient(135deg, rgba(161,98,7,0.72) 0%, rgba(18,8,6,0.88) 100%)', border: '#facc15', accent: '#fef08a', glow: 'rgba(250,204,21,0.55)' },
+        { id: 'Visionário Divino', themeId: 'mashle', bg: 'linear-gradient(135deg, rgba(202,138,4,0.68) 0%, rgba(18,16,10,0.88) 100%)', border: '#fde047', accent: '#fef9c3', glow: 'rgba(253,224,71,0.52)' },
+        { id: 'Egoísta', themeId: 'blue-lock', bg: 'linear-gradient(135deg, rgba(14,116,144,0.74) 0%, rgba(6,12,24,0.88) 100%)', border: '#38bdf8', accent: '#bae6fd', glow: 'rgba(56,189,248,0.55)' },
+        { id: 'O Mais Honrado', themeId: 'jujutsu', bg: 'linear-gradient(135deg, rgba(91,33,182,0.74) 0%, rgba(10,8,24,0.88) 100%)', border: '#818cf8', accent: '#ddd6fe', glow: 'rgba(129,140,248,0.55)' },
+        { id: 'Invencível Sob o Sol', themeId: 'vagabond', bg: 'linear-gradient(135deg, rgba(180,83,9,0.74) 0%, rgba(20,10,4,0.88) 100%)', border: '#f59e0b', accent: '#fde68a', glow: 'rgba(245,158,11,0.55)' },
+        { id: 'O Mais Forte da Humanidade', themeId: 'aot', bg: 'linear-gradient(135deg, rgba(6,95,70,0.74) 0%, rgba(6,16,12,0.88) 100%)', border: '#10b981', accent: '#a7f3d0', glow: 'rgba(16,185,129,0.52)' },
+        { id: 'Lorde Demônio', themeId: 'tensura', bg: 'linear-gradient(135deg, rgba(153,27,27,0.74) 0%, rgba(16,6,10,0.88) 100%)', border: '#ef4444', accent: '#fecaca', glow: 'rgba(239,68,68,0.55)' },
+        { id: 'Rei dos Heróis', themeId: 'fate', bg: 'linear-gradient(135deg, rgba(161,98,7,0.76) 0%, rgba(20,14,4,0.88) 100%)', border: '#eab308', accent: '#fef08a', glow: 'rgba(234,179,8,0.58)' },
+        { id: 'Hero X', themeId: 'hero-x', bg: 'linear-gradient(135deg, rgba(63,63,70,0.72) 0%, rgba(9,9,14,0.90) 100%)', border: '#f4f4f5', accent: '#ffffff', glow: 'rgba(244,244,245,0.48)' },
+        { id: 'Apito Branco', themeId: 'made-in-abyss', bg: 'linear-gradient(135deg, rgba(113,113,122,0.66) 0%, rgba(14,14,12,0.90) 100%)', border: '#fef08a', accent: '#ffffff', glow: 'rgba(254,240,138,0.48)' },
+        { id: 'Rei dos Sete Mares', themeId: 'magi', bg: 'linear-gradient(135deg, rgba(3,105,161,0.74) 0%, rgba(6,14,28,0.88) 100%)', border: '#0ea5e9', accent: '#bae6fd', glow: 'rgba(14,165,233,0.55)' },
+        { id: 'Imperador da Zona', themeId: 'kuroko', bg: 'linear-gradient(135deg, rgba(159,18,57,0.74) 0%, rgba(18,6,12,0.88) 100%)', border: '#f43f5e', accent: '#fecdd3', glow: 'rgba(244,63,94,0.55)' }
       ];
 
       function getTop1TitleTheme(titleId) {
@@ -7460,18 +7532,29 @@
         var theme = getTop1TitleTheme(activeTitle);
         var topInit = String(top1.display_name || 'M').slice(0, 2).toUpperCase();
 
+        var topArtList = (theme.themeId && themeGalleries[theme.themeId]) ? themeGalleries[theme.themeId] : [];
+        var topBgUrl = (topArtList.length && topArtList[0] && topArtList[0].dataUrl) ? topArtList[0].dataUrl : '';
+
         var topCardHtml =
-          '<div style="padding:14px 14px 12px;border-radius:16px;margin-bottom:10px;background:' + theme.bg + ';border:1.5px solid ' + theme.border + ';box-shadow:0 10px 28px rgba(0,0,0,0.45);">' +
-          '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">' +
-          '<span style="font-size:10px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;padding:3px 9px;border-radius:999px;background:rgba(0,0,0,0.45);border:1px solid ' + theme.border + ';color:' + theme.accent + ';">#1 · ' + escHtml(activeTitle) + '</span>' +
-          '<span class="num" style="font-size:16px;font-weight:800;color:' + theme.accent + ';">' + (top1.xp || 0) + ' XP</span>' +
+          '<div class="gjm-top1-wrap" style="--t1-border:' + theme.border + ';--t1-accent:' + theme.accent + ';--t1-glow:' + (theme.glow || theme.border) + ';">' +
+          '<div class="gjm-top1-crown">' +
+          '<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M2 18h20L19 7l-4 5-3-7-3 7-4-5-3 11z"/></svg>' +
+          '<span>#1 · ' + escHtml(activeTitle) + '</span>' +
           '</div>' +
-          '<div style="display:flex;align-items:center;gap:10px;">' +
-          '<div style="width:38px;height:38px;border-radius:999px;background:rgba(0,0,0,0.5);border:1.5px solid ' + theme.border + ';display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#ffffff;flex-shrink:0;">' + escHtml(topInit) + '</div>' +
+          '<div class="gjm-top1-card">' +
+          (topBgUrl ? '<img class="gjm-top1-bg" src="' + topBgUrl + '" alt="" />' : '') +
+          '<div class="gjm-top1-scrim" style="background:' + theme.bg + ';"></div>' +
+          '<span class="gjm-corner gjm-c-tl"></span><span class="gjm-corner gjm-c-tr"></span><span class="gjm-corner gjm-c-bl"></span><span class="gjm-corner gjm-c-br"></span>' +
+          '<div style="position:relative;z-index:2;display:flex;align-items:center;gap:12px;">' +
+          '<div style="width:46px;height:46px;border-radius:999px;background:rgba(0,0,0,0.62);border:2px solid ' + theme.border + ';box-shadow:0 0 14px ' + (theme.glow || theme.border) + ';display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:#ffffff;flex-shrink:0;">' + escHtml(topInit) + '</div>' +
           '<div style="min-width:0;flex:1;">' +
-          '<div style="font-size:16px;font-weight:700;color:#ffffff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escHtml(top1.display_name) + '<span style="font-size:11px;font-weight:600;color:' + theme.accent + ';opacity:0.85;">#' + escHtml(top1.tag || '0001') + '</span>' + (top1IsMe ? ' · VOCÊ' : '') + '</div>' +
-          '<div style="font-size:11px;color:rgba(255,255,255,0.78);">' + escHtml(top1.mana_rank) + ' · ' + (top1.workouts_count || 0) + ' treinos · ' + (top1.total_km || 0) + ' km</div>' +
-          '</div></div></div>';
+          '<div style="font-size:17px;font-weight:800;color:#ffffff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escHtml(top1.display_name) + '<span style="font-size:11px;font-weight:600;color:' + theme.accent + ';opacity:0.9;">#' + escHtml(top1.tag || '0001') + '</span>' + (top1IsMe ? ' · VOCÊ' : '') + '</div>' +
+          '<div style="font-size:11px;color:rgba(255,255,255,0.86);margin-top:2px;">' + escHtml(top1.mana_rank) + ' · ' + (top1.workouts_count || 0) + ' treinos · ' + (top1.total_km || 0) + ' km</div>' +
+          '</div>' +
+          '<div style="text-align:right;flex-shrink:0;">' +
+          '<div class="num" style="font-size:18px;font-weight:800;color:' + theme.accent + ';">' + (top1.xp || 0) + '</div>' +
+          '<div style="font-size:9px;font-weight:700;letter-spacing:0.1em;color:rgba(255,255,255,0.75);">MANA XP</div>' +
+          '</div></div></div></div>';
 
         var titlePickerHtml = '';
         if (top1IsMe) {
@@ -7572,7 +7655,7 @@
         }
 
         openSheet(
-          '<div class="sheet-title">Rankeada · ManaZone</div>' +
+          '<div class="sheet-title">Grandes Jogos Mágicos</div>' +
           '<div class="sheet-sub">Seu placar: <b style="color:#ffffff;">' + st.xp + ' XP</b> · ' + escHtml(st.mana_rank) + '</div>' +
           tabsBar +
           bodyHtml +
@@ -7605,6 +7688,148 @@
         }
       }
 
+      /* ======================================================================
+         GRIMÓRIO DE CONQUISTAS & MEDALHAS (RARIDADES RPG)
+         ====================================================================== */
+      var ACH_RARITY = {
+        comum:    { label: 'Comum',    col: '#d4d4d8', bg: 'rgba(212,212,216,0.10)' },
+        rara:     { label: 'Rara',     col: '#38bdf8', bg: 'rgba(56,189,248,0.14)' },
+        epica:    { label: 'Épica',    col: '#a855f7', bg: 'rgba(168,85,247,0.16)' },
+        lendaria: { label: 'Lendária', col: '#facc15', bg: 'rgba(250,204,21,0.16)' },
+        mitica:   { label: 'Mítica',   col: '#ef4444', bg: 'rgba(239,68,68,0.18)' }
+      };
+
+      function getAchievementsStatus() {
+        var st = computeUserRankingStats();
+        var prs = getRunPrStats();
+        var workouts = state.history.filter(function (h) { return h.type === 'musculacao'; });
+        var runs = state.history.filter(function (h) { return h.type === 'esteira'; });
+        var totalPrs = workouts.reduce(function (a, h) { return a + (Number(h.prsHit) || 0); }, 0);
+        var maxWeight = 0;
+        state.days.forEach(function (d) {
+          d.exercises.forEach(function (e) {
+            if ((e.prWeight || e.weight || 0) > maxWeight) maxWeight = (e.prWeight || e.weight || 0);
+          });
+        });
+        var hasMob100 = runs.some(function (r) { return !!r.mob100; });
+        var weeks = state.quoteWeek || 0;
+        var legDays = workouts.filter(function (h) { return h.isLegDay || /(perna|inferior|lower)/i.test(String(h.title || '')); }).length;
+        var maxSessionVol = workouts.reduce(function (m, h) { return Math.max(m, Number(h.volumeKg) || 0); }, 0);
+        var totalVol = workouts.reduce(function (a, h) { return a + (Number(h.volumeKg) || 0); }, 0);
+        var stairsCnt = runs.filter(function (r) { return r.cardioType === 'escada'; }).length;
+        var bikeCnt = runs.filter(function (r) { return r.cardioType === 'bike'; }).length;
+        var ropeCnt = runs.filter(function (r) { return r.cardioType === 'corda'; }).length;
+        var streetCnt = runs.filter(function (r) { return r.cardioType === 'corrida-rua'; }).length;
+        var friendsCnt = getFriendsList().length;
+
+        var defs = [
+          // Comuns
+          { id: 'first_w', name: 'Primeiro Despertar', desc: 'Conclua 1 treino de força', rarity: 'comum', cur: Math.min(1, workouts.length), goal: 1, icon: 'sword' },
+          { id: 'first_c', name: 'Ritmo de Hakone', desc: 'Registre 1 sessão de Cardio', rarity: 'comum', cur: Math.min(1, runs.length), goal: 1, icon: 'bolt' },
+          { id: 'w_5', name: 'Série Perfeita', desc: 'Conclua 5 treinos de força', rarity: 'comum', cur: Math.min(5, workouts.length), goal: 5, icon: 'sword' },
+          { id: 'friend_1', name: 'Esquadrão Reunido', desc: 'Adicione 1 amigo na Rankeada', rarity: 'comum', cur: Math.min(1, friendsCnt), goal: 1, icon: 'shield' },
+
+          // Raras
+          { id: 'week_1', name: 'Disciplina Semanal', desc: 'Feche 1 semana completa (5/5)', rarity: 'rara', cur: Math.min(1, weeks), goal: 1, icon: 'shield' },
+          { id: 'pr_1', name: 'Quebra de Limites', desc: 'Bata seu 1º PR de carga', rarity: 'rara', cur: Math.min(1, totalPrs), goal: 1, icon: 'flame' },
+          { id: 'w_10', name: 'Cavaleiro de Ferro', desc: 'Conclua 10 treinos de força', rarity: 'rara', cur: Math.min(10, workouts.length), goal: 10, icon: 'shield' },
+          { id: 'leg_5', name: 'Dia de Perna Sagrado', desc: 'Faça 5 treinos de Pernas', rarity: 'rara', cur: Math.min(5, legDays), goal: 5, icon: 'flame' },
+          { id: 'vol_5k', name: 'Tonelada de Aço', desc: 'Mova 5.000 kg em 1 treino', rarity: 'rara', cur: Math.min(5000, Math.round(maxSessionVol)), goal: 5000, icon: 'shield' },
+          { id: 'sub6', name: 'Caçador de Pace', desc: 'Corra abaixo de 6:00/km', rarity: 'rara', cur: (prs.bestPaceSec && prs.bestPaceSec <= 360) ? 1 : 0, goal: 1, icon: 'bolt' },
+          { id: 'stairs_3', name: 'Escalador da Torre', desc: 'Faça 3 sessões na Escada', rarity: 'rara', cur: Math.min(3, stairsCnt), goal: 3, icon: 'bolt' },
+          { id: 'bike_3', name: 'Rei da Montanha', desc: 'Faça 3 sessões na Bicicleta', rarity: 'rara', cur: Math.min(3, bikeCnt), goal: 3, icon: 'bolt' },
+          { id: 'rope_3', name: 'Ritmo do Ringue', desc: 'Faça 3 sessões de Pular Corda', rarity: 'rara', cur: Math.min(3, ropeCnt), goal: 3, icon: 'flame' },
+          { id: 'street_3', name: 'Corredor das Ruas', desc: 'Faça 3 corridas na Rua', rarity: 'rara', cur: Math.min(3, streetCnt), goal: 3, icon: 'bolt' },
+
+          // Épicas
+          { id: 'sub5', name: 'Corredor Sub-5', desc: 'Corra abaixo de 5:00/km', rarity: 'epica', cur: (prs.bestPaceSec && prs.bestPaceSec <= 300) ? 1 : 0, goal: 1, icon: 'bolt' },
+          { id: 'mash_100', name: 'Força de Mash', desc: 'Atinja 100 kg em um exercício', rarity: 'epica', cur: Math.min(100, Math.round(maxWeight)), goal: 100, icon: 'shield' },
+          { id: 'km_25', name: 'Maratonista da Zona', desc: 'Acumule 25 km no Cardio', rarity: 'epica', cur: Math.min(25, Math.round(st.total_km)), goal: 25, icon: 'flame' },
+          { id: 'mob_100', name: '100% Determinação', desc: 'Atinja 100% no Mob Psycho BPM', rarity: 'epica', cur: hasMob100 ? 1 : 0, goal: 1, icon: 'bolt' },
+          { id: 'leg_15', name: 'Pilares de Aço', desc: 'Faça 15 treinos de Pernas', rarity: 'epica', cur: Math.min(15, legDays), goal: 15, icon: 'shield' },
+          { id: 'pr_5', name: 'Caçador de Recordes', desc: 'Bata 5 PRs de carga', rarity: 'epica', cur: Math.min(5, totalPrs), goal: 5, icon: 'flame' },
+          { id: 'w_50', name: 'Sem Desculpas', desc: 'Conclua 50 treinos de força', rarity: 'epica', cur: Math.min(50, workouts.length), goal: 50, icon: 'sword' },
+
+          // Lendárias
+          { id: 'w_25', name: 'Veterano da Mana', desc: 'Conclua 25 treinos de força', rarity: 'lendaria', cur: Math.min(25, workouts.length), goal: 25, icon: 'crown' },
+          { id: 'week_4', name: 'Ciclo Inquebrável', desc: 'Feche 4 semanas completas', rarity: 'lendaria', cur: Math.min(4, weeks), goal: 4, icon: 'crown' },
+          { id: 'pr_15', name: 'Sem Limitador', desc: 'Bata 15 PRs de carga', rarity: 'lendaria', cur: Math.min(15, totalPrs), goal: 15, icon: 'flame' },
+          { id: 'vol_100k', name: 'Titã Colossal', desc: 'Mova 100.000 kg acumulados', rarity: 'lendaria', cur: Math.min(100000, Math.round(totalVol)), goal: 100000, icon: 'shield' },
+          { id: 'km_100', name: '100 KM na Conta', desc: 'Acumule 100 km no Cardio', rarity: 'lendaria', cur: Math.min(100, Math.round(st.total_km)), goal: 100, icon: 'bolt' },
+          { id: 'sub430', name: 'Fôlego de Hakone', desc: 'Corra abaixo de 4:30/km', rarity: 'lendaria', cur: (prs.bestPaceSec && prs.bestPaceSec <= 270) ? 1 : 0, goal: 1, icon: 'crown' },
+
+          // Míticas
+          { id: 'xp_5000', name: 'Lenda da ManaZone', desc: 'Alcance 5.000 XP totais', rarity: 'mitica', cur: Math.min(5000, st.xp), goal: 5000, icon: 'crown' },
+          { id: 'w_100', name: 'Centurião da Mana', desc: 'Conclua 100 treinos de força', rarity: 'mitica', cur: Math.min(100, workouts.length), goal: 100, icon: 'crown' },
+          { id: 'xp_10000', name: 'Rei Mago Supremo', desc: 'Alcance 10.000 XP totais', rarity: 'mitica', cur: Math.min(10000, st.xp), goal: 10000, icon: 'crown' }
+        ];
+        defs.forEach(function (d) { d.unlocked = d.cur >= d.goal; d.pct = Math.round((d.cur / Math.max(1, d.goal)) * 100); });
+        return defs;
+      }
+
+      function achIconSvg(kind, col) {
+        if (kind === 'crown') return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="' + col + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18h20L19 7l-4 5-3-7-3 7-4-5-3 11z"/></svg>';
+        if (kind === 'shield') return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="' + col + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>';
+        if (kind === 'bolt') return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="' + col + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>';
+        if (kind === 'flame') return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="' + col + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c1 4-2 6-2 10a4 4 0 0 0 8 0c0-4-3-7-6-10z"/></svg>';
+        return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="' + col + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15 9 22 9.5 16.5 14 18.2 21 12 17.2 5.8 21 7.5 14 2 9.5 9 9 12 2"/></svg>';
+      }
+
+      var activeAchFilter = 'all';
+
+      function openAchievementsSheet(filter) {
+        if (filter) activeAchFilter = filter;
+        var f = activeAchFilter || 'all';
+        var all = getAchievementsStatus();
+        var unlockedCount = all.filter(function (a) { return a.unlocked; }).length;
+        var filtered = all.filter(function (a) {
+          if (f === 'unlocked') return a.unlocked;
+          if (f === 'locked') return !a.unlocked;
+          return true;
+        });
+
+        var filterBar =
+          '<div class="run-mode-row" style="padding:0 0 12px;border-top:none;">' +
+          '<button class="mini-chip' + (f === 'all' ? ' active' : '') + '" onclick="openAchievementsSheet(\'all\')">Todas (' + all.length + ')</button>' +
+          '<button class="mini-chip' + (f === 'unlocked' ? ' active' : '') + '" onclick="openAchievementsSheet(\'unlocked\')">Ganhas (' + unlockedCount + ')</button>' +
+          '<button class="mini-chip' + (f === 'locked' ? ' active' : '') + '" onclick="openAchievementsSheet(\'locked\')">Faltam (' + (all.length - unlockedCount) + ')</button>' +
+          '</div>';
+
+        var gridHtml = filtered.length
+          ? '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:46vh;overflow-y:auto;margin-bottom:12px;">' +
+            filtered.map(function (a) {
+              var r = ACH_RARITY[a.rarity] || ACH_RARITY.comum;
+              var op = a.unlocked ? '1' : '0.52';
+              var border = a.unlocked ? ('1.5px solid ' + r.col) : '1px solid var(--hairline)';
+              var bg = a.unlocked ? r.bg : 'rgba(255,255,255,0.03)';
+              return '<div style="padding:11px 10px;border-radius:14px;background:' + bg + ';border:' + border + ';opacity:' + op + ';display:flex;flex-direction:column;justify-content:space-between;gap:6px;">' +
+                '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">' +
+                '<div style="width:32px;height:32px;border-radius:999px;background:rgba(0,0,0,0.45);border:1px solid ' + (a.unlocked ? r.col : 'var(--hairline)') + ';display:flex;align-items:center;justify-content:center;">' + achIconSvg(a.icon, a.unlocked ? r.col : 'rgba(255,255,255,0.45)') + '</div>' +
+                '<span style="font-size:9px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:' + r.col + ';">' + r.label + '</span>' +
+                '</div>' +
+                '<div>' +
+                '<div style="font-size:12px;font-weight:700;color:#ffffff;line-height:1.25;">' + escHtml(a.name) + '</div>' +
+                '<div style="font-size:10px;color:var(--muted);margin-top:2px;line-height:1.3;">' + escHtml(a.desc) + '</div>' +
+                '</div>' +
+                '<div>' +
+                '<div class="rank-bar-track" style="height:4px;margin-bottom:3px;"><div class="rank-bar-fill" style="width:' + a.pct + '%;background:' + r.col + ';"></div></div>' +
+                '<div class="num" style="font-size:10px;color:' + (a.unlocked ? r.col : 'var(--muted)') + ';text-align:right;font-weight:700;">' + (a.unlocked ? 'CONQUISTADA' : (a.cur + ' / ' + a.goal)) + '</div>' +
+                '</div></div>';
+            }).join('') + '</div>'
+          : '<div class="empty-state" style="margin-bottom:12px;">Nenhuma conquista neste filtro ainda.</div>';
+
+        var totalPct = Math.round((unlockedCount / all.length) * 100);
+        openSheet(
+          '<div class="sheet-title">Grimório de Conquistas</div>' +
+          '<div class="sheet-sub" style="margin-top:0;margin-bottom:8px;">Progresso: <b style="color:#ffffff;">' + unlockedCount + '/' + all.length + '</b> medalhas (' + totalPct + '%)</div>' +
+          '<div class="rank-bar-track" style="margin-bottom:12px;"><div class="rank-bar-fill" style="width:' + totalPct + '%"></div></div>' +
+          filterBar +
+          gridHtml +
+          '<button class="secondary-btn" onclick="closeSheet()">Fechar</button>'
+        );
+      }
+
+      window.openAchievementsSheet = openAchievementsSheet;
       window.openRankingSheet = openRankingSheet;
       window.saveRankingDisplayName = saveRankingDisplayName;
       window.selectTop1Title = selectTop1Title;
