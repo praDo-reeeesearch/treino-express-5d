@@ -103,8 +103,21 @@ def apply_version_code():
     text = BUILD_GRADLE.read_text(encoding="utf-8")
     text = re.sub(r"versionCode\s+\d+", f"versionCode {version_code}", text, count=1)
     text = re.sub(r'versionName\s+"[^"]*"', f'versionName "{version_name}"', text, count=1)
+    if "signingConfigs" not in text:
+        signing_block = (
+            "    signingConfigs {\n"
+            "        debug {\n"
+            '            storeFile file(System.getProperty("user.home") + "/.android/debug.keystore")\n'
+            '            storePassword "android"\n'
+            '            keyAlias "androiddebugkey"\n'
+            '            keyPassword "android"\n'
+            "        }\n"
+            "    }\n"
+            "    buildTypes {"
+        )
+        text = text.replace("    buildTypes {", signing_block, 1)
     BUILD_GRADLE.write_text(text, encoding="utf-8")
-    print(f"Android versionCode={version_code}, versionName={version_name} configured.")
+    print(f"Android versionCode={version_code}, versionName={version_name} and explicit debug signingConfig configured.")
 
 
 if __name__ == "__main__":
