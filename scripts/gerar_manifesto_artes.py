@@ -39,6 +39,14 @@ FALLBACK_PALETTES = {
     "made-in-abyss": {"accent": "#fef08a", "rgb": "254, 240, 138", "text": "#09090b"},
     "magi": {"accent": "#0ea5e9", "rgb": "14, 165, 233", "text": "#ffffff"},
     "kuroko": {"accent": "#f43f5e", "rgb": "244, 63, 94", "text": "#ffffff"},
+    "got": {"accent": "#f59e0b", "rgb": "245, 158, 11", "text": "#09090b"},
+    "breaking-bad": {"accent": "#22c55e", "rgb": "34, 197, 94", "text": "#052e16"},
+    "lol": {"accent": "#38bdf8", "rgb": "56, 189, 248", "text": "#04121b"},
+    "valorant": {"accent": "#ff4655", "rgb": "255, 70, 85", "text": "#ffffff"},
+    "elden-ring": {"accent": "#eab308", "rgb": "234, 179, 8", "text": "#09090b"},
+    "tower-of-god": {"accent": "#38bdf8", "rgb": "56, 189, 248", "text": "#04121b"},
+    "yowamushi-pedal": {"accent": "#facc15", "rgb": "250, 204, 21", "text": "#09090b"},
+    "cardio-ippo": {"accent": "#ef4444", "rgb": "239, 68, 68", "text": "#ffffff"},
 }
 
 

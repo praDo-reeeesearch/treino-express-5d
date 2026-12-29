@@ -2472,7 +2472,14 @@
 
       <!-- ==================== ABA 2: ESTEIRA (KAZE GA + 0-100% POR BPM) ==================== -->
       <section class="screen" id="screen-esteira">
-        <div class="day-quote" id="runQuote" style="margin-top:12px;">“Você gosta de correr?” <span class="quote-author">— Haiji Kiyose</span></div>
+        <div class="run-mode-row" id="cardioTypeBar" style="padding:8px 0 4px;border-top:none;gap:5px;flex-wrap:wrap;">
+          <button class="mini-chip active" id="ctype-esteira" style="flex:1 1 auto;min-width:60px;height:30px;font-size:11px;" onclick="setCardioType('esteira')">Esteira</button>
+          <button class="mini-chip" id="ctype-escada" style="flex:1 1 auto;min-width:60px;height:30px;font-size:11px;" onclick="setCardioType('escada')">Escada</button>
+          <button class="mini-chip" id="ctype-bike" style="flex:1 1 auto;min-width:54px;height:30px;font-size:11px;" onclick="setCardioType('bike')">Bike</button>
+          <button class="mini-chip" id="ctype-eliptico" style="flex:1 1 auto;min-width:64px;height:30px;font-size:11px;" onclick="setCardioType('eliptico')">Elíptico</button>
+          <button class="mini-chip" id="ctype-corda" style="flex:1 1 auto;min-width:56px;height:30px;font-size:11px;" onclick="setCardioType('corda')">Corda</button>
+        </div>
+        <div class="day-quote" id="runQuote" style="margin-top:8px;">“Você gosta de correr?” <span class="quote-author">— Haiji Kiyose</span></div>
 
         <div class="ble-bar">
           <button class="ble-btn" id="bleConnectBtn" onclick="toggleBleHeartRate()">
@@ -2611,7 +2618,7 @@
           <circle cx="12" cy="12" r="9"></circle>
           <polyline points="12 7 12 12 15 15"></polyline>
         </svg>
-        <span>Esteira</span>
+        <span>Cardio</span>
       </button>
       <button class="nav-btn" id="nav-historico" onclick="switchTab('historico')">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -3006,13 +3013,119 @@
           ],
           accent: '#f43f5e', rgb: '244, 63, 94', text: '#ffffff', particle: 'bolts',
           fallback: 'radial-gradient(circle at 60% 20%, rgba(244,63,94,0.32), transparent 55%), linear-gradient(160deg, #14050a 0%, #2a0a16 55%, #050508 100%)'
+        },
+        'got': {
+          id: 'got', label: 'Game of Thrones',
+          quotes: [
+            { text: 'O que dizemos ao deus da morte? Hoje não.', author: 'Syrio Forel' },
+            { text: 'O inverno está chegando — prepare-se agora.', author: 'Eddard Stark' },
+            { text: 'O caos não é um abismo. O caos é uma escada.', author: 'Petyr Baelish' },
+            { text: 'Nunca esqueça o que você é. Use isso como armadura.', author: 'Tyrion Lannister' },
+            { text: 'Um leão não se preocupa com a opinião das ovelhas.', author: 'Tywin Lannister' },
+            { text: 'Quando a neve cai e o vento sopra, a alcateia sobrevive.', author: 'Sansa Stark' }
+          ],
+          accent: '#f59e0b', rgb: '245, 158, 11', text: '#09090b', particle: 'embers',
+          fallback: 'radial-gradient(circle at 60% 20%, rgba(245,158,11,0.28), transparent 55%), linear-gradient(160deg, #100b06 0%, #21160a 55%, #050508 100%)'
+        },
+        'breaking-bad': {
+          id: 'breaking-bad', label: 'Breaking Bad',
+          quotes: [
+            { text: 'Eu não estou em perigo. Eu sou o perigo.', author: 'Walter White' },
+            { text: 'Eu sou aquele que bate na porta.', author: 'Heisenberg' },
+            { text: 'Diga o meu nome.', author: 'Heisenberg' },
+            { text: 'Sem meias medidas.', author: 'Mike Ehrmantraut' },
+            { text: 'Fique no meu território.', author: 'Walter White' },
+            { text: 'Precisão e disciplina transformam o comum em império.', author: 'Gustavo Fring' }
+          ],
+          accent: '#22c55e', rgb: '34, 197, 94', text: '#052e16', particle: 'aura',
+          fallback: 'radial-gradient(circle at 60% 20%, rgba(34,197,94,0.28), transparent 55%), linear-gradient(160deg, #051209 0%, #0b2613 55%, #050508 100%)'
+        },
+        'lol': {
+          id: 'lol', label: 'League of Legends',
+          quotes: [
+            { text: 'A lâmina invisível é a mais mortífera.', author: 'Zed' },
+            { text: 'A morte é como o vento — está sempre ao meu lado.', author: 'Yasuo' },
+            { text: 'Depois de cada queda, eu me levanto mais forte.', author: 'Pantheon' },
+            { text: 'O poder não é dado — é conquistado no limite.', author: 'Darius' },
+            { text: 'Domine a si mesmo e você dominará o inimigo.', author: 'Lee Sin' },
+            { text: 'A dor é temporária; a vitória é eterna.', author: 'Aatrox' }
+          ],
+          accent: '#38bdf8', rgb: '56, 189, 248', text: '#04121b', particle: 'bolts',
+          fallback: 'radial-gradient(circle at 60% 20%, rgba(56,189,248,0.30), transparent 55%), linear-gradient(160deg, #040c16 0%, #0a2036 55%, #050508 100%)'
+        },
+        'valorant': {
+          id: 'valorant', label: 'Valorant',
+          quotes: [
+            { text: 'Foco absoluto. Um tiro, um resultado.', author: 'Chamber' },
+            { text: 'Eles vão achar que estamos brincando — até o placar fechar.', author: 'Jett' },
+            { text: 'A caçada começou.', author: 'Reyna' },
+            { text: 'Sem medo, sem hesitação. Avance.', author: 'Phoenix' },
+            { text: 'Precisão vence força bruta quando a mente está fria.', author: 'Viper' },
+            { text: 'Entre no round como se fosse o último.', author: 'Omen' }
+          ],
+          accent: '#ff4655', rgb: '255, 70, 85', text: '#ffffff', particle: 'slashes',
+          fallback: 'radial-gradient(circle at 60% 20%, rgba(255,70,85,0.32), transparent 55%), linear-gradient(160deg, #160508 0%, #2c0a12 55%, #050508 100%)'
+        },
+        'elden-ring': {
+          id: 'elden-ring', label: 'Elden Ring',
+          quotes: [
+            { text: 'Levante-se, Maculado. A graça ainda o chama.', author: 'Narrador' },
+            { text: 'Coloque suas ambições tolas para descansar — ou supere todas.', author: 'Margit' },
+            { text: 'Eu sou Malenia, a Lâmina de Miquella. E nunca conheci a derrota.', author: 'Malenia' },
+            { text: 'A verdadeira força é digna de uma coroa.', author: 'Godfrey' },
+            { text: 'Cada tentativa te deixa mais perto de derrubar o impossível.', author: 'Maculado' },
+            { text: 'Forje sua vontade no fogo até se tornar Lorde Prístino.', author: 'Mesa-Redonda' }
+          ],
+          accent: '#eab308', rgb: '234, 179, 8', text: '#09090b', particle: 'embers',
+          fallback: 'radial-gradient(circle at 60% 20%, rgba(234,179,8,0.30), transparent 55%), linear-gradient(160deg, #141005 0%, #291f09 55%, #050508 100%)'
+        },
+        'tower-of-god': {
+          id: 'tower-of-god', label: 'Tower of God',
+          quotes: [
+            { text: 'O que você deseja está no topo da Torre. Continue subindo.', author: 'Headon' },
+            { text: 'Cada degrau vencido te aproxima das estrelas.', author: 'Vigésimo Quinto Baam' },
+            { text: 'Não pare no meio do andar — suba até dominar a Torre.', author: 'Khun Aguero' }
+          ],
+          accent: '#38bdf8', rgb: '56, 189, 248', text: '#04121b', particle: 'aura',
+          fallback: 'radial-gradient(circle at 60% 20%, rgba(56,189,248,0.32), transparent 55%), linear-gradient(160deg, #040c18 0%, #0a223d 55%, #050508 100%)'
+        },
+        'yowamushi-pedal': {
+          id: 'yowamushi-pedal', label: 'Yowamushi Pedal',
+          quotes: [
+            { text: 'Aumente a cadência — gire os pedais sem olhar para trás!', author: 'Sakamichi Onoda' },
+            { text: 'Na subida mais dura é onde os verdadeiros escaladores aparecem.', author: 'Yusuke Makishima' },
+            { text: 'Mantenha o giro alto e quebre o vento.', author: 'Shunsuke Imaizumi' }
+          ],
+          accent: '#facc15', rgb: '250, 204, 21', text: '#09090b', particle: 'wind',
+          fallback: 'radial-gradient(circle at 60% 20%, rgba(250,204,21,0.30), transparent 55%), linear-gradient(160deg, #141104 0%, #2a2308 55%, #050508 100%)'
+        },
+        'cardio-kuroko': {
+          id: 'cardio-kuroko', label: 'Kuroko · Resistência',
+          quotes: [
+            { text: 'Ritmo constante e fôlego infinito decidem o último quarto.', author: 'Tetsuya Kuroko' },
+            { text: 'Entre na Zona e mantenha a cadência sem perder o controle.', author: 'Seijuro Akashi' },
+            { text: 'Quem tem mais resistência domina até o apito final.', author: 'Taiga Kagami' }
+          ],
+          accent: '#f43f5e', rgb: '244, 63, 94', text: '#ffffff', particle: 'wind',
+          fallback: 'radial-gradient(circle at 60% 20%, rgba(244,63,94,0.32), transparent 55%), linear-gradient(160deg, #14050a 0%, #2a0a16 55%, #050508 100%)'
+        },
+        'cardio-ippo': {
+          id: 'cardio-ippo', label: 'Hajime no Ippo',
+          quotes: [
+            { text: 'O que significa ser forte? Descubra a cada round na corda.', author: 'Ippo Makunouchi' },
+            { text: 'Pés leves, ritmo firme — o boxe nasce no trabalho de pernas!', author: 'Treinador Kamogawa' },
+            { text: 'Não deixe a corda parar antes do gongo tocar.', author: 'Mamoru Takamura' }
+          ],
+          accent: '#ef4444', rgb: '239, 68, 68', text: '#ffffff', particle: 'slashes',
+          fallback: 'radial-gradient(circle at 60% 20%, rgba(239,68,68,0.34), transparent 55%), linear-gradient(160deg, #160507 0%, #2c0a0e 55%, #050508 100%)'
         }
       };
 
       var DAY_THEME_IDS = [
         'black-clover', 'bleach', 'inazuma-eleven', 'haikyuu', 'hunter-x-hunter',
         'solo-leveling', 'mashle', 'blue-lock', 'jujutsu', 'vagabond',
-        'aot', 'tensura', 'fate', 'hero-x', 'made-in-abyss', 'magi', 'kuroko'
+        'aot', 'tensura', 'fate', 'hero-x', 'made-in-abyss', 'magi', 'kuroko',
+        'got', 'breaking-bad', 'lol', 'valorant', 'elden-ring'
       ];
 
       // Mapeia nomes de pastas em www/artes/ para os IDs de temas do app
@@ -3038,7 +3151,15 @@
         'hero-x': 'hero-x',
         'made-in-abyss': 'made-in-abyss',
         'magi': 'magi',
-        'kuroko': 'kuroko'
+        'kuroko': 'kuroko',
+        'got': 'got',
+        'breaking-bad': 'breaking-bad',
+        'lol': 'lol',
+        'valorant': 'valorant',
+        'elden-ring': 'elden-ring',
+        'tower-of-god': 'tower-of-god',
+        'yowamushi-pedal': 'yowamushi-pedal',
+        'cardio-ippo': 'cardio-ippo'
       };
 
       var themeGalleries = {};
@@ -3692,8 +3813,35 @@
         toast(state.fxEnabled ? 'Efeitos ativados' : 'Modo fluidez máxima ativado');
       }
 
+      var CARDIO_PROFILES = {
+        esteira: { label: 'Esteira', themeId: 'kaze-ga', hiitLabel: 'HIIT', ready: 'Pronto para correr', tip: 'Corrida ou caminhada inclinada — ajuste velocidade e inclinação.' },
+        escada: { label: 'Escada', themeId: 'tower-of-god', hiitLabel: 'Subida HIIT', ready: 'Pronto para subir a Torre', tip: 'Simulador de escada (StairMaster) — mantenha postura ereta sem apoiar todo o peso no corrimão.' },
+        bike: { label: 'Bicicleta', themeId: 'yowamushi-pedal', hiitLabel: 'Sprint', ready: 'Pronto para pedalar', tip: 'Spinning / Ergométrica — controle resistência e mantenha RPM constante.' },
+        eliptico: { label: 'Elíptico', themeId: 'cardio-kuroko', hiitLabel: 'Ritmo HIIT', ready: 'Pronto para o elíptico', tip: 'Cardio contínuo de baixo impacto — ótimo para dias de perna mantendo cadência alta.' },
+        corda: { label: 'Pular Corda', themeId: 'cardio-ippo', hiitLabel: 'Rounds', ready: 'Pronto para os rounds', tip: 'Rounds estilo boxe — saltos curtos na ponta dos pés, punhos firmes e respiração ritmada.' }
+      };
+
+      function getCardioType() {
+        var ct = (state && state.runConfig && state.runConfig.cardioType) ? state.runConfig.cardioType : 'esteira';
+        return CARDIO_PROFILES[ct] ? ct : 'esteira';
+      }
+
+      function setCardioType(type) {
+        if (!CARDIO_PROFILES[type]) return;
+        if (!state.runConfig) state.runConfig = { mode: 'livre', targetMin: 15, hiitRunSec: 60, hiitWalkSec: 60 };
+        state.runConfig.cardioType = type;
+        if (type === 'corda' && state.runConfig.mode === 'livre') {
+          state.runConfig.mode = 'hiit';
+          state.runConfig.hiitRunSec = 120;
+          state.runConfig.hiitWalkSec = 30;
+        }
+        saveState();
+        applyActiveBackground(true);
+        renderTreadmill();
+      }
+
       function getActiveThemeId() {
-        if (activeTab === 'esteira') return 'kaze-ga';
+        if (activeTab === 'esteira') return CARDIO_PROFILES[getCardioType()].themeId;
         if (activeTab === 'historico') return 'botafogo';
         return getDayThemeId(state.activeDay);
       }
@@ -3703,6 +3851,7 @@
       function getActiveArtItem() {
         var tId = getActiveThemeId();
         var list = themeGalleries[tId] || [];
+        if (!list.length && tId === 'cardio-kuroko') list = themeGalleries['kuroko'] || [];
         if (!list.length) return null;
         var idx = state.activeArtByTheme[tId] || 0;
         if (idx >= list.length) idx = 0;
@@ -5482,12 +5631,22 @@
         var day = state.days[state.activeDay];
         var elapsed = getRunElapsed();
         var isRunning = !!state.timers.runRunning;
-        document.getElementById('runTip').textContent = day.treadmillTip;
+        var cType = getCardioType();
+        var cProf = CARDIO_PROFILES[cType];
+        Object.keys(CARDIO_PROFILES).forEach(function (k) {
+          var b = document.getElementById('ctype-' + k);
+          if (b) b.classList.toggle('active', k === cType);
+        });
+        document.getElementById('runTip').textContent = (cType === 'esteira') ? day.treadmillTip : cProf.tip;
 
         var mode = state.runConfig.mode;
         document.getElementById('modeLivre').classList.toggle('active', mode === 'livre');
         document.getElementById('modeMeta').classList.toggle('active', mode === 'meta');
-        document.getElementById('modeHiit').classList.toggle('active', mode === 'hiit');
+        var hiitBtn = document.getElementById('modeHiit');
+        if (hiitBtn) {
+          hiitBtn.classList.toggle('active', mode === 'hiit');
+          hiitBtn.textContent = cProf.hiitLabel;
+        }
 
         var cfgStrip = document.getElementById('runConfigStrip');
         if (mode === 'meta') {
@@ -5637,21 +5796,67 @@
       function openRunLogSheet() {
         var elapsed = getRunElapsed();
         var defaultMin = elapsed >= 60 ? Math.round(elapsed / 60) : 15;
+        var cType = getCardioType();
+        var cProf = CARDIO_PROFILES[cType];
+        var fieldsHtml = '';
+
+        if (cType === 'escada') {
+          fieldsHtml =
+            '<div class="fluid-grid-2">' +
+            '<div class="fluid-field"><label>Andares subidos</label><input class="fluid-input num" id="logFloors" type="number" step="1" value="40" oninput="updateRunPreview()" /></div>' +
+            '<div class="fluid-field"><label>Tempo (min)</label><input class="fluid-input num" id="logMin" type="number" step="1" value="' + defaultMin + '" oninput="updateRunPreview()" /></div>' +
+            '</div>' +
+            '<div class="fluid-grid-2">' +
+            '<div class="fluid-field"><label>Nível / Velocidade (1–20)</label><input class="fluid-input num" id="logLvl" type="number" step="1" value="7" oninput="updateRunPreview()" /></div>' +
+            '<div class="fluid-field"><label>Peso Corporal (kg)</label><input class="fluid-input num" id="logBw" type="number" step="1" value="' + state.bodyWeightKg + '" oninput="updateRunPreview()" /></div>' +
+            '</div>';
+        } else if (cType === 'bike') {
+          fieldsHtml =
+            '<div class="fluid-grid-2">' +
+            '<div class="fluid-field"><label>Distância (km)</label><input class="fluid-input num" id="logDist" type="number" step="0.5" value="8.0" oninput="updateRunPreview()" /></div>' +
+            '<div class="fluid-field"><label>Tempo (min)</label><input class="fluid-input num" id="logMin" type="number" step="1" value="' + defaultMin + '" oninput="updateRunPreview()" /></div>' +
+            '</div>' +
+            '<div class="fluid-grid-2">' +
+            '<div class="fluid-field"><label>Resistência (Nível) / RPM</label><input class="fluid-input num" id="logLvl" type="number" step="1" value="8" oninput="updateRunPreview()" /></div>' +
+            '<div class="fluid-field"><label>Peso Corporal (kg)</label><input class="fluid-input num" id="logBw" type="number" step="1" value="' + state.bodyWeightKg + '" oninput="updateRunPreview()" /></div>' +
+            '</div>';
+        } else if (cType === 'eliptico') {
+          fieldsHtml =
+            '<div class="fluid-grid-2">' +
+            '<div class="fluid-field"><label>Distância (km)</label><input class="fluid-input num" id="logDist" type="number" step="0.1" value="3.0" oninput="updateRunPreview()" /></div>' +
+            '<div class="fluid-field"><label>Tempo (min)</label><input class="fluid-input num" id="logMin" type="number" step="1" value="' + defaultMin + '" oninput="updateRunPreview()" /></div>' +
+            '</div>' +
+            '<div class="fluid-grid-2">' +
+            '<div class="fluid-field"><label>Resistência (Nível)</label><input class="fluid-input num" id="logLvl" type="number" step="1" value="6" oninput="updateRunPreview()" /></div>' +
+            '<div class="fluid-field"><label>Peso Corporal (kg)</label><input class="fluid-input num" id="logBw" type="number" step="1" value="' + state.bodyWeightKg + '" oninput="updateRunPreview()" /></div>' +
+            '</div>';
+        } else if (cType === 'corda') {
+          fieldsHtml =
+            '<div class="fluid-grid-2">' +
+            '<div class="fluid-field"><label>Rounds concluídos</label><input class="fluid-input num" id="logRounds" type="number" step="1" value="6" oninput="updateRunPreview()" /></div>' +
+            '<div class="fluid-field"><label>Tempo total (min)</label><input class="fluid-input num" id="logMin" type="number" step="1" value="' + defaultMin + '" oninput="updateRunPreview()" /></div>' +
+            '</div>' +
+            '<div class="fluid-field"><label>Peso Corporal (kg)</label><input class="fluid-input num" id="logBw" type="number" step="1" value="' + state.bodyWeightKg + '" oninput="updateRunPreview()" /></div>';
+        } else {
+          fieldsHtml =
+            '<div class="fluid-grid-2">' +
+            '<div class="fluid-field"><label>Distância (km)</label><input class="fluid-input num" id="logDist" type="number" step="0.1" value="2.5" oninput="updateRunPreview()" /></div>' +
+            '<div class="fluid-field"><label>Tempo (min)</label><input class="fluid-input num" id="logMin" type="number" step="1" value="' + defaultMin + '" oninput="updateRunPreview()" /></div>' +
+            '</div>' +
+            '<div class="fluid-grid-2">' +
+            '<div class="fluid-field"><label>Inclinação (%)</label><input class="fluid-input num" id="logInc" type="number" step="0.5" value="2" oninput="updateRunPreview()" /></div>' +
+            '<div class="fluid-field"><label>Peso Corporal (kg)</label><input class="fluid-input num" id="logBw" type="number" step="1" value="' + state.bodyWeightKg + '" oninput="updateRunPreview()" /></div>' +
+            '</div>';
+        }
+
         openSheet(
-          '<div class="sheet-title">Registrar Esteira</div>' +
-          '<div class="fluid-grid-2">' +
-          '<div class="fluid-field"><label>Distância (km)</label><input class="fluid-input num" id="logDist" type="number" step="0.1" value="2.5" oninput="updateRunPreview()" /></div>' +
-          '<div class="fluid-field"><label>Tempo (min)</label><input class="fluid-input num" id="logMin" type="number" step="1" value="' + defaultMin + '" oninput="updateRunPreview()" /></div>' +
-          '</div>' +
-          '<div class="fluid-grid-2">' +
-          '<div class="fluid-field"><label>Inclinação (%)</label><input class="fluid-input num" id="logInc" type="number" step="0.5" value="2" oninput="updateRunPreview()" /></div>' +
-          '<div class="fluid-field"><label>Peso Corporal (kg)</label><input class="fluid-input num" id="logBw" type="number" step="1" value="' + state.bodyWeightKg + '" oninput="updateRunPreview()" /></div>' +
-          '</div>' +
+          '<div class="sheet-title">Registrar ' + escHtml(cProf.label) + '</div>' +
+          fieldsHtml +
           '<div class="fluid-field"><label>Calorias Huawei Band 10 (opcional)</label><input class="fluid-input num" id="logBandKcal" type="number" placeholder="Deixe vazio para estimativa" /></div>' +
           '<div id="runCalcPreview" style="font-size:12px;color:var(--accent);margin-bottom:14px;"></div>' +
           '<div class="sheet-actions-row">' +
           '<button class="secondary-btn" onclick="useTimerInLog()">Usar tempo</button>' +
-          '<button class="primary-btn" style="margin-top:0;height:44px;" onclick="saveRunLog()">Salvar corrida</button>' +
+          '<button class="primary-btn" style="margin-top:0;height:44px;" onclick="saveRunLog()">Salvar Cardio</button>' +
           '</div>'
         );
         updateRunPreview();
@@ -5663,29 +5868,76 @@
       }
 
       function updateRunPreview() {
-        var dist = parseFloat((document.getElementById('logDist') || {}).value) || 0;
+        var cType = getCardioType();
         var mins = parseFloat((document.getElementById('logMin') || {}).value) || 0;
-        var inc = parseFloat((document.getElementById('logInc') || {}).value) || 0;
         var bw = parseFloat((document.getElementById('logBw') || {}).value) || 75;
-        var spd = mins > 0 ? (dist / (mins / 60)).toFixed(1) : '0.0';
-        var pace = dist > 0 ? (mins / dist).toFixed(1) : '0.0';
-        var kcal = Math.round(dist * bw * (1.03 + inc * 0.04));
         var prev = document.getElementById('runCalcPreview');
-        if (prev) prev.textContent = 'Vel: ' + spd + ' km/h · Pace: ' + pace + ' min/km · Est.: ' + kcal + ' kcal';
+        if (!prev) return;
+        if (cType === 'escada') {
+          var fl = parseInt((document.getElementById('logFloors') || {}).value, 10) || 0;
+          var lvl = parseInt((document.getElementById('logLvl') || {}).value, 10) || 7;
+          var kcal = Math.round(mins * bw * 0.14 * (0.85 + lvl * 0.03));
+          prev.textContent = fl + ' andares · Nível ' + lvl + ' · Est.: ' + kcal + ' kcal';
+        } else if (cType === 'corda') {
+          var rds = parseInt((document.getElementById('logRounds') || {}).value, 10) || 0;
+          var kcalC = Math.round(mins * bw * 0.17);
+          prev.textContent = rds + ' rounds · ~' + (mins * 110) + ' saltos · Est.: ' + kcalC + ' kcal';
+        } else if (cType === 'bike' || cType === 'eliptico') {
+          var d = parseFloat((document.getElementById('logDist') || {}).value) || 0;
+          var lv = parseInt((document.getElementById('logLvl') || {}).value, 10) || 6;
+          var spdB = mins > 0 ? (d / (mins / 60)).toFixed(1) : '0.0';
+          var kcalB = Math.round(mins * bw * (cType === 'bike' ? 0.11 : 0.12) * (0.85 + lv * 0.025));
+          prev.textContent = 'Vel: ' + spdB + ' km/h · Nível ' + lv + ' · Est.: ' + kcalB + ' kcal';
+        } else {
+          var dist = parseFloat((document.getElementById('logDist') || {}).value) || 0;
+          var inc = parseFloat((document.getElementById('logInc') || {}).value) || 0;
+          var spd = mins > 0 ? (dist / (mins / 60)).toFixed(1) : '0.0';
+          var pace = dist > 0 ? (mins / dist).toFixed(1) : '0.0';
+          var kcalE = Math.round(dist * bw * (1.03 + inc * 0.04));
+          prev.textContent = 'Vel: ' + spd + ' km/h · Pace: ' + pace + ' min/km · Est.: ' + kcalE + ' kcal';
+        }
       }
 
       function saveRunLog() {
-        var dist = parseFloat((document.getElementById('logDist') || {}).value) || 0;
+        var cType = getCardioType();
+        var cProf = CARDIO_PROFILES[cType];
         var mins = parseFloat((document.getElementById('logMin') || {}).value) || 0;
-        var inc = parseFloat((document.getElementById('logInc') || {}).value) || 0;
         var bw = parseFloat((document.getElementById('logBw') || {}).value) || 75;
         var bandRaw = ((document.getElementById('logBandKcal') || {}).value || '').trim();
         state.bodyWeightKg = bw;
-        var spd = mins > 0 ? (dist / (mins / 60)).toFixed(1) : '0.0';
-        var pace = dist > 0 ? (mins / dist).toFixed(1) : '0.0';
-        var est = Math.round(dist * bw * (1.03 + inc * 0.04));
-        var finalKcal = bandRaw ? parseInt(bandRaw, 10) : est;
 
+        var dist = 0, est = 0, titleStr = '', sumStr = '';
+        if (cType === 'escada') {
+          var fl = parseInt((document.getElementById('logFloors') || {}).value, 10) || 0;
+          var lvl = parseInt((document.getElementById('logLvl') || {}).value, 10) || 7;
+          dist = Number((fl * 0.03).toFixed(2));
+          est = Math.round(mins * bw * 0.14 * (0.85 + lvl * 0.03));
+          titleStr = 'Escada (' + fl + ' andares)';
+          sumStr = 'Andares: ' + fl + ' · Nível ' + lvl;
+        } else if (cType === 'corda') {
+          var rds = parseInt((document.getElementById('logRounds') || {}).value, 10) || 0;
+          dist = Number((mins * 0.15).toFixed(2));
+          est = Math.round(mins * bw * 0.17);
+          titleStr = 'Pular Corda (' + rds + ' rounds)';
+          sumStr = 'Rounds: ' + rds + ' · ~' + (mins * 110) + ' saltos';
+        } else if (cType === 'bike' || cType === 'eliptico') {
+          dist = parseFloat((document.getElementById('logDist') || {}).value) || 0;
+          var lv = parseInt((document.getElementById('logLvl') || {}).value, 10) || 6;
+          var spdB = mins > 0 ? (dist / (mins / 60)).toFixed(1) : '0.0';
+          est = Math.round(mins * bw * (cType === 'bike' ? 0.11 : 0.12) * (0.85 + lv * 0.025));
+          titleStr = cProf.label + ' — ' + dist.toFixed(1) + ' km';
+          sumStr = 'Vel: ' + spdB + ' km/h · Nível ' + lv;
+        } else {
+          dist = parseFloat((document.getElementById('logDist') || {}).value) || 0;
+          var inc = parseFloat((document.getElementById('logInc') || {}).value) || 0;
+          var spd = mins > 0 ? (dist / (mins / 60)).toFixed(1) : '0.0';
+          var pace = dist > 0 ? (mins / dist).toFixed(1) : '0.0';
+          est = Math.round(dist * bw * (1.03 + inc * 0.04));
+          titleStr = 'Esteira (' + state.days[state.activeDay].short + ') — ' + dist.toFixed(2) + ' km';
+          sumStr = 'Vel: ' + spd + ' km/h · Pace: ' + pace + ' min/km · Inclinação: ' + inc + '%';
+        }
+
+        var finalKcal = bandRaw ? parseInt(bandRaw, 10) : est;
         var hrSuffix = '';
         if (bleState.bpmCount > 0) {
           var avgBpm = Math.round(bleState.bpmSum / bleState.bpmCount);
@@ -5695,14 +5947,15 @@
           id: String(Date.now()),
           ts: Date.now(),
           type: 'esteira',
+          cardioType: cType,
           km: dist,
           date: new Date().toLocaleDateString('pt-BR'),
-          title: 'Esteira (' + state.days[state.activeDay].short + ') — ' + dist.toFixed(2) + ' km',
+          title: titleStr,
           duration: mins + ' min',
-          summary: 'Vel: ' + spd + ' km/h · Pace: ' + pace + ' min/km · Inclinação: ' + inc + '% · ' + finalKcal + ' kcal' + (bandRaw ? ' (Huawei Band 10)' : ' (est.)') + hrSuffix
+          summary: sumStr + ' · ' + finalKcal + ' kcal' + (bandRaw ? ' (Huawei Band 10)' : ' (est.)') + hrSuffix
         });
         bleState.bpmSum = 0; bleState.bpmCount = 0; bleState.bpmMax = 0; bleState.mobPeakSec = 0;
-        saveState(); renderHistory(); closeSheet(); toast('Corrida salva no Histórico!');
+        saveState(); renderHistory(); closeSheet(); toast(cProf.label + ' salvo no Histórico!');
         pushSupabaseSync(true);
         pushRankingEntry(true);
       }
@@ -6131,12 +6384,22 @@
         'create policy "manazone_rank_read" on public.manazone_ranking for select using (true);\n' +
         'create policy "manazone_rank_write" on public.manazone_ranking for all using (auth.uid()::text = user_id) with check (auth.uid()::text = user_id);';
 
+      function normalizeAuthIdentifier(rawInput) {
+        var clean = String(rawInput || '').trim();
+        if (clean.indexOf('@') !== -1) return { email: clean.toLowerCase(), nick: clean.split('@')[0].slice(0, 16) };
+        var slug = clean.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9._-]/g, '');
+        if (!slug) return { email: '', nick: '' };
+        return { email: slug + '@manazone.app', nick: clean.slice(0, 16) };
+      }
+
       function openAuthSheet(mode) {
         var cfg = getCloudCfg();
         if (cfg.userEmail && cfg.accessToken) {
+          var shownNick = cfg.displayName || cfg.userEmail.split('@')[0];
+          var shownTag = cfg.userTag || '0001';
           openSheet(
             '<div class="sheet-title">Minha Conta</div>' +
-            '<div class="sheet-sub">Conectado como <b style="color:#ffffff;">' + escHtml(cfg.userEmail) + '</b>.<br/>Seus treinos sincronizam automaticamente ao finalizar cada sessão.</div>' +
+            '<div class="sheet-sub">Conectado como <b style="color:#ffffff;">' + escHtml(shownNick) + '#' + escHtml(shownTag) + '</b>.<br/>Seus treinos e sua pontuação na Rankeada sincronizam automaticamente.</div>' +
             '<div class="sheet-actions-row" style="margin-top:0;margin-bottom:10px;">' +
             '<button class="primary-btn" style="margin-top:0;height:42px;font-size:13px;" onclick="pushSupabaseSync(false)">Enviar p/ Nuvem</button>' +
             '<button class="secondary-btn" style="height:42px;" onclick="pullSupabaseSync()">Baixar da Nuvem</button>' +
@@ -6153,8 +6416,8 @@
           '<button class="mini-chip' + (!isSignup ? ' active' : '') + '" onclick="openAuthSheet(\'login\')">Entrar</button>' +
           '<button class="mini-chip' + (isSignup ? ' active' : '') + '" onclick="openAuthSheet(\'signup\')">Criar Conta</button>' +
           '</div>' +
-          (missingCfg ? '<div class="guide-note" style="margin-bottom:12px;">Configure primeiro a URL e Anon Key do Supabase em <b>Configurar Servidor</b>.</div>' : '') +
-          '<div class="fluid-field"><label>E-mail</label><input class="fluid-input" id="authEmail" type="email" autocomplete="email" placeholder="seu@email.com" /></div>' +
+          (missingCfg ? '<div class="guide-note" style="margin-bottom:12px;">Configure primeiro a URL e Anon Key do Supabase em <b>Servidor Supabase &amp; Gemini</b>.</div>' : '') +
+          '<div class="fluid-field"><label>Usuário (Nick)</label><input class="fluid-input" id="authEmail" type="text" autocomplete="username" placeholder="ex.: felipe" /></div>' +
           '<div class="fluid-field"><label>Senha (mín. 6 caracteres)</label><input class="fluid-input" id="authPass" type="password" autocomplete="' + (isSignup ? 'new-password' : 'current-password') + '" placeholder="••••••••" /></div>' +
           '<button class="primary-btn" style="margin-top:0;margin-bottom:10px;height:44px;" onclick="' + (isSignup ? 'doSupabaseSignup()' : 'doSupabaseLogin()') + '">' + (isSignup ? 'Criar Conta' : 'Entrar') + '</button>' +
           (missingCfg ? '<button class="secondary-btn" onclick="openCloudSyncSheet()">Configurar Servidor Supabase</button>' : '')
@@ -6165,28 +6428,29 @@
         var cfg = getCloudCfg();
         if (!cfg.url || !cfg.anonKey) { toast('Configure a URL e Anon Key do Supabase'); openCloudSyncSheet(); return; }
         if (navigator.onLine === false) { toast('Sem conexão com a internet'); return; }
-        var email = ((document.getElementById('authEmail') || {}).value || '').trim();
+        var idObj = normalizeAuthIdentifier((document.getElementById('authEmail') || {}).value);
         var password = ((document.getElementById('authPass') || {}).value || '');
-        if (!email || password.length < 6) { toast('Informe e-mail e senha (mín. 6 caracteres)'); return; }
+        if (!idObj.email || password.length < 6) { toast('Informe usuário e senha (mín. 6 caracteres)'); return; }
         toast('Entrando...');
         fetch(cfg.url + '/auth/v1/token?grant_type=password', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'apikey': cfg.anonKey },
-          body: JSON.stringify({ email: email, password: password })
+          body: JSON.stringify({ email: idObj.email, password: password })
         })
           .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
           .then(function (res) {
             if (!res.ok || !res.data || !res.data.access_token) {
-              toast((res.data && (res.data.error_description || res.data.msg)) || 'E-mail ou senha inválidos');
+              toast((res.data && (res.data.error_description || res.data.msg)) || 'Usuário ou senha inválidos');
               return;
             }
             cfg.accessToken = res.data.access_token;
             cfg.refreshToken = res.data.refresh_token || '';
             cfg.userId = (res.data.user && res.data.user.id) ? res.data.user.id : cfg.profileId;
-            cfg.userEmail = (res.data.user && res.data.user.email) ? res.data.user.email : email;
+            cfg.userEmail = (res.data.user && res.data.user.email) ? res.data.user.email : idObj.email;
+            if (!cfg.displayName) cfg.displayName = idObj.nick;
             cfg.profileId = cfg.userId;
             saveState();
-            toast('Bem-vindo, ' + cfg.userEmail + '!');
+            toast('Bem-vindo, ' + (cfg.displayName || idObj.nick) + '!');
             closeSheet();
             pullSupabaseSync(true);
           })
@@ -6197,14 +6461,14 @@
         var cfg = getCloudCfg();
         if (!cfg.url || !cfg.anonKey) { toast('Configure a URL e Anon Key do Supabase'); openCloudSyncSheet(); return; }
         if (navigator.onLine === false) { toast('Sem conexão com a internet'); return; }
-        var email = ((document.getElementById('authEmail') || {}).value || '').trim();
+        var idObj = normalizeAuthIdentifier((document.getElementById('authEmail') || {}).value);
         var password = ((document.getElementById('authPass') || {}).value || '');
-        if (!email || password.length < 6) { toast('Informe e-mail e senha (mín. 6 caracteres)'); return; }
+        if (!idObj.email || password.length < 6) { toast('Informe usuário e senha (mín. 6 caracteres)'); return; }
         toast('Criando conta...');
         fetch(cfg.url + '/auth/v1/signup', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'apikey': cfg.anonKey },
-          body: JSON.stringify({ email: email, password: password })
+          body: JSON.stringify({ email: idObj.email, password: password })
         })
           .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
           .then(function (res) {
@@ -6216,14 +6480,16 @@
               cfg.accessToken = res.data.access_token;
               cfg.refreshToken = res.data.refresh_token || '';
               cfg.userId = (res.data.user && res.data.user.id) ? res.data.user.id : cfg.profileId;
-              cfg.userEmail = (res.data.user && res.data.user.email) ? res.data.user.email : email;
+              cfg.userEmail = (res.data.user && res.data.user.email) ? res.data.user.email : idObj.email;
+              cfg.displayName = idObj.nick;
               cfg.profileId = cfg.userId;
               saveState();
-              toast('Conta criada e conectada!');
+              toast('Conta ' + idObj.nick + ' criada e conectada!');
               closeSheet();
               pushSupabaseSync(true);
+              pushRankingEntry(true);
             } else {
-              toast('Conta criada! Confirme seu e-mail e faça login.');
+              toast('Desative "Confirm email" no painel do Supabase para entrar sem e-mail.');
               openAuthSheet('login');
             }
           })
@@ -7083,6 +7349,7 @@
       window.addRestSeconds = addRestSeconds;
       window.skipRest = skipRest;
       window.setRunTheme = setRunTheme;
+      window.setCardioType = setCardioType;
       window.toggleBleHeartRate = toggleBleHeartRate;
       window.openHrConfigSheet = openHrConfigSheet;
       window.saveHrConfig = saveHrConfig;

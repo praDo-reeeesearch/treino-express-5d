@@ -18,18 +18,18 @@ window.ARTES_MANIFEST = {
       "luma": 13
     },
     {
-      "url": "./artes/aot/aot_3.png",
+      "url": "./artes/aot/aot_3.jpg",
       "name": "aot 3",
-      "accent": "#b0aba5",
-      "rgb": "176, 171, 165",
-      "text": "#09090b",
+      "accent": "#8a8a89",
+      "rgb": "138, 138, 137",
+      "text": "#ffffff",
       "luma": 13
     },
     {
       "url": "./artes/aot/aot_4.jpg",
       "name": "aot 4",
-      "accent": "#ce6546",
-      "rgb": "206, 101, 70",
+      "accent": "#ce6446",
+      "rgb": "206, 100, 70",
       "text": "#ffffff",
       "luma": 22
     },
@@ -39,7 +39,7 @@ window.ARTES_MANIFEST = {
       "accent": "#f89962",
       "rgb": "248, 153, 98",
       "text": "#09090b",
-      "luma": 158
+      "luma": 157
     },
     {
       "url": "./artes/aot/aot_6.jpg",
@@ -86,32 +86,32 @@ window.ARTES_MANIFEST = {
     {
       "url": "./artes/black-clover/asta.jpg",
       "name": "asta",
-      "accent": "#a11ef6",
-      "rgb": "161, 30, 246",
+      "accent": "#a31ef6",
+      "rgb": "163, 30, 246",
       "text": "#ffffff",
       "luma": 77
     },
     {
       "url": "./artes/black-clover/magna%20punch.jpg",
       "name": "magna punch",
-      "accent": "#f6571e",
-      "rgb": "246, 87, 30",
+      "accent": "#f6611e",
+      "rgb": "246, 97, 30",
       "text": "#ffffff",
       "luma": 75
     },
     {
       "url": "./artes/black-clover/magna%20wins.jpg",
       "name": "magna wins",
-      "accent": "#1ecef6",
-      "rgb": "30, 206, 246",
+      "accent": "#1ed5f6",
+      "rgb": "30, 213, 246",
       "text": "#ffffff",
-      "luma": 84
+      "luma": 85
     },
     {
       "url": "./artes/black-clover/mereoleona.jpg",
       "name": "mereoleona",
-      "accent": "#f68a1e",
-      "rgb": "246, 138, 30",
+      "accent": "#f6761e",
+      "rgb": "246, 118, 30",
       "text": "#ffffff",
       "luma": 174
     },
@@ -129,7 +129,7 @@ window.ARTES_MANIFEST = {
       "accent": "#62f8b3",
       "rgb": "98, 248, 179",
       "text": "#09090b",
-      "luma": 114
+      "luma": 115
     }
   ],
   "bleach": [
@@ -152,24 +152,24 @@ window.ARTES_MANIFEST = {
     {
       "url": "./artes/bleach/bleach_3.jpg",
       "name": "bleach 3",
-      "accent": "#f8944e",
-      "rgb": "248, 148, 78",
+      "accent": "#f8944d",
+      "rgb": "248, 148, 77",
       "text": "#09090b",
       "luma": 158
     },
     {
       "url": "./artes/bleach/bleach_4.jpg",
       "name": "bleach 4",
-      "accent": "#f8ac62",
-      "rgb": "248, 172, 98",
+      "accent": "#f8af62",
+      "rgb": "248, 175, 98",
       "text": "#09090b",
       "luma": 101
     },
     {
       "url": "./artes/bleach/bleach_5.jpg",
       "name": "bleach 5",
-      "accent": "#f8cd62",
-      "rgb": "248, 205, 98",
+      "accent": "#f8d262",
+      "rgb": "248, 210, 98",
       "text": "#09090b",
       "luma": 86
     },
@@ -182,18 +182,18 @@ window.ARTES_MANIFEST = {
       "luma": 105
     },
     {
-      "url": "./artes/bleach/bleach_7.png",
+      "url": "./artes/bleach/bleach_7.jpg",
       "name": "bleach 7",
-      "accent": "#f6511e",
-      "rgb": "246, 81, 30",
+      "accent": "#f64d1e",
+      "rgb": "246, 77, 30",
       "text": "#ffffff",
       "luma": 76
     },
     {
       "url": "./artes/bleach/bleach_8.jpg",
       "name": "bleach 8",
-      "accent": "#f8ae57",
-      "rgb": "248, 174, 87",
+      "accent": "#f8ae56",
+      "rgb": "248, 174, 86",
       "text": "#09090b",
       "luma": 171
     }
@@ -216,26 +216,26 @@ window.ARTES_MANIFEST = {
       "luma": 16
     },
     {
-      "url": "./artes/blue-lock/blue-lock_3.png",
+      "url": "./artes/blue-lock/blue-lock_3.jpg",
       "name": "blue-lock 3",
-      "accent": "#3174e2",
-      "rgb": "49, 116, 226",
+      "accent": "#3073e3",
+      "rgb": "48, 115, 227",
       "text": "#ffffff",
       "luma": 81
     },
     {
       "url": "./artes/blue-lock/blue-lock_4.jpg",
       "name": "blue-lock 4",
-      "accent": "#1e8bf6",
-      "rgb": "30, 139, 246",
+      "accent": "#1e7ff6",
+      "rgb": "30, 127, 246",
       "text": "#ffffff",
       "luma": 81
     },
     {
       "url": "./artes/blue-lock/blue-lock_5.jpg",
       "name": "blue-lock 5",
-      "accent": "#6477f6",
-      "rgb": "100, 119, 246",
+      "accent": "#6576f6",
+      "rgb": "101, 118, 246",
       "text": "#ffffff",
       "luma": 40
     },
@@ -250,9 +250,9 @@ window.ARTES_MANIFEST = {
     {
       "url": "./artes/blue-lock/blue-lock_7.jpg",
       "name": "blue-lock 7",
-      "accent": "#f69923",
-      "rgb": "246, 153, 35",
-      "text": "#09090b",
+      "accent": "#f68a1e",
+      "rgb": "246, 138, 30",
+      "text": "#ffffff",
       "luma": 86
     },
     {
@@ -274,7 +274,7 @@ window.ARTES_MANIFEST = {
       "luma": 72
     },
     {
-      "url": "./artes/botafogo/botafogo_2.png",
+      "url": "./artes/botafogo/botafogo_2.jpg",
       "name": "botafogo 2",
       "accent": "#8d8987",
       "rgb": "141, 137, 135",
@@ -284,8 +284,8 @@ window.ARTES_MANIFEST = {
     {
       "url": "./artes/botafogo/botafogo_3.jpg",
       "name": "botafogo 3",
-      "accent": "#8a8b8c",
-      "rgb": "138, 139, 140",
+      "accent": "#898a8b",
+      "rgb": "137, 138, 139",
       "text": "#ffffff",
       "luma": 16
     },
@@ -330,12 +330,194 @@ window.ARTES_MANIFEST = {
       "luma": 84
     }
   ],
+  "breaking-bad": [
+    {
+      "url": "./artes/breaking-bad/breaking-bad_1.jpg",
+      "name": "breaking-bad 1",
+      "accent": "#f6b61e",
+      "rgb": "246, 182, 30",
+      "text": "#09090b",
+      "luma": 119
+    },
+    {
+      "url": "./artes/breaking-bad/breaking-bad_2.jpg",
+      "name": "breaking-bad 2",
+      "accent": "#8d8c87",
+      "rgb": "141, 140, 135",
+      "text": "#ffffff",
+      "luma": 107
+    },
+    {
+      "url": "./artes/breaking-bad/breaking-bad_3.jpg",
+      "name": "breaking-bad 3",
+      "accent": "#8a8a8a",
+      "rgb": "138, 138, 138",
+      "text": "#ffffff",
+      "luma": 59
+    },
+    {
+      "url": "./artes/breaking-bad/breaking-bad_4.jpg",
+      "name": "breaking-bad 4",
+      "accent": "#dcf61e",
+      "rgb": "220, 246, 30",
+      "text": "#09090b",
+      "luma": 195
+    },
+    {
+      "url": "./artes/breaking-bad/breaking-bad_5.jpg",
+      "name": "breaking-bad 5",
+      "accent": "#f6771e",
+      "rgb": "246, 119, 30",
+      "text": "#ffffff",
+      "luma": 98
+    },
+    {
+      "url": "./artes/breaking-bad/breaking-bad_6.webp",
+      "name": "breaking-bad 6",
+      "accent": "#22c55e",
+      "rgb": "34, 197, 94",
+      "text": "#052e16",
+      "luma": 90
+    },
+    {
+      "url": "./artes/breaking-bad/breaking-bad_7.jpg",
+      "name": "breaking-bad 7",
+      "accent": "#8a8d87",
+      "rgb": "138, 141, 135",
+      "text": "#ffffff",
+      "luma": 212
+    },
+    {
+      "url": "./artes/breaking-bad/breaking-bad_8.jpg",
+      "name": "breaking-bad 8",
+      "accent": "#e8f467",
+      "rgb": "232, 244, 103",
+      "text": "#09090b",
+      "luma": 76
+    }
+  ],
+  "cardio-ippo": [
+    {
+      "url": "./artes/cardio-ippo/cardio-ippo_1.jpg",
+      "name": "cardio-ippo 1",
+      "accent": "#f61e47",
+      "rgb": "246, 30, 71",
+      "text": "#ffffff",
+      "luma": 100
+    },
+    {
+      "url": "./artes/cardio-ippo/cardio-ippo_2.jpg",
+      "name": "cardio-ippo 2",
+      "accent": "#eea36d",
+      "rgb": "238, 163, 109",
+      "text": "#09090b",
+      "luma": 37
+    },
+    {
+      "url": "./artes/cardio-ippo/cardio-ippo_3.jpg",
+      "name": "cardio-ippo 3",
+      "accent": "#88888b",
+      "rgb": "136, 136, 139",
+      "text": "#ffffff",
+      "luma": 24
+    },
+    {
+      "url": "./artes/cardio-ippo/cardio-ippo_4.jpg",
+      "name": "cardio-ippo 4",
+      "accent": "#f02339",
+      "rgb": "240, 35, 57",
+      "text": "#ffffff",
+      "luma": 40
+    },
+    {
+      "url": "./artes/cardio-ippo/cardio-ippo_5.jpg",
+      "name": "cardio-ippo 5",
+      "accent": "#1e7bf6",
+      "rgb": "30, 123, 246",
+      "text": "#ffffff",
+      "luma": 36
+    },
+    {
+      "url": "./artes/cardio-ippo/cardio-ippo_6.jpg",
+      "name": "cardio-ippo 6",
+      "accent": "#f5a75d",
+      "rgb": "245, 167, 93",
+      "text": "#09090b",
+      "luma": 79
+    }
+  ],
+  "elden-ring": [
+    {
+      "url": "./artes/elden-ring/elden-ring_1.jpg",
+      "name": "elden-ring 1",
+      "accent": "#f6b965",
+      "rgb": "246, 185, 101",
+      "text": "#09090b",
+      "luma": 95
+    },
+    {
+      "url": "./artes/elden-ring/elden-ring_2.jpg",
+      "name": "elden-ring 2",
+      "accent": "#dda77e",
+      "rgb": "221, 167, 126",
+      "text": "#09090b",
+      "luma": 59
+    },
+    {
+      "url": "./artes/elden-ring/elden-ring_3.jpg",
+      "name": "elden-ring 3",
+      "accent": "#1e75f6",
+      "rgb": "30, 117, 246",
+      "text": "#ffffff",
+      "luma": 45
+    },
+    {
+      "url": "./artes/elden-ring/elden-ring_4.jpg",
+      "name": "elden-ring 4",
+      "accent": "#d19452",
+      "rgb": "209, 148, 82",
+      "text": "#ffffff",
+      "luma": 121
+    },
+    {
+      "url": "./artes/elden-ring/elden-ring_5.jpg",
+      "name": "elden-ring 5",
+      "accent": "#f7d664",
+      "rgb": "247, 214, 100",
+      "text": "#09090b",
+      "luma": 109
+    },
+    {
+      "url": "./artes/elden-ring/elden-ring_6.jpg",
+      "name": "elden-ring 6",
+      "accent": "#e7904d",
+      "rgb": "231, 144, 77",
+      "text": "#ffffff",
+      "luma": 31
+    },
+    {
+      "url": "./artes/elden-ring/elden-ring_7.jpg",
+      "name": "elden-ring 7",
+      "accent": "#d5a23e",
+      "rgb": "213, 162, 62",
+      "text": "#09090b",
+      "luma": 90
+    },
+    {
+      "url": "./artes/elden-ring/elden-ring_8.jpg",
+      "name": "elden-ring 8",
+      "accent": "#ce9646",
+      "rgb": "206, 150, 70",
+      "text": "#ffffff",
+      "luma": 7
+    }
+  ],
   "fate": [
     {
       "url": "./artes/fate/fate_1.jpg",
       "name": "fate 1",
-      "accent": "#f6b41e",
-      "rgb": "246, 180, 30",
+      "accent": "#f6b31e",
+      "rgb": "246, 179, 30",
       "text": "#09090b",
       "luma": 105
     },
@@ -350,8 +532,8 @@ window.ARTES_MANIFEST = {
     {
       "url": "./artes/fate/fate_3.jpg",
       "name": "fate 3",
-      "accent": "#f6911e",
-      "rgb": "246, 145, 30",
+      "accent": "#f6931e",
+      "rgb": "246, 147, 30",
       "text": "#ffffff",
       "luma": 82
     },
@@ -374,16 +556,16 @@ window.ARTES_MANIFEST = {
     {
       "url": "./artes/fate/fate_6.jpg",
       "name": "fate 6",
-      "accent": "#f8bb5e",
-      "rgb": "248, 187, 94",
+      "accent": "#f8bb5d",
+      "rgb": "248, 187, 93",
       "text": "#09090b",
       "luma": 122
     },
     {
       "url": "./artes/fate/fate_7.jpg",
       "name": "fate 7",
-      "accent": "#f6291e",
-      "rgb": "246, 41, 30",
+      "accent": "#f62a1e",
+      "rgb": "246, 42, 30",
       "text": "#ffffff",
       "luma": 102
     },
@@ -396,36 +578,102 @@ window.ARTES_MANIFEST = {
       "luma": 90
     }
   ],
+  "got": [
+    {
+      "url": "./artes/got/got_1.jpg",
+      "name": "got 1",
+      "accent": "#1e97f6",
+      "rgb": "30, 151, 246",
+      "text": "#ffffff",
+      "luma": 71
+    },
+    {
+      "url": "./artes/got/got_2.jpg",
+      "name": "got 2",
+      "accent": "#e4b577",
+      "rgb": "228, 181, 119",
+      "text": "#09090b",
+      "luma": 42
+    },
+    {
+      "url": "./artes/got/got_3.jpg",
+      "name": "got 3",
+      "accent": "#1e8df6",
+      "rgb": "30, 141, 246",
+      "text": "#ffffff",
+      "luma": 28
+    },
+    {
+      "url": "./artes/got/got_4.jpg",
+      "name": "got 4",
+      "accent": "#33dce1",
+      "rgb": "51, 220, 225",
+      "text": "#09090b",
+      "luma": 107
+    },
+    {
+      "url": "./artes/got/got_5.jpg",
+      "name": "got 5",
+      "accent": "#d1424e",
+      "rgb": "209, 66, 78",
+      "text": "#ffffff",
+      "luma": 84
+    },
+    {
+      "url": "./artes/got/got_6.jpg",
+      "name": "got 6",
+      "accent": "#918b84",
+      "rgb": "145, 139, 132",
+      "text": "#ffffff",
+      "luma": 8
+    },
+    {
+      "url": "./artes/got/got_7.jpg",
+      "name": "got 7",
+      "accent": "#f66d1e",
+      "rgb": "246, 109, 30",
+      "text": "#ffffff",
+      "luma": 109
+    },
+    {
+      "url": "./artes/got/got_8.jpg",
+      "name": "got 8",
+      "accent": "#e8602b",
+      "rgb": "232, 96, 43",
+      "text": "#ffffff",
+      "luma": 59
+    }
+  ],
   "haikyuu": [
     {
       "url": "./artes/haikyuu/haikyuu_1.jpg",
       "name": "haikyuu 1",
-      "accent": "#f8a462",
-      "rgb": "248, 164, 98",
+      "accent": "#f8a562",
+      "rgb": "248, 165, 98",
       "text": "#09090b",
       "luma": 53
     },
     {
       "url": "./artes/haikyuu/haikyuu_2.jpg",
       "name": "haikyuu 2",
-      "accent": "#f8bb59",
-      "rgb": "248, 187, 89",
+      "accent": "#f8bc59",
+      "rgb": "248, 188, 89",
       "text": "#09090b",
       "luma": 155
     },
     {
       "url": "./artes/haikyuu/haikyuu_3.jpg",
       "name": "haikyuu 3",
-      "accent": "#f8b162",
-      "rgb": "248, 177, 98",
+      "accent": "#f8b862",
+      "rgb": "248, 184, 98",
       "text": "#09090b",
-      "luma": 160
+      "luma": 159
     },
     {
       "url": "./artes/haikyuu/haikyuu_4.jpg",
       "name": "haikyuu 4",
-      "accent": "#db7338",
-      "rgb": "219, 115, 56",
+      "accent": "#df6434",
+      "rgb": "223, 100, 52",
       "text": "#ffffff",
       "luma": 104
     },
@@ -446,18 +694,18 @@ window.ARTES_MANIFEST = {
       "luma": 30
     },
     {
-      "url": "./artes/haikyuu/haikyuu_7.png",
+      "url": "./artes/haikyuu/haikyuu_7.jpg",
       "name": "haikyuu 7",
-      "accent": "#f48c22",
-      "rgb": "244, 140, 34",
+      "accent": "#f38b22",
+      "rgb": "243, 139, 34",
       "text": "#ffffff",
       "luma": 141
     },
     {
       "url": "./artes/haikyuu/haikyuu_8.jpg",
       "name": "haikyuu 8",
-      "accent": "#f7b44a",
-      "rgb": "247, 180, 74",
+      "accent": "#f7b44b",
+      "rgb": "247, 180, 75",
       "text": "#09090b",
       "luma": 128
     }
@@ -466,24 +714,24 @@ window.ARTES_MANIFEST = {
     {
       "url": "./artes/hero-x/hero-x_1.jpg",
       "name": "hero-x 1",
-      "accent": "#f6d11e",
-      "rgb": "246, 209, 30",
+      "accent": "#f6d61e",
+      "rgb": "246, 214, 30",
       "text": "#09090b",
       "luma": 172
     },
     {
       "url": "./artes/hero-x/hero-x_2.jpg",
       "name": "hero-x 2",
-      "accent": "#f62725",
-      "rgb": "246, 39, 37",
+      "accent": "#f62726",
+      "rgb": "246, 39, 38",
       "text": "#ffffff",
       "luma": 92
     },
     {
-      "url": "./artes/hero-x/hero-x_3.png",
+      "url": "./artes/hero-x/hero-x_3.jpg",
       "name": "hero-x 3",
-      "accent": "#f6291e",
-      "rgb": "246, 41, 30",
+      "accent": "#f62a1e",
+      "rgb": "246, 42, 30",
       "text": "#ffffff",
       "luma": 91
     },
@@ -493,37 +741,37 @@ window.ARTES_MANIFEST = {
       "accent": "#f6f621",
       "rgb": "246, 246, 33",
       "text": "#09090b",
-      "luma": 152
+      "luma": 151
     },
     {
       "url": "./artes/hero-x/hero-x_5.jpg",
       "name": "hero-x 5",
-      "accent": "#f61e20",
-      "rgb": "246, 30, 32",
+      "accent": "#f61e21",
+      "rgb": "246, 30, 33",
       "text": "#ffffff",
-      "luma": 58
+      "luma": 59
     },
     {
       "url": "./artes/hero-x/hero-x_6.jpg",
       "name": "hero-x 6",
-      "accent": "#f67221",
-      "rgb": "246, 114, 33",
+      "accent": "#f67220",
+      "rgb": "246, 114, 32",
       "text": "#ffffff",
-      "luma": 38
+      "luma": 37
     },
     {
       "url": "./artes/hero-x/hero-x_7.jpg",
       "name": "hero-x 7",
-      "accent": "#f77f49",
-      "rgb": "247, 127, 73",
+      "accent": "#f77e49",
+      "rgb": "247, 126, 73",
       "text": "#ffffff",
       "luma": 99
     },
     {
       "url": "./artes/hero-x/hero-x_8.jpg",
       "name": "hero-x 8",
-      "accent": "#f66e64",
-      "rgb": "246, 110, 100",
+      "accent": "#f37167",
+      "rgb": "243, 113, 103",
       "text": "#ffffff",
       "luma": 230
     }
@@ -532,16 +780,16 @@ window.ARTES_MANIFEST = {
     {
       "url": "./artes/hxh/hxh_1.jpg",
       "name": "hxh 1",
-      "accent": "#f5d265",
-      "rgb": "245, 210, 101",
+      "accent": "#f5d166",
+      "rgb": "245, 209, 102",
       "text": "#09090b",
       "luma": 94
     },
     {
       "url": "./artes/hxh/hxh_2.jpg",
       "name": "hxh 2",
-      "accent": "#f61ec2",
-      "rgb": "246, 30, 194",
+      "accent": "#f629ce",
+      "rgb": "246, 41, 206",
       "text": "#ffffff",
       "luma": 69
     },
@@ -554,7 +802,7 @@ window.ARTES_MANIFEST = {
       "luma": 90
     },
     {
-      "url": "./artes/hxh/hxh_4.png",
+      "url": "./artes/hxh/hxh_4.jpg",
       "name": "hxh 4",
       "accent": "#2b79f6",
       "rgb": "43, 121, 246",
@@ -586,10 +834,10 @@ window.ARTES_MANIFEST = {
       "luma": 72
     },
     {
-      "url": "./artes/hxh/hxh_8.png",
+      "url": "./artes/hxh/hxh_8.jpg",
       "name": "hxh 8",
-      "accent": "#62d4f8",
-      "rgb": "98, 212, 248",
+      "accent": "#62d5f8",
+      "rgb": "98, 213, 248",
       "text": "#09090b",
       "luma": 36
     }
@@ -620,18 +868,18 @@ window.ARTES_MANIFEST = {
       "luma": 134
     },
     {
-      "url": "./artes/inazuma/inazuma_4.png",
+      "url": "./artes/inazuma/inazuma_4.jpg",
       "name": "inazuma 4",
-      "accent": "#f7d236",
-      "rgb": "247, 210, 54",
+      "accent": "#f7d237",
+      "rgb": "247, 210, 55",
       "text": "#09090b",
       "luma": 121
     },
     {
       "url": "./artes/inazuma/inazuma_5.jpg",
       "name": "inazuma 5",
-      "accent": "#f67a33",
-      "rgb": "246, 122, 51",
+      "accent": "#f77a33",
+      "rgb": "247, 122, 51",
       "text": "#ffffff",
       "luma": 97
     },
@@ -664,8 +912,8 @@ window.ARTES_MANIFEST = {
     {
       "url": "./artes/jujutsu/jujutsu_1.jpg",
       "name": "jujutsu 1",
-      "accent": "#8b8c89",
-      "rgb": "139, 140, 137",
+      "accent": "#898a8c",
+      "rgb": "137, 138, 140",
       "text": "#ffffff",
       "luma": 73
     },
@@ -680,16 +928,16 @@ window.ARTES_MANIFEST = {
     {
       "url": "./artes/jujutsu/jujutsu_3.jpg",
       "name": "jujutsu 3",
-      "accent": "#1ec4f6",
-      "rgb": "30, 196, 246",
+      "accent": "#1ec8f6",
+      "rgb": "30, 200, 246",
       "text": "#ffffff",
       "luma": 45
     },
     {
       "url": "./artes/jujutsu/jujutsu_4.jpg",
       "name": "jujutsu 4",
-      "accent": "#f6301e",
-      "rgb": "246, 48, 30",
+      "accent": "#f6311e",
+      "rgb": "246, 49, 30",
       "text": "#ffffff",
       "luma": 37
     },
@@ -730,16 +978,16 @@ window.ARTES_MANIFEST = {
     {
       "url": "./artes/kaze-ga/kaze1.jpg",
       "name": "kaze1",
-      "accent": "#f8be63",
-      "rgb": "248, 190, 99",
+      "accent": "#f8bd63",
+      "rgb": "248, 189, 99",
       "text": "#09090b",
       "luma": 208
     },
     {
       "url": "./artes/kaze-ga/kaze2.jpg",
       "name": "kaze2",
-      "accent": "#f8b962",
-      "rgb": "248, 185, 98",
+      "accent": "#f8bc62",
+      "rgb": "248, 188, 98",
       "text": "#09090b",
       "luma": 187
     },
@@ -762,10 +1010,10 @@ window.ARTES_MANIFEST = {
       "luma": 98
     },
     {
-      "url": "./artes/kuroko/kuroko_2.png",
+      "url": "./artes/kuroko/kuroko_2.jpg",
       "name": "kuroko 2",
-      "accent": "#f41f60",
-      "rgb": "244, 31, 96",
+      "accent": "#f41f5e",
+      "rgb": "244, 31, 94",
       "text": "#ffffff",
       "luma": 30
     },
@@ -788,8 +1036,8 @@ window.ARTES_MANIFEST = {
     {
       "url": "./artes/kuroko/kuroko_5.jpg",
       "name": "kuroko 5",
-      "accent": "#f6751e",
-      "rgb": "246, 117, 30",
+      "accent": "#f6741e",
+      "rgb": "246, 116, 30",
       "text": "#ffffff",
       "luma": 67
     },
@@ -802,7 +1050,7 @@ window.ARTES_MANIFEST = {
       "luma": 81
     },
     {
-      "url": "./artes/kuroko/kuroko_7.png",
+      "url": "./artes/kuroko/kuroko_7.jpg",
       "name": "kuroko 7",
       "accent": "#f61e65",
       "rgb": "246, 30, 101",
@@ -816,6 +1064,72 @@ window.ARTES_MANIFEST = {
       "rgb": "210, 65, 83",
       "text": "#ffffff",
       "luma": 30
+    }
+  ],
+  "lol": [
+    {
+      "url": "./artes/lol/lol_1.jpg",
+      "name": "lol 1",
+      "accent": "#f6b71e",
+      "rgb": "246, 183, 30",
+      "text": "#09090b",
+      "luma": 90
+    },
+    {
+      "url": "./artes/lol/lol_2.jpg",
+      "name": "lol 2",
+      "accent": "#ed2674",
+      "rgb": "237, 38, 116",
+      "text": "#ffffff",
+      "luma": 39
+    },
+    {
+      "url": "./artes/lol/lol_3.jpg",
+      "name": "lol 3",
+      "accent": "#5090f8",
+      "rgb": "80, 144, 248",
+      "text": "#ffffff",
+      "luma": 70
+    },
+    {
+      "url": "./artes/lol/lol_4.jpg",
+      "name": "lol 4",
+      "accent": "#626df8",
+      "rgb": "98, 109, 248",
+      "text": "#ffffff",
+      "luma": 96
+    },
+    {
+      "url": "./artes/lol/lol_5.jpg",
+      "name": "lol 5",
+      "accent": "#b91ef6",
+      "rgb": "185, 30, 246",
+      "text": "#ffffff",
+      "luma": 61
+    },
+    {
+      "url": "./artes/lol/lol_6.jpg",
+      "name": "lol 6",
+      "accent": "#2fe5d3",
+      "rgb": "47, 229, 211",
+      "text": "#09090b",
+      "luma": 31
+    },
+    {
+      "url": "./artes/lol/lol_7.jpg",
+      "name": "lol 7",
+      "accent": "#f5cf65",
+      "rgb": "245, 207, 101",
+      "text": "#09090b",
+      "luma": 45
+    },
+    {
+      "url": "./artes/lol/lol_8.jpg",
+      "name": "lol 8",
+      "accent": "#40e0f7",
+      "rgb": "64, 224, 247",
+      "text": "#09090b",
+      "luma": 61
     }
   ],
   "made-in-abyss": [
@@ -838,8 +1152,8 @@ window.ARTES_MANIFEST = {
     {
       "url": "./artes/made-in-abyss/made-in-abyss_3.jpg",
       "name": "made-in-abyss 3",
-      "accent": "#7a94e1",
-      "rgb": "122, 148, 225",
+      "accent": "#7a96e1",
+      "rgb": "122, 150, 225",
       "text": "#ffffff",
       "luma": 127
     },
@@ -854,24 +1168,24 @@ window.ARTES_MANIFEST = {
     {
       "url": "./artes/made-in-abyss/made-in-abyss_5.jpg",
       "name": "made-in-abyss 5",
-      "accent": "#1ebff6",
-      "rgb": "30, 191, 246",
+      "accent": "#1eb8f6",
+      "rgb": "30, 184, 246",
       "text": "#ffffff",
       "luma": 139
     },
     {
       "url": "./artes/made-in-abyss/made-in-abyss_6.jpg",
       "name": "made-in-abyss 6",
-      "accent": "#305fe3",
-      "rgb": "48, 95, 227",
+      "accent": "#3160e3",
+      "rgb": "49, 96, 227",
       "text": "#ffffff",
       "luma": 118
     },
     {
       "url": "./artes/made-in-abyss/made-in-abyss_7.jpg",
       "name": "made-in-abyss 7",
-      "accent": "#f8b362",
-      "rgb": "248, 179, 98",
+      "accent": "#f8b262",
+      "rgb": "248, 178, 98",
       "text": "#09090b",
       "luma": 110
     },
@@ -888,34 +1202,34 @@ window.ARTES_MANIFEST = {
     {
       "url": "./artes/magi/magi_1.jpg",
       "name": "magi 1",
-      "accent": "#1ec4f6",
-      "rgb": "30, 196, 246",
+      "accent": "#1ec8f6",
+      "rgb": "30, 200, 246",
       "text": "#ffffff",
       "luma": 143
     },
     {
       "url": "./artes/magi/magi_2.jpg",
       "name": "magi 2",
-      "accent": "#4679ce",
-      "rgb": "70, 121, 206",
+      "accent": "#467ace",
+      "rgb": "70, 122, 206",
       "text": "#ffffff",
       "luma": 100
     },
     {
-      "url": "./artes/magi/magi_3.png",
+      "url": "./artes/magi/magi_3.jpg",
       "name": "magi 3",
-      "accent": "#9f4fd0",
-      "rgb": "159, 79, 208",
+      "accent": "#9e4fd0",
+      "rgb": "158, 79, 208",
       "text": "#ffffff",
       "luma": 25
     },
     {
       "url": "./artes/magi/magi_4.jpg",
       "name": "magi 4",
-      "accent": "#628ff8",
-      "rgb": "98, 143, 248",
+      "accent": "#6298f8",
+      "rgb": "98, 152, 248",
       "text": "#ffffff",
-      "luma": 191
+      "luma": 190
     },
     {
       "url": "./artes/magi/magi_5.jpg",
@@ -944,8 +1258,8 @@ window.ARTES_MANIFEST = {
     {
       "url": "./artes/magi/magi_8.jpg",
       "name": "magi 8",
-      "accent": "#d24248",
-      "rgb": "210, 66, 72",
+      "accent": "#d24247",
+      "rgb": "210, 66, 71",
       "text": "#ffffff",
       "luma": 163
     }
@@ -960,34 +1274,34 @@ window.ARTES_MANIFEST = {
       "luma": 55
     },
     {
-      "url": "./artes/mashle/mashle_2.png",
+      "url": "./artes/mashle/mashle_2.jpg",
       "name": "mashle 2",
-      "accent": "#f62021",
-      "rgb": "246, 32, 33",
+      "accent": "#f62022",
+      "rgb": "246, 32, 34",
       "text": "#ffffff",
       "luma": 36
     },
     {
-      "url": "./artes/mashle/mashle_3.png",
+      "url": "./artes/mashle/mashle_3.jpg",
       "name": "mashle 3",
-      "accent": "#1eeaf6",
-      "rgb": "30, 234, 246",
+      "accent": "#1ee9f6",
+      "rgb": "30, 233, 246",
       "text": "#09090b",
       "luma": 73
     },
     {
-      "url": "./artes/mashle/mashle_4.png",
+      "url": "./artes/mashle/mashle_4.jpg",
       "name": "mashle 4",
-      "accent": "#f8a262",
-      "rgb": "248, 162, 98",
+      "accent": "#f8a162",
+      "rgb": "248, 161, 98",
       "text": "#09090b",
       "luma": 82
     },
     {
-      "url": "./artes/mashle/mashle_5.png",
+      "url": "./artes/mashle/mashle_5.jpg",
       "name": "mashle 5",
-      "accent": "#f8a662",
-      "rgb": "248, 166, 98",
+      "accent": "#f8a762",
+      "rgb": "248, 167, 98",
       "text": "#09090b",
       "luma": 151
     },
@@ -1000,18 +1314,18 @@ window.ARTES_MANIFEST = {
       "luma": 188
     },
     {
-      "url": "./artes/mashle/mashle_7.png",
+      "url": "./artes/mashle/mashle_7.jpg",
       "name": "mashle 7",
-      "accent": "#f89a62",
-      "rgb": "248, 154, 98",
+      "accent": "#f89b62",
+      "rgb": "248, 155, 98",
       "text": "#09090b",
       "luma": 33
     },
     {
-      "url": "./artes/mashle/mashle_8.png",
+      "url": "./artes/mashle/mashle_8.jpg",
       "name": "mashle 8",
-      "accent": "#f61e1e",
-      "rgb": "246, 30, 30",
+      "accent": "#f87862",
+      "rgb": "248, 120, 98",
       "text": "#ffffff",
       "luma": 24
     }
@@ -1020,8 +1334,8 @@ window.ARTES_MANIFEST = {
     {
       "url": "./artes/mob-psycho/mob-psycho_1.jpg",
       "name": "mob-psycho 1",
-      "accent": "#ce7046",
-      "rgb": "206, 112, 70",
+      "accent": "#ce6b46",
+      "rgb": "206, 107, 70",
       "text": "#ffffff",
       "luma": 41
     },
@@ -1034,10 +1348,10 @@ window.ARTES_MANIFEST = {
       "luma": 97
     },
     {
-      "url": "./artes/mob-psycho/mob-psycho_3.png",
+      "url": "./artes/mob-psycho/mob-psycho_3.jpg",
       "name": "mob-psycho 3",
-      "accent": "#1ea5f6",
-      "rgb": "30, 165, 246",
+      "accent": "#1ea6f6",
+      "rgb": "30, 166, 246",
       "text": "#ffffff",
       "luma": 120
     },
@@ -1076,8 +1390,8 @@ window.ARTES_MANIFEST = {
     {
       "url": "./artes/mob-psycho/mob-psycho_8.jpg",
       "name": "mob-psycho 8",
-      "accent": "#f5a01e",
-      "rgb": "245, 160, 30",
+      "accent": "#f4a020",
+      "rgb": "244, 160, 32",
       "text": "#09090b",
       "luma": 233
     }
@@ -1086,16 +1400,16 @@ window.ARTES_MANIFEST = {
     {
       "url": "./artes/solo-leveling/solo-leveling_1.jpg",
       "name": "solo-leveling 1",
-      "accent": "#8b8b8b",
-      "rgb": "139, 139, 139",
+      "accent": "#8a8a8a",
+      "rgb": "138, 138, 138",
       "text": "#ffffff",
       "luma": 175
     },
     {
       "url": "./artes/solo-leveling/solo-leveling_2.jpg",
       "name": "solo-leveling 2",
-      "accent": "#f61e33",
-      "rgb": "246, 30, 51",
+      "accent": "#f51f30",
+      "rgb": "245, 31, 48",
       "text": "#ffffff",
       "luma": 82
     },
@@ -1108,10 +1422,10 @@ window.ARTES_MANIFEST = {
       "luma": 148
     },
     {
-      "url": "./artes/solo-leveling/solo-leveling_4.png",
+      "url": "./artes/solo-leveling/solo-leveling_4.jpg",
       "name": "solo-leveling 4",
-      "accent": "#7258d3",
-      "rgb": "114, 88, 211",
+      "accent": "#5946ce",
+      "rgb": "89, 70, 206",
       "text": "#ffffff",
       "luma": 71
     },
@@ -1132,7 +1446,7 @@ window.ARTES_MANIFEST = {
       "luma": 68
     },
     {
-      "url": "./artes/solo-leveling/solo-leveling_7.png",
+      "url": "./artes/solo-leveling/solo-leveling_7.jpg",
       "name": "solo-leveling 7",
       "accent": "#663ada",
       "rgb": "102, 58, 218",
@@ -1140,7 +1454,7 @@ window.ARTES_MANIFEST = {
       "luma": 56
     },
     {
-      "url": "./artes/solo-leveling/solo-leveling_8.png",
+      "url": "./artes/solo-leveling/solo-leveling_8.jpg",
       "name": "solo-leveling 8",
       "accent": "#84949c",
       "rgb": "132, 148, 156",
@@ -1150,7 +1464,7 @@ window.ARTES_MANIFEST = {
   ],
   "tensura": [
     {
-      "url": "./artes/tensura/tensura_1.png",
+      "url": "./artes/tensura/tensura_1.jpg",
       "name": "tensura 1",
       "accent": "#1e7ef6",
       "rgb": "30, 126, 246",
@@ -1168,9 +1482,9 @@ window.ARTES_MANIFEST = {
     {
       "url": "./artes/tensura/tensura_3.jpg",
       "name": "tensura 3",
-      "accent": "#36d0f7",
-      "rgb": "54, 208, 247",
-      "text": "#09090b",
+      "accent": "#1e7bf6",
+      "rgb": "30, 123, 246",
+      "text": "#ffffff",
       "luma": 166
     },
     {
@@ -1198,10 +1512,10 @@ window.ARTES_MANIFEST = {
       "luma": 64
     },
     {
-      "url": "./artes/tensura/tensura_7.png",
+      "url": "./artes/tensura/tensura_7.jpg",
       "name": "tensura 7",
-      "accent": "#1e4ff6",
-      "rgb": "30, 79, 246",
+      "accent": "#1e50f6",
+      "rgb": "30, 80, 246",
       "text": "#ffffff",
       "luma": 23
     },
@@ -1214,20 +1528,70 @@ window.ARTES_MANIFEST = {
       "luma": 161
     }
   ],
+  "tower-of-god": [
+    {
+      "url": "./artes/tower-of-god/tower-of-god_1.jpg",
+      "name": "tower-of-god 1",
+      "accent": "#62cdf8",
+      "rgb": "98, 205, 248",
+      "text": "#09090b",
+      "luma": 90
+    },
+    {
+      "url": "./artes/tower-of-god/tower-of-god_2.jpg",
+      "name": "tower-of-god 2",
+      "accent": "#1e58f6",
+      "rgb": "30, 88, 246",
+      "text": "#ffffff",
+      "luma": 65
+    },
+    {
+      "url": "./artes/tower-of-god/tower-of-god_3.jpg",
+      "name": "tower-of-god 3",
+      "accent": "#f6371e",
+      "rgb": "246, 55, 30",
+      "text": "#ffffff",
+      "luma": 163
+    },
+    {
+      "url": "./artes/tower-of-god/tower-of-god_4.jpg",
+      "name": "tower-of-god 4",
+      "accent": "#f61e21",
+      "rgb": "246, 30, 33",
+      "text": "#ffffff",
+      "luma": 42
+    },
+    {
+      "url": "./artes/tower-of-god/tower-of-god_5.jpg",
+      "name": "tower-of-god 5",
+      "accent": "#f6211e",
+      "rgb": "246, 33, 30",
+      "text": "#ffffff",
+      "luma": 54
+    },
+    {
+      "url": "./artes/tower-of-god/tower-of-god_6.jpg",
+      "name": "tower-of-god 6",
+      "accent": "#db3846",
+      "rgb": "219, 56, 70",
+      "text": "#ffffff",
+      "luma": 39
+    }
+  ],
   "vagabond": [
     {
       "url": "./artes/vagabond/vagabond_1.jpg",
       "name": "vagabond 1",
-      "accent": "#f8bf62",
-      "rgb": "248, 191, 98",
+      "accent": "#f8c362",
+      "rgb": "248, 195, 98",
       "text": "#09090b",
       "luma": 124
     },
     {
       "url": "./artes/vagabond/vagabond_2.jpg",
       "name": "vagabond 2",
-      "accent": "#848990",
-      "rgb": "132, 137, 144",
+      "accent": "#8a8f98",
+      "rgb": "138, 143, 152",
       "text": "#ffffff",
       "luma": 168
     },
@@ -1242,8 +1606,8 @@ window.ARTES_MANIFEST = {
     {
       "url": "./artes/vagabond/vagabond_4.jpg",
       "name": "vagabond 4",
-      "accent": "#ce6f46",
-      "rgb": "206, 111, 70",
+      "accent": "#ce6e46",
+      "rgb": "206, 110, 70",
       "text": "#ffffff",
       "luma": 184
     },
@@ -1266,8 +1630,8 @@ window.ARTES_MANIFEST = {
     {
       "url": "./artes/vagabond/vagabond_7.jpg",
       "name": "vagabond 7",
-      "accent": "#8a898b",
-      "rgb": "138, 137, 139",
+      "accent": "#8d8b8e",
+      "rgb": "141, 139, 142",
       "text": "#ffffff",
       "luma": 52
     },
@@ -1278,6 +1642,122 @@ window.ARTES_MANIFEST = {
       "rgb": "137, 137, 138",
       "text": "#ffffff",
       "luma": 202
+    }
+  ],
+  "valorant": [
+    {
+      "url": "./artes/valorant/valorant_1.jpg",
+      "name": "valorant 1",
+      "accent": "#f862b5",
+      "rgb": "248, 98, 181",
+      "text": "#ffffff",
+      "luma": 81
+    },
+    {
+      "url": "./artes/valorant/valorant_2.jpg",
+      "name": "valorant 2",
+      "accent": "#2ef6ac",
+      "rgb": "46, 246, 172",
+      "text": "#09090b",
+      "luma": 98
+    },
+    {
+      "url": "./artes/valorant/valorant_3.jpg",
+      "name": "valorant 3",
+      "accent": "#68e1f3",
+      "rgb": "104, 225, 243",
+      "text": "#09090b",
+      "luma": 65
+    },
+    {
+      "url": "./artes/valorant/valorant_4.jpg",
+      "name": "valorant 4",
+      "accent": "#f8cc55",
+      "rgb": "248, 204, 85",
+      "text": "#09090b",
+      "luma": 75
+    },
+    {
+      "url": "./artes/valorant/valorant_5.jpg",
+      "name": "valorant 5",
+      "accent": "#3ba4f7",
+      "rgb": "59, 164, 247",
+      "text": "#ffffff",
+      "luma": 111
+    },
+    {
+      "url": "./artes/valorant/valorant_6.jpg",
+      "name": "valorant 6",
+      "accent": "#5a1ef6",
+      "rgb": "90, 30, 246",
+      "text": "#ffffff",
+      "luma": 33
+    },
+    {
+      "url": "./artes/valorant/valorant_7.jpg",
+      "name": "valorant 7",
+      "accent": "#1ec2f6",
+      "rgb": "30, 194, 246",
+      "text": "#ffffff",
+      "luma": 49
+    },
+    {
+      "url": "./artes/valorant/valorant_8.jpg",
+      "name": "valorant 8",
+      "accent": "#edb127",
+      "rgb": "237, 177, 39",
+      "text": "#09090b",
+      "luma": 97
+    }
+  ],
+  "yowamushi-pedal": [
+    {
+      "url": "./artes/yowamushi-pedal/yowamushi-pedal_1.jpg",
+      "name": "yowamushi-pedal 1",
+      "accent": "#68b4f1",
+      "rgb": "104, 180, 241",
+      "text": "#ffffff",
+      "luma": 117
+    },
+    {
+      "url": "./artes/yowamushi-pedal/yowamushi-pedal_2.jpg",
+      "name": "yowamushi-pedal 2",
+      "accent": "#7e8bdd",
+      "rgb": "126, 139, 221",
+      "text": "#ffffff",
+      "luma": 206
+    },
+    {
+      "url": "./artes/yowamushi-pedal/yowamushi-pedal_3.jpg",
+      "name": "yowamushi-pedal 3",
+      "accent": "#f6ca1e",
+      "rgb": "246, 202, 30",
+      "text": "#09090b",
+      "luma": 187
+    },
+    {
+      "url": "./artes/yowamushi-pedal/yowamushi-pedal_4.jpg",
+      "name": "yowamushi-pedal 4",
+      "accent": "#f6de20",
+      "rgb": "246, 222, 32",
+      "text": "#09090b",
+      "luma": 207
+    },
+    {
+      "url": "./artes/yowamushi-pedal/yowamushi-pedal_5.jpg",
+      "name": "yowamushi-pedal 5",
+      "accent": "#1e5ef6",
+      "rgb": "30, 94, 246",
+      "text": "#ffffff",
+      "luma": 89
+    },
+    {
+      "url": "./artes/yowamushi-pedal/yowamushi-pedal_6.jpg",
+      "name": "yowamushi-pedal 6",
+      "accent": "#f1dd63",
+      "rgb": "241, 221, 99",
+      "text": "#09090b",
+      "luma": 146
     }
   ]
 };
