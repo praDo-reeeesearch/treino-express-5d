@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Gera www/artes-manifest.js e www/artes-manifest.json a partir de www/artes/*,
-com extração automática da cor dominante vibrante de cada imagem (100% offline)."""
+com extração automática da cor dominante vibrante de cada imagem (100% offline).
+Também cria as miniaturas da galeria em www/artes-thumbs/ (requer Pillow)."""
 
 import colorsys
 import json
@@ -14,6 +15,8 @@ ROOT = Path(__file__).resolve().parent.parent
 ARTES_DIR = ROOT / "www" / "artes"
 OUT_JS = ROOT / "www" / "artes-manifest.js"
 OUT_JSON = ROOT / "www" / "artes-manifest.json"
+THUMBS_DIR = ROOT / "www" / "artes-thumbs"
+THUMB_SIZE = (320, 430)  # cobre o cartão da galeria (109x146) em telas 3x
 IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp", ".avif"}
 
 FALLBACK_PALETTES = {
@@ -172,6 +175,43 @@ def extract_color_pil(path: Path, fallback):
         return None
 
 
+def load_previous_entries():
+    """Entradas do manifesto atual por URL. Cores são reaproveitadas enquanto o arquivo não mudar."""
+    try:
+        previous = json.loads(OUT_JSON.read_text(encoding="utf-8"))
+        return {e["url"]: e for items in previous.values() for e in items if isinstance(e, dict)}
+    except Exception:
+        return {}
+
+
+def ensure_thumb(path: Path, theme_name: str, unchanged: bool):
+    """Cria (se faltar ou se a arte mudou) a miniatura e devolve a URL relativa, ou None sem Pillow."""
+    thumb = THUMBS_DIR / theme_name / f"{path.stem}.webp"
+    if not (unchanged and thumb.exists()):
+        try:
+            from PIL import Image, ImageOps  # type: ignore
+
+            with Image.open(path) as im:
+                im = ImageOps.exif_transpose(im).convert("RGB")
+                # Mesmo enquadramento do CSS (.thumb-img: object-fit cover, centralizado)
+                im = ImageOps.fit(im, THUMB_SIZE, Image.LANCZOS)
+                thumb.parent.mkdir(parents=True, exist_ok=True)
+                im.save(thumb, "WEBP", quality=75, method=6)
+        except Exception:
+            return None
+    return f"./artes-thumbs/{theme_name}/{quote(thumb.name)}"
+
+
+def remove_orphan_thumbs(theme_files):
+    """Apaga miniaturas de artes que não existem mais."""
+    if not THUMBS_DIR.exists():
+        return
+    valid = {(theme, f"{f.stem}.webp") for theme, files in theme_files.items() for f in files}
+    for thumb in THUMBS_DIR.glob("*/*.webp"):
+        if (thumb.parent.name, thumb.name) not in valid:
+            thumb.unlink()
+
+
 def build_manifest():
     ARTES_DIR.mkdir(parents=True, exist_ok=True)
     all_images = []
@@ -196,13 +236,20 @@ def build_manifest():
 
     win_rgb_map = {} if has_pil else extract_colors_windows_batch(all_images)
 
+    previous = load_previous_entries()
     manifest = {}
     for theme_name, files in theme_files.items():
         fallback = FALLBACK_PALETTES.get(theme_name, FALLBACK_PALETTES["black-clover"])
         items = []
         for f in files:
             col = None
-            if has_pil:
+            url = f"./artes/{theme_name}/{quote(f.name)}"
+            size = f.stat().st_size
+            old = previous.get(url, {})
+            unchanged = old.get("bytes") == size and all(k in old for k in ("accent", "rgb", "text", "luma"))
+            if unchanged:
+                col = {k: old[k] for k in ("accent", "rgb", "text", "luma")}
+            elif has_pil:
                 col = extract_color_pil(f, fallback)
             elif str(f) in win_rgb_map:
                 rgb = win_rgb_map[str(f)]
@@ -213,15 +260,22 @@ def build_manifest():
                 col = dict(fallback)
                 col["luma"] = 90
 
-            items.append({
-                "url": f"./artes/{theme_name}/{quote(f.name)}",
+            item = {
+                "url": url,
                 "name": format_display_name(f.name),
                 "accent": col["accent"],
                 "rgb": col["rgb"],
                 "text": col["text"],
                 "luma": col.get("luma", 90),
-            })
+                "bytes": size,
+            }
+            thumb_url = ensure_thumb(f, theme_name, unchanged)
+            if thumb_url:
+                item["thumb"] = thumb_url
+            items.append(item)
         manifest[theme_name] = items
+
+    remove_orphan_thumbs(theme_files)
 
     OUT_JSON.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     js_content = (
