@@ -97,7 +97,7 @@ function renderHistory() {
 
   var rankEl = document.getElementById('rankStrip');
   if (rankEl) {
-    var xp = workoutsCount * 100 + Math.round(totalKm * 25);
+    var xp = computeUserRankingStats().xp; // mesmo cálculo da Rankeada
     var rk = getManaRank(xp);
     var streakWeeks = state.quoteWeek || 0;
     rankEl.innerHTML =
@@ -119,7 +119,7 @@ function renderHistory() {
     return '<div class="hist-item">' +
       '<div class="hist-head-row">' +
       '<div>' +
-      '<div class="hist-meta">' + (h.type === 'esteira' ? 'Esteira' : 'Musculação') + ' · ' + escHtml(h.date) + ' · ' + escHtml(h.duration) + volText + '</div>' +
+      '<div class="hist-meta">' + (h.type === 'esteira' ? escHtml((CARDIO_PROFILES[h.cardioType] || CARDIO_PROFILES.esteira).label) : 'Musculação') + ' · ' + escHtml(h.date) + ' · ' + escHtml(h.duration) + volText + '</div>' +
       '<div class="hist-title">' + escHtml(h.title) + '</div>' +
       '</div>' +
       '<button class="hist-del-btn" onclick="askDeleteHistory(\'' + escHtml(h.id) + '\')" aria-label="Remover registro">×</button>' +

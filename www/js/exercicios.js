@@ -512,6 +512,41 @@ function pickLibraryExercise(exIdx, group, itemIdx, isAddMode) {
   openEquipPickerSheet(exIdx, group, itemIdx, isAddMode);
 }
 
+var SWAP_META_KEYS = ['slug', 'primary', 'synergists', 'force', 'mechanic'];
+
+// Foto, músculos e padrão vêm do exercício novo; os do anterior são apagados
+function setExerciseMeta(ex, item) {
+  SWAP_META_KEYS.forEach(function (k) {
+    if (item[k]) ex[k] = clone(item[k]); else delete ex[k];
+  });
+}
+
+// Recordes e gráfico do exercício antigo não valem para o novo
+function resetExerciseIdentity(ex) {
+  ex.id = 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
+  delete ex._origSnapshot;
+}
+
+function clearExerciseRecords(ex) {
+  delete ex.prWeight;
+  delete ex.prBefore;
+  delete ex.lastRecord;
+}
+
+// Desfaz a troca "Só hoje" ao finalizar o treino
+function restoreSwappedExercise(ex) {
+  var snap = ex._origSnapshot;
+  delete ex._origSnapshot;
+  if (!snap) return;
+  if (Array.isArray(snap.sets)) {
+    clearExerciseRecords(ex);
+    SWAP_META_KEYS.concat('anim', 'equip').forEach(function (k) { delete ex[k]; });
+    delete snap.bisetGroup;
+  }
+  Object.keys(snap).forEach(function (k) { ex[k] = snap[k]; });
+  ex.sets.forEach(function (s) { s.done = false; });
+}
+
 function applyLibraryExerciseWithEquip(exIdx, group, itemIdx, isAddMode, equip) {
   var tpl = (EXERCISE_LIBRARY[group] || [])[itemIdx];
   if (!tpl) return;
@@ -520,6 +555,7 @@ function applyLibraryExerciseWithEquip(exIdx, group, itemIdx, isAddMode, equip) 
     var newId = 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
     var newEx = makeEx(newId, tpl.name, tpl.minReps, tpl.maxReps, tpl.restSec, tpl.step, tpl.weight, tpl.anim);
     newEx.equip = equip || '';
+    setExerciseMeta(newEx, tpl);
     day.exercises.push(newEx);
     expandedEx = day.exercises.length - 1;
     saveState(); renderWorkout(); closeSheet();
@@ -527,6 +563,11 @@ function applyLibraryExerciseWithEquip(exIdx, group, itemIdx, isAddMode, equip) 
     return;
   }
   var ex = day.exercises[exIdx];
+  if (ex.name !== tpl.name) {
+    resetExerciseIdentity(ex);
+    clearExerciseRecords(ex);
+  }
+  setExerciseMeta(ex, tpl);
   ex.name = tpl.name;
   ex.minReps = tpl.minReps;
   ex.maxReps = tpl.maxReps;
@@ -606,7 +647,7 @@ function addWorkoutDay() {
     subtitle: 'Personalizado',
     treadmillTip: '15 min de cardio moderado.',
     exercises: [
-      { id: 'd' + n + 'e1', name: 'Supino reto', minReps: 8, maxReps: 10, restOptions: [90], restSec: 90, step: 2, weight: 20, sets: [{ reps: 8, done: false, weight: 20 }, { reps: 8, done: false, weight: 20 }, { reps: 8, done: false, weight: 20 }] }
+      { id: 'c_' + Date.now() + '_1', name: 'Supino reto', minReps: 8, maxReps: 10, restOptions: [90], restSec: 90, step: 2, weight: 20, sets: [{ reps: 8, done: false, weight: 20 }, { reps: 8, done: false, weight: 20 }, { reps: 8, done: false, weight: 20 }] }
     ]
   };
   state.days.push(newDay);
@@ -623,7 +664,11 @@ function addWorkoutDay() {
 
 function removeCurrentWorkoutDay() {
   if (state.days.length <= 1) { toast('Mantenha pelo menos 1 dia'); return; }
-  state.days.splice(state.activeDay, 1);
+  var gone = state.activeDay;
+  state.days.splice(gone, 1);
+  state.weekDaysDone = (state.weekDaysDone || [])
+    .filter(function (d) { return d !== gone; })
+    .map(function (d) { return d > gone ? d - 1 : d; });
   // Remove o tema junto com o dia, para os demais dias manterem os seus
   if (Array.isArray(state.dayThemes) && state.dayThemes.length > 1) state.dayThemes.splice(state.activeDay, 1);
   state.days.forEach(function (d, i) { d.id = i; d.short = 'Dia ' + (i + 1); });
@@ -718,18 +763,18 @@ function applySwapExercise(exIdx, grp, libIdx, onlyToday) {
   var ex = state.days[state.activeDay].exercises[exIdx];
   if (!ex) return;
   if (onlyToday && !ex._origSnapshot) {
-    ex._origSnapshot = { name: ex.name, anim: ex.anim, equip: ex.equip, minReps: ex.minReps, maxReps: ex.maxReps, restSec: ex.restSec };
+    ex._origSnapshot = clone(ex);
   }
-  if (!onlyToday) delete ex._origSnapshot;
+  if (!onlyToday) resetExerciseIdentity(ex);
+  clearExerciseRecords(ex);
+  setExerciseMeta(ex, item);
   ex.name = item.name;
   ex.anim = item.anim || ex.anim;
   ex.equip = (item.equips && item.equips[0]) || '';
-  if (item.slug) ex.slug = item.slug;
-  if (item.primary) ex.primary = item.primary;
-  if (item.synergists) ex.synergists = item.synergists;
   ex.minReps = item.minReps || ex.minReps;
   ex.maxReps = item.maxReps || ex.maxReps;
   ex.restSec = item.restSec || ex.restSec;
+  ex.restOptions = (item.restOptions && item.restOptions.length) ? item.restOptions.slice() : (ex.restSec >= 90 ? [90, 120] : [60]);
   saveState();
   renderWorkout();
   closeSheet();
@@ -865,7 +910,10 @@ function setGuideVisualMode(mode) {
 function openExerciseGuide(exIdx) {
   clearInterval(guideLoopTimer);
   var ex = state.days[state.activeDay].exercises[exIdx];
-  var g = EXERCISE_GUIDES[ex.id];
+  var origEx = null;
+  INITIAL_DAYS.forEach(function (d) { d.exercises.forEach(function (e) { if (e.id === ex.id) origEx = e; }); });
+  // O guia do exercício padrão só vale se ele não foi trocado por outro
+  var g = (origEx && origEx.name === ex.name) ? EXERCISE_GUIDES[ex.id] : null;
   if (!g) {
     var lowName = String(ex.name || '').toLowerCase();
     var matchedKey = Object.keys(EXERCISE_GUIDES).find(function (k) {
@@ -984,7 +1032,7 @@ function openRenameSheet(exIdx) {
   var ex = state.days[state.activeDay].exercises[exIdx];
   openSheet(
     '<div class="sheet-title">Editar Exercício</div>' +
-    '<button class="secondary-btn" style="margin-bottom:14px;" onclick="openExerciseLibrarySheet(' + exIdx + ')">Trocar pela Biblioteca (59 exercícios)</button>' +
+    '<button class="secondary-btn" style="margin-bottom:14px;" onclick="openExerciseLibrarySheet(' + exIdx + ')">Trocar pela Biblioteca</button>' +
     '<div class="fluid-field"><label>Nome do exercício</label><input class="fluid-input" id="editExName" type="text" value="' + escHtml(ex.name) + '" /></div>' +
     '<div class="fluid-field"><label>Nota / Regulagem (opcional)</label><input class="fluid-input" id="editExNote" type="text" placeholder="Ex.: Banco furo 4 · polia 7" value="' + escHtml(ex.note || '') + '" /></div>' +
     '<div class="fluid-grid-2">' +
@@ -1009,7 +1057,10 @@ function confirmRename(exIdx) {
   var setsInp = document.getElementById('editExSets');
   var stepInp = document.getElementById('editExStep');
   var restInp = document.getElementById('editExRest');
-  if (nameInp && nameInp.value.trim()) ex.name = nameInp.value.trim();
+  if (nameInp && nameInp.value.trim() && nameInp.value.trim() !== ex.name) {
+    ex.name = nameInp.value.trim();
+    setExerciseMeta(ex, {});
+  }
   ex.note = noteInp ? noteInp.value.trim() : '';
   var minR = parseInt((minInp || {}).value, 10);
   var maxR = parseInt((maxInp || {}).value, 10);

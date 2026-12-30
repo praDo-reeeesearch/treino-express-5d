@@ -66,7 +66,9 @@ def apply_portrait_orientation():
         '<uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />',
         '<uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" />',
         '<uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />',
-        '<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="30" />',
+        '<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />',
+        # Sem limite de versão: o GPS da corrida na rua também precisa dela no Android 12+
+        '<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />',
     ]
     missing = [p for p in ble_perms if p.split('"')[1] not in text]
     if missing:

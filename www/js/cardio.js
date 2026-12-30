@@ -15,7 +15,7 @@ var bleState = {
   bpmSum: 0,
   bpmCount: 0,
   bpmMax: 0,
-  mobPeakSec: 0,
+  mob100: false,
   sessionKcal: 0,
   lastBpmTs: 0,
   reconnectAttempts: 0,
@@ -52,6 +52,17 @@ function getHrZone(bpm) {
   return 'Z1';
 }
 
+// Cada cardio começa do zero, sem herdar BPM, calorias e distância do anterior
+function resetCardioSessionStats() {
+  bleState.bpmSum = 0;
+  bleState.bpmCount = 0;
+  bleState.bpmMax = 0;
+  bleState.sessionKcal = 0;
+  bleState.lastBpmTs = 0;
+  bleState.mob100 = false;
+  gpsState.distKm = 0;
+}
+
 function onLiveBpm(bpm) {
   if (!bpm || bpm < 35 || bpm > 235) return;
   var now = Date.now();
@@ -68,6 +79,7 @@ function onLiveBpm(bpm) {
   bleState.bpmSum += bpm;
   bleState.bpmCount += 1;
   if (bpm > bleState.bpmMax) bleState.bpmMax = bpm;
+  if (state.timers.runRunning && getMobPercent() >= 100) bleState.mob100 = true;
   updateBleUI();
   if (state.runTheme === 'mob' && getMobPercent() >= 100 && !mobAlerted) {
     mobAlerted = true;
@@ -101,10 +113,12 @@ function updateBleUI() {
 function disconnectBle() {
   bleState.manualDisconnect = true;
   bleState.reconnectAttempts = 0;
+  clearTimeout(bleReconnectTimer);
+  clearTimeout(bleNoDataTimer);
+  removeBleListeners();
   var capBle = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.BluetoothLe;
   if (capBle && bleState.deviceId) {
-    try { capBle.stopNotifications({ deviceId: bleState.deviceId, service: HR_SERVICE, characteristic: HR_CHAR }); } catch (e) {}
-    try { capBle.disconnect({ deviceId: bleState.deviceId }); } catch (e) {}
+    releaseCapBleDevice(capBle, bleState.deviceId);
   }
   if (bleState.webDevice && bleState.webDevice.gatt && bleState.webDevice.gatt.connected) {
     try { bleState.webDevice.gatt.disconnect(); } catch (e) {}
@@ -120,36 +134,131 @@ function disconnectBle() {
   toast('Huawei Band 10 desconectada');
 }
 
+var bleListeners = [];
+var bleReconnectTimer = null;
+var bleNoDataTimer = null;
+
+function removeBleListeners() {
+  bleListeners.forEach(function (l) {
+    try { if (l && typeof l.remove === 'function') l.remove(); } catch (e) {}
+  });
+  bleListeners = [];
+}
+
+// Sem isto o plugin mantém a conexão antiga e as próximas tentativas reutilizam serviços desatualizados
+async function releaseCapBleDevice(capBle, deviceId) {
+  try { await capBle.disconnect({ deviceId: deviceId }); } catch (e) {}
+}
+
+function onCapBleDisconnected(capBle, deviceId) {
+  removeBleListeners();
+  clearTimeout(bleNoDataTimer);
+  bleState.connected = false;
+  bleState.liveBpm = 0;
+  bleState.lastBpmTs = 0;
+  updateBleUI();
+  scheduleBleReconnect(capBle, deviceId);
+}
+
+function scheduleBleReconnect(capBle, deviceId) {
+  clearTimeout(bleReconnectTimer);
+  if (bleState.manualDisconnect) return;
+  if (bleState.reconnectAttempts >= 3) {
+    toast('Pulseira desconectada. Confira a transmissão de FC e conecte de novo.');
+    return;
+  }
+  bleState.reconnectAttempts++;
+  toast('Pulseira desconectou — reconectando (' + bleState.reconnectAttempts + '/3)...');
+  bleReconnectTimer = setTimeout(function () {
+    if (bleState.connected || bleState.connecting || bleState.manualDisconnect) return;
+    connectCapBleDevice(capBle, deviceId).catch(function () { scheduleBleReconnect(capBle, deviceId); });
+  }, 3000);
+}
+
 async function connectCapBleDevice(capBle, deviceId) {
-  await capBle.connect({
-    deviceId: deviceId,
-    onDisconnect: function () {
-      bleState.connected = false;
-      bleState.liveBpm = 0;
-      bleState.lastBpmTs = 0;
-      updateBleUI();
-      if (!bleState.manualDisconnect && bleState.reconnectAttempts < 3) {
-        bleState.reconnectAttempts++;
-        toast('Band 10 desconectou — reconectando (' + bleState.reconnectAttempts + '/3)...');
-        setTimeout(function () {
-          if (!bleState.connected && !bleState.manualDisconnect) {
-            connectCapBleDevice(capBle, deviceId).catch(function () {});
-          }
-        }, 3000);
-      }
+  var hr = { deviceId: deviceId, service: HR_SERVICE, characteristic: HR_CHAR };
+  clearTimeout(bleReconnectTimer);
+  removeBleListeners();
+  await releaseCapBleDevice(capBle, deviceId);
+  try {
+    await capBle.connect({ deviceId: deviceId, timeout: 15000 });
+    bleListeners.push(await capBle.addListener('notification|' + deviceId + '|' + HR_SERVICE + '|' + HR_CHAR, function (res) {
+      onLiveBpm(parseHeartRateValue(res && res.value));
+    }));
+    try {
+      await capBle.startNotifications(hr);
+    } catch (firstErr) {
+      // O Android guarda a lista de serviços de antes da transmissão ser ligada: atualiza e tenta de novo
+      await capBle.discoverServices({ deviceId: deviceId, timeout: 10000 });
+      await capBle.startNotifications(hr);
     }
-  });
-  var evKey = 'notification|' + deviceId + '|' + HR_SERVICE + '|' + HR_CHAR;
-  capBle.addListener(evKey, function (res) {
-    onLiveBpm(parseHeartRateValue(res && res.value));
-  });
-  await capBle.startNotifications({ deviceId: deviceId, service: HR_SERVICE, characteristic: HR_CHAR });
+    bleListeners.push(await capBle.addListener('disconnected|' + deviceId, function () {
+      onCapBleDisconnected(capBle, deviceId);
+    }));
+  } catch (err) {
+    removeBleListeners();
+    await releaseCapBleDevice(capBle, deviceId);
+    throw err;
+  }
   bleState.deviceId = deviceId;
   bleState.connected = true;
   bleState.connecting = false;
   bleState.reconnectAttempts = 0;
   try { localStorage.setItem('manazone_ble_device_id', deviceId); } catch (e) {}
   updateBleUI();
+  clearTimeout(bleNoDataTimer);
+  bleNoDataTimer = setTimeout(function () {
+    if (bleState.connected && !bleState.liveBpm) toast('Conectada, mas sem BPM. Ajuste a pulseira no pulso.');
+  }, 12000);
+}
+
+var BLE_BROADCAST_STEPS =
+  '<ol style="margin:0 0 12px;padding-left:20px;font-size:13px;line-height:1.6;color:#ffffff;">' +
+  '<li>Na pulseira: <b>Configurações → Transmissão de dados de FC</b> (HR Data Broadcasts).</li>' +
+  '<li>Ative e <b>deixe essa tela aberta</b> na pulseira.</li>' +
+  '<li>Toque em Buscar e escolha o item com <b>❤️ BPM</b>.</li>' +
+  '</ol>' +
+  '<div style="font-size:11px;line-height:1.45;color:var(--muted);margin-bottom:12px;">Estar conectada ao Huawei Saúde não basta: ele não repassa os batimentos a outros apps. Durante a transmissão, a pulseira pode sair do Huawei Saúde; ela volta depois.</div>';
+
+function bleErrorReason(msg) {
+  var m = String(msg || '').toLowerCase();
+  if (m.indexOf('characteristic not found') !== -1) return 'O aparelho conectou, mas não está transmitindo batimentos.';
+  if (m.indexOf('permission') !== -1) return 'Falta permissão: no Android, permita "Dispositivos por perto" para o ManaZone.';
+  if (m.indexOf('not available') !== -1 || m.indexOf('not enabled') !== -1) return 'O Bluetooth do celular parece estar desligado.';
+  if (m.indexOf('timeout') !== -1) return 'O aparelho não respondeu. Pode estar ocupado com outro app ou sem transmitir.';
+  return 'Não foi possível conectar.';
+}
+
+function showBleError(kind, err, deviceId) {
+  var emsg = (err && err.message) ? err.message : String(err || 'erro desconhecido');
+  bleState.connecting = false;
+  bleState.connected = false;
+  updateBleUI();
+  openSheet(
+    '<div class="sheet-title">Pulseira não conectou</div>' +
+    '<div class="sheet-sub" style="margin-top:0;margin-bottom:10px;">' + escHtml(bleErrorReason(emsg)) + '</div>' +
+    BLE_BROADCAST_STEPS +
+    '<button class="primary-btn" style="margin-top:0;" onclick="scanNearbyBleByRssi()">Buscar</button>' +
+    '<div style="font-size:10px;color:var(--muted);margin-top:10px;">Detalhe: ' + escHtml(emsg) + '</div>'
+  );
+  logAppError(kind, emsg, deviceId || '');
+}
+
+// Lê o nome direto do anúncio BLE (tipos 0x08/0x09), pois o Android nem sempre o informa
+function nameFromAdvertisement(rawHex) {
+  try {
+    var hex = String(rawHex || '').replace(/[^0-9a-fA-F]/g, '');
+    for (var i = 0; i + 4 <= hex.length;) {
+      var len = parseInt(hex.substr(i, 2), 16);
+      if (!len) break;
+      var type = parseInt(hex.substr(i + 2, 2), 16);
+      if (type === 8 || type === 9) {
+        return decodeURIComponent(hex.substr(i + 4, (len - 1) * 2).replace(/(..)/g, '%$1'));
+      }
+      i += (len + 1) * 2;
+    }
+  } catch (e) {}
+  return '';
 }
 
 async function pickBondedBleDevice(deviceId, devName) {
@@ -165,48 +274,49 @@ async function pickBondedBleDevice(deviceId, devName) {
     await connectCapBleDevice(capBle, deviceId);
     toast((devName || 'Huawei Band 10') + ' conectada! BPM ao vivo.');
   } catch (err) {
-    bleState.connecting = false;
-    bleState.connected = false;
-    updateBleUI();
-    var emsg = (err && err.message) ? err.message : String(err || 'erro desconhecido');
-    toast('Erro BLE: ' + emsg);
-    if (typeof logAppError === 'function') logAppError('BLE', emsg, deviceId);
+    showBleError('BLE', err, deviceId);
   }
 }
 window.pickBondedBleDevice = pickBondedBleDevice;
 
+async function stopBleScan(capBle, listener) {
+  try { await capBle.stopLEScan(); } catch (e) {}
+  try { if (listener && typeof listener.remove === 'function') await listener.remove(); } catch (e) {}
+}
+
 async function scanNearbyBleByRssi() {
   var capBle = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.BluetoothLe;
   if (!capBle) { toast('Disponível apenas no APK Android'); return; }
+  if (bleState.connecting) return;
   bleState.manualDisconnect = false;
   bleState.connecting = true;
   updateBleUI();
   openSheet(
     '<div class="sheet-title">Escaneando por Proximidade...</div>' +
-    '<div class="sheet-sub" style="margin-top:0;">Encoste a <b>Huawei Band 10</b> (com Transmissão de FC ligada) no celular. Aguarde 5 segundos...</div>'
+    '<div class="sheet-sub" style="margin-top:0;">Encoste a <b>Huawei Band 10</b> (com a tela de Transmissão de FC aberta) no celular. Aguarde 8 segundos...</div>'
   );
+  var listener = null;
   try {
     await capBle.initialize({ androidNeverForLocation: true });
     var found = {};
-    var listener = await capBle.addListener('onScanResult', function (res) {
+    listener = await capBle.addListener('onScanResult', function (res) {
       if (!res || !res.device || !res.device.deviceId) return;
       var id = res.device.deviceId;
       var rssi = typeof res.rssi === 'number' ? res.rssi : -100;
       var uuids = Array.isArray(res.uuids) ? res.uuids.join(',').toLowerCase() : '';
       var hasHr = uuids.indexOf('180d') !== -1;
-      if (!found[id] || rssi > found[id].rssi || hasHr) {
-        found[id] = {
-          deviceId: id,
-          name: res.device.name || (found[id] && found[id].name) || '',
-          rssi: rssi,
-          hasHr: hasHr || (found[id] && found[id].hasHr)
-        };
-      }
+      var prev = found[id] || { name: '', rssi: -127, hasHr: false };
+      found[id] = {
+        deviceId: id,
+        name: prev.name || res.device.name || nameFromAdvertisement(res.rawAdvertisement),
+        rssi: Math.max(prev.rssi, rssi),
+        hasHr: hasHr || prev.hasHr
+      };
     });
-    await capBle.requestLEScan({ allowDuplicates: false });
-    await new Promise(function (resolve) { setTimeout(resolve, 4500); });
-    try { await capBle.stopLEScan(); } catch (e) {}
-    try { if (listener && typeof listener.remove === 'function') listener.remove(); } catch (e) {}
+    // scanMode 2 = busca de baixa latência; duplicados trazem o nome e o serviço de FC que chegam depois
+    await capBle.requestLEScan({ allowDuplicates: true, scanMode: 2 });
+    await new Promise(function (resolve) { setTimeout(resolve, 8000); });
+    await stopBleScan(capBle, listener);
     bleState.connecting = false;
     updateBleUI();
 
@@ -237,16 +347,15 @@ async function scanNearbyBleByRssi() {
     }).join('');
     openSheet(
       '<div class="sheet-title">Mais Próximos do Celular</div>' +
-      '<div class="sheet-sub" style="margin-top:0;margin-bottom:10px;">Ordenado pelo sinal mais forte (a Band 10 encostada no celular aparece no topo).</div>' +
+      (list[0].hasHr
+        ? '<div class="sheet-sub" style="margin-top:0;margin-bottom:10px;">Toque no item com <b>❤️ BPM</b>: é ele que está transmitindo batimentos.</div>'
+        : '<div class="sheet-sub" style="margin-top:0;margin-bottom:10px;">Nenhum aparelho está transmitindo batimentos agora.</div>' + BLE_BROADCAST_STEPS) +
       '<div style="max-height:46vh;overflow-y:auto;margin-bottom:12px;">' + rows + '</div>' +
-      '<button class="secondary-btn" onclick="scanNearbyBleByRssi()">Escanear novamente (5s)</button>'
+      '<button class="secondary-btn" onclick="scanNearbyBleByRssi()">Buscar novamente (8s)</button>'
     );
   } catch (err) {
-    bleState.connecting = false;
-    updateBleUI();
-    var emsg = (err && err.message) ? err.message : String(err || 'erro scan');
-    toast('Erro Scan BLE: ' + emsg);
-    if (typeof logAppError === 'function') logAppError('BLE_SCAN', emsg, '');
+    await stopBleScan(capBle, listener);
+    showBleError('BLE_SCAN', err, '');
   }
 }
 window.scanNearbyBleByRssi = scanNearbyBleByRssi;
@@ -264,10 +373,7 @@ async function scanNewBleDevice() {
     await connectCapBleDevice(capBle, dev.deviceId);
     toast((dev.name || 'Huawei Band 10') + ' conectada! BPM ao vivo.');
   } catch (err) {
-    bleState.connecting = false;
-    bleState.connected = false;
-    updateBleUI();
-    toast('Na Band 10: Ajustes → Transmissão de FC → Ativar, e tente de novo.');
+    showBleError('BLE', err, '');
   }
 }
 window.scanNewBleDevice = scanNewBleDevice;
@@ -332,10 +438,7 @@ async function toggleBleHeartRate() {
       toast('Huawei Band 10 conectada! BPM ao vivo.');
       return;
     } catch (err) {
-      bleState.connecting = false;
-      bleState.connected = false;
-      updateBleUI();
-      toast('Na Band 10: Ajustes → Transmissão de FC → Ativar, e tente de novo.');
+      showBleError('BLE', err, '');
       return;
     }
   }
@@ -579,6 +682,7 @@ function startRunBlocks() {
   state.runConfig.mode = 'blocks';
   lastBlockIdx = 0;
   activeRunTargetLabel = 'Etapa 1/' + blocks.length + ' · Coloque ' + Number(blocks[0].speed).toFixed(1) + ' km/h';
+  resetCardioSessionStats();
   state.timers.runAccumSec = 0;
   state.timers.runStartedAt = Date.now();
   state.timers.runRunning = true;
@@ -613,6 +717,7 @@ function applyRunPreset(preset) {
     state.runConfig.mode = 'livre';
     activeRunTargetLabel = isStreet ? 'Corrida Livre na Rua' : 'Corrida Livre na Esteira';
   }
+  resetCardioSessionStats();
   state.timers.runAccumSec = 0;
   state.timers.runStartedAt = Date.now();
   state.timers.runRunning = true;
@@ -634,10 +739,29 @@ function haversineKm(lat1, lon1, lat2, lon2) {
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
+function stopStreetGps() {
+  try { if (gpsState.watchId !== null) navigator.geolocation.clearWatch(gpsState.watchId); } catch (e) {}
+  gpsState.watching = false;
+  gpsState.watchId = null;
+}
+
+function onGpsPosition(pos) {
+  if (pos.coords.accuracy >= 60) return;
+  var lat = pos.coords.latitude, lon = pos.coords.longitude;
+  var paused = !state.timers.runRunning && getRunElapsed() > 0;
+  if (gpsState.lastLat !== null && !paused) {
+    var seg = haversineKm(gpsState.lastLat, gpsState.lastLon, lat, lon);
+    // Espera acumular 5 m antes de mover a referência; senão os passos curtos nunca somam
+    if (seg <= 0.005) return;
+    if (seg < 0.5) gpsState.distKm += seg;
+  }
+  gpsState.lastLat = lat; gpsState.lastLon = lon;
+  renderRunSpecPanel();
+}
+
 function toggleStreetGps() {
   if (gpsState.watching) {
-    try { if (gpsState.watchId !== null) navigator.geolocation.clearWatch(gpsState.watchId); } catch (e) {}
-    gpsState.watching = false; gpsState.watchId = null;
+    stopStreetGps();
     renderRunSpecPanel();
     toast('GPS pausado');
     return;
@@ -647,18 +771,11 @@ function toggleStreetGps() {
   gpsState.lastLat = null; gpsState.lastLon = null;
   renderRunSpecPanel();
   toast('GPS ativado para corrida na rua');
-  gpsState.watchId = navigator.geolocation.watchPosition(function (pos) {
-    var lat = pos.coords.latitude, lon = pos.coords.longitude;
-    if (gpsState.lastLat !== null && pos.coords.accuracy < 60) {
-      var seg = haversineKm(gpsState.lastLat, gpsState.lastLon, lat, lon);
-      if (seg > 0.005 && seg < 0.5) gpsState.distKm += seg;
-    }
-    gpsState.lastLat = lat; gpsState.lastLon = lon;
+  gpsState.watchId = navigator.geolocation.watchPosition(onGpsPosition, function (err) {
+    if (err && err.code !== 1) return; // sinal fraco: continua tentando
+    stopStreetGps();
     renderRunSpecPanel();
-  }, function () {
-    gpsState.watching = false;
-    renderRunSpecPanel();
-    toast('Permissão de GPS negada ou sinal fraco');
+    toast('Permissão de GPS negada');
   }, { enableHighAccuracy: true, maximumAge: 3000, timeout: 10000 });
 }
 
@@ -937,6 +1054,9 @@ function renderTreadmill() {
     setText(kicker, 'LIVRE');
     setText(sub, isRunning ? 'Ritmo constante' : 'Pronto para correr');
   }
+  if (cType === 'corrida-rua' && gpsState.watching && elapsed > 0) {
+    setText(sub, 'GPS ' + gpsState.distKm.toFixed(2) + ' km' + (gpsState.distKm >= 0.05 ? (' · ' + fmtPaceSec(elapsed / gpsState.distKm) + '/km') : ''));
+  }
 
   if (ring) ring.style.strokeDashoffset = String(circum * (1 - ratio));
   setText(document.getElementById('runToggleBtn'), isRunning ? 'Pausar' : 'Iniciar');
@@ -1008,6 +1128,7 @@ function toggleRunTimer() {
     t.runRunning = false;
     t.runStartedAt = 0;
   } else {
+    if (!getRunElapsed()) resetCardioSessionStats();
     t.runRunning = true;
     t.runStartedAt = Date.now();
   }
@@ -1022,6 +1143,7 @@ function resetRunTimer() {
   state.timers.runStartedAt = 0;
   state.timers.runAccumSec = 0;
   mobAlerted = false;
+  resetCardioSessionStats();
   saveState();
   renderTreadmill();
 }
@@ -1037,7 +1159,7 @@ function openRunLogSheet() {
   var cProf = CARDIO_PROFILES[cType];
   var fieldsHtml = '';
   var blocksBannerHtml = '';
-  if (isBlocks && blocks.length && (cType === 'corrida-esteira' || cType === 'corrida-rua' || cType === 'bike' || cType === 'eliptico')) {
+  if (isBlocks && blocks.length && (cType === 'esteira' || cType === 'corrida-rua' || cType === 'bike' || cType === 'eliptico')) {
     var avgPaceBlocks = (blocksKm > 0.01 && defaultMin > 0) ? fmtPaceSec(Math.round((defaultMin * 60) / blocksKm)) : '—';
     blocksBannerHtml =
       '<div style="padding:10px 12px;margin-bottom:12px;border-radius:12px;background:rgba(255,255,255,0.05);border:1px solid color-mix(in srgb, var(--accent) 42%, transparent);font-size:12px;color:rgba(240,242,250,0.92);">' +
@@ -1108,6 +1230,7 @@ function openRunLogSheet() {
       '</div>';
   }
 
+  var hasHealth = !!(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Health);
   var prefillBandKcal = bleState.sessionKcal >= 10 ? String(Math.round(bleState.sessionKcal)) : '';
   openSheet(
     '<div class="sheet-title">Registrar ' + escHtml(cProf.label) + '</div>' +
@@ -1116,7 +1239,7 @@ function openRunLogSheet() {
     '<div class="fluid-field"><label>Calorias Huawei Band 10 (opcional)</label>' +
     '<div style="display:flex;gap:8px;align-items:center;">' +
     '<input class="fluid-input num" id="logBandKcal" type="number" value="' + prefillBandKcal + '" placeholder="Deixe vazio para estimativa" />' +
-    '<button class="secondary-btn" style="width:auto;padding:0 12px;height:38px;font-size:11px;flex-shrink:0;" onclick="syncHuaweiHealthConnect()">⌚ Health Connect</button>' +
+    (hasHealth ? '<button class="secondary-btn" style="width:auto;padding:0 12px;height:38px;font-size:11px;flex-shrink:0;" onclick="syncHuaweiHealthConnect()">⌚ Health Connect</button>' : '') +
     '</div></div>' +
     '<div id="runCalcPreview" style="font-size:12px;color:var(--accent);margin-bottom:14px;"></div>' +
     '<div class="sheet-actions-row">' +
@@ -1223,6 +1346,7 @@ function saveRunLog() {
   var mins = parseFloat((document.getElementById('logMin') || {}).value) || 0;
   var bw = parseFloat((document.getElementById('logBw') || {}).value) || 75;
   var bandRaw = ((document.getElementById('logBandKcal') || {}).value || '').trim();
+  if (mins <= 0) { toast('Informe o tempo do cardio'); return; }
   state.bodyWeightKg = bw;
 
   var dist = 0, est = 0, titleStr = '', sumStr = '';
@@ -1269,7 +1393,7 @@ function saveRunLog() {
     var avgBpm = Math.round(bleState.bpmSum / bleState.bpmCount);
     hrSuffix = ' · BPM méd: ' + avgBpm + ' (máx: ' + bleState.bpmMax + ')';
   }
-  var prevBestPace = (cType === 'esteira' || cType === 'corrida-rua' || cType === 'corrida-esteira') ? getRunPrStats().bestPaceSec : 0;
+  var prevBestPace = (cType === 'esteira' || cType === 'corrida-rua') ? getRunPrStats().bestPaceSec : 0;
   var curPaceSec = (dist >= 0.5 && mins > 0) ? Math.round((mins * 60) / dist) : 0;
   var isPacePr = !!(curPaceSec && dist >= 1 && (!prevBestPace || curPaceSec < prevBestPace - 1));
   var floorsVal = (cType === 'escada') ? (parseInt((document.getElementById('logFloors') || {}).value, 10) || 0) : 0;
@@ -1282,6 +1406,7 @@ function saveRunLog() {
     mins: mins,
     floors: floorsVal,
     paceSec: curPaceSec,
+    mob100: bleState.mob100,
     date: new Date().toLocaleDateString('pt-BR'),
     title: titleStr,
     duration: mins + ' min',
@@ -1289,8 +1414,9 @@ function saveRunLog() {
   };
   if (typeof computeCardioXp === 'function') entry.xpEarned = computeCardioXp(entry);
   state.history.unshift(entry);
-  bleState.bpmSum = 0; bleState.bpmCount = 0; bleState.bpmMax = 0; bleState.mobPeakSec = 0;
-  saveState(); renderHistory(); renderRunSpecPanel(); closeSheet();
+  stopStreetGps();
+  resetRunTimer(); // também zera BPM, calorias e distância desta sessão
+  renderHistory(); closeSheet();
   var xpMsg = entry.xpEarned ? (' (+' + entry.xpEarned + ' XP)') : '';
   toast(isPacePr ? ('NOVO PR DE PACE! ' + fmtPaceSec(curPaceSec) + '/km' + xpMsg) : (cProf.label + ' salvo!' + xpMsg));
   pushSupabaseSync(true);

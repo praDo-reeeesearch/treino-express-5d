@@ -53,6 +53,9 @@ jobs:
                   pl = plistlib.load(f)
               pl["NSBluetoothAlwaysUsageDescription"] = "Usado para ler batimentos cardíacos em tempo real da sua pulseira (ex.: Huawei Band 10)."
               pl["NSBluetoothPeripheralUsageDescription"] = "Usado para conectar ao sensor de frequência cardíaca Bluetooth."
+              pl["NSLocationWhenInUseUsageDescription"] = "Usado para medir a distância da corrida na rua."
+              pl["NSMicrophoneUsageDescription"] = "Usado para montar treinos e etapas por voz."
+              pl["NSSpeechRecognitionUsageDescription"] = "Usado para transformar sua voz em treinos e etapas."
               pl["UIRequiresFullScreen"] = True
               pl["UISupportedInterfaceOrientations"] = ["UIInterfaceOrientationPortrait"]
               with plist_path.open("wb") as f:

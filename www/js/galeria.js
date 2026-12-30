@@ -92,6 +92,17 @@ document.getElementById('artFileInput').addEventListener('change', function (e) 
   var theme = getActiveTheme();
   var pending = files.length, added = 0;
 
+  // Conta também os arquivos inválidos, para as fotos boas serem salvas mesmo assim
+  function finishOne() {
+    pending--;
+    if (pending === 0 && added > 0) {
+      state.activeArtByTheme[tId] = themeGalleries[tId].length - 1;
+      saveThemeArtsIDB(tId); saveState(); applyActiveBackground(true);
+      if (document.getElementById('sheetBackdrop').classList.contains('open')) openGallerySheet();
+      toast(added + (added === 1 ? ' foto adicionada!' : ' fotos adicionadas!'));
+    }
+  }
+
   for (var i = 0; i < files.length; i++) {
     (function (file) {
       var reader = new FileReader();
@@ -114,17 +125,12 @@ document.getElementById('artFileInput').addEventListener('change', function (e) 
             });
             added++;
           } catch (err) {}
-          pending--;
-          if (pending === 0 && added > 0) {
-            state.activeArtByTheme[tId] = themeGalleries[tId].length - 1;
-            saveThemeArtsIDB(tId); saveState(); applyActiveBackground(true);
-            if (document.getElementById('sheetBackdrop').classList.contains('open')) openGallerySheet();
-            toast(added + (added === 1 ? ' foto adicionada!' : ' fotos adicionadas!'));
-          }
+          finishOne();
         };
-        img.onerror = function () { pending--; };
+        img.onerror = finishOne;
         img.src = ev.target.result;
       };
+      reader.onerror = finishOne;
       reader.readAsDataURL(file);
     })(files[i]);
   }

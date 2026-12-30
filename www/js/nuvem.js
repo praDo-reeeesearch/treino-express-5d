@@ -86,6 +86,36 @@ function openAuthSheet(mode) {
   );
 }
 
+// Nick, #TAG e título pertencem à conta: não podem passar para outra conta neste aparelho
+function setCloudAccount(cfg, data, idObj) {
+  var userId = (data.user && data.user.id) ? data.user.id : cfg.profileId;
+  if (cfg.profileId && cfg.profileId !== 'principal' && cfg.profileId !== userId) {
+    cfg.displayName = '';
+    cfg.userTag = '';
+    cfg.topTitle = '';
+  }
+  cfg.accessToken = data.access_token;
+  cfg.refreshToken = data.refresh_token || '';
+  cfg.userId = userId;
+  cfg.profileId = userId;
+  cfg.userEmail = (data.user && data.user.email) ? data.user.email : idObj.email;
+}
+
+// Em aparelho novo, recupera nick, #TAG e título já publicados na Rankeada
+function restoreRankingProfile(cfg) {
+  if (cfg.userTag) return Promise.resolve();
+  return supabaseFetchWithRefresh(cfg.url + '/rest/v1/manazone_ranking?user_id=eq.' + encodeURIComponent(cfg.userId) + '&select=display_name,tag,top_title', {})
+    .then(function (r) { return r.ok ? r.json() : []; })
+    .then(function (rows) {
+      if (!Array.isArray(rows) || !rows.length) return;
+      cfg.displayName = rows[0].display_name || cfg.displayName;
+      cfg.userTag = rows[0].tag || '';
+      cfg.topTitle = rows[0].top_title || cfg.topTitle;
+      saveState();
+    })
+    .catch(function () {});
+}
+
 function doSupabaseLogin() {
   var cfg = getCloudCfg();
   if (!cfg.url || !cfg.anonKey) { toast('Configure a URL e Anon Key do Supabase'); openCloudSyncSheet(); return; }
@@ -105,16 +135,12 @@ function doSupabaseLogin() {
         toast((res.data && (res.data.error_description || res.data.msg)) || 'Usuário ou senha inválidos');
         return;
       }
-      cfg.accessToken = res.data.access_token;
-      cfg.refreshToken = res.data.refresh_token || '';
-      cfg.userId = (res.data.user && res.data.user.id) ? res.data.user.id : cfg.profileId;
-      cfg.userEmail = (res.data.user && res.data.user.email) ? res.data.user.email : idObj.email;
+      setCloudAccount(cfg, res.data, idObj);
       if (!cfg.displayName) cfg.displayName = idObj.nick;
-      cfg.profileId = cfg.userId;
       saveState();
       toast('Bem-vindo, ' + (cfg.displayName || idObj.nick) + '!');
       closeSheet();
-      pullSupabaseSync(true);
+      restoreRankingProfile(cfg).then(function () { pullSupabaseSync(true); });
     })
     .catch(function () { toast('Erro de rede ao entrar'); });
 }
@@ -139,12 +165,8 @@ function doSupabaseSignup() {
         return;
       }
       if (res.data && res.data.access_token) {
-        cfg.accessToken = res.data.access_token;
-        cfg.refreshToken = res.data.refresh_token || '';
-        cfg.userId = (res.data.user && res.data.user.id) ? res.data.user.id : cfg.profileId;
-        cfg.userEmail = (res.data.user && res.data.user.email) ? res.data.user.email : idObj.email;
+        setCloudAccount(cfg, res.data, idObj);
         cfg.displayName = idObj.nick;
-        cfg.profileId = cfg.userId;
         saveState();
         toast('Conta ' + idObj.nick + ' criada e conectada!');
         closeSheet();
@@ -254,12 +276,36 @@ function copySupabaseSql() {
   }
 }
 
+var CLOUD_PENDING_KEY = 'manazone_cloud_pending';
+
+function setCloudPending(on) {
+  try {
+    if (on) localStorage.setItem(CLOUD_PENDING_KEY, '1');
+    else localStorage.removeItem(CLOUD_PENDING_KEY);
+  } catch (e) {}
+}
+
+// Reenvia o que ficou pendente quando o treino foi salvo sem internet
+function flushCloudPending() {
+  var pending = false;
+  try { pending = localStorage.getItem(CLOUD_PENDING_KEY) === '1'; } catch (e) {}
+  if (!pending || !getCloudCfg().accessToken) return;
+  pushSupabaseSync(true);
+  pushRankingEntry(true);
+}
+window.addEventListener('online', flushCloudPending);
+
 function pushSupabaseSync(silent) {
   var cfg = getCloudCfg();
+  if (!cfg.accessToken) {
+    if (!silent) toast('Entre na sua conta para sincronizar');
+    return;
+  }
   if (!cfg.url || !cfg.anonKey || !cfg.profileId) {
     if (!silent) toast('Preencha URL e Anon Key do Supabase');
     return;
   }
+  setCloudPending(true);
   if (navigator.onLine === false) {
     if (!silent) toast('Offline: será enviado quando voltar o sinal');
     return;
@@ -279,6 +325,7 @@ function pushSupabaseSync(silent) {
   })
     .then(function (res) {
       if (!res.ok) throw new Error('HTTP ' + res.status);
+      setCloudPending(false);
       cfg.lastSyncAt = new Date().toLocaleString('pt-BR');
       saveState();
       if (!silent) toast('Sincronizado com o Supabase!');
@@ -288,8 +335,45 @@ function pushSupabaseSync(silent) {
     });
 }
 
+var pendingRemoteState = null;
+
+function applyRemoteState(mergeLocal) {
+  var remote = pendingRemoteState;
+  pendingRemoteState = null;
+  if (!remote) return;
+  var cfg = getCloudCfg();
+  var localHistory = state.history;
+  remote.timers = state.timers;
+  remote.cloudSync = cfg;
+  cfg.lastSyncAt = new Date().toLocaleString('pt-BR');
+  state = normalizeState(remote);
+  if (state.activeDay >= state.days.length) state.activeDay = 0;
+  if (mergeLocal) {
+    state.history = missingFromHistory(localHistory, state.history).concat(state.history)
+      .sort(function (a, b) { return (b.ts || Number(b.id) || 0) - (a.ts || Number(a.id) || 0); });
+  }
+  saveState();
+  applyActiveBackground(false);
+  renderWorkout();
+  renderTreadmill();
+  renderHistory();
+  closeSheet();
+  if (mergeLocal) {
+    pushSupabaseSync(true);
+    pushRankingEntry(true);
+  }
+  toast(mergeLocal ? 'Históricos juntados!' : 'Dados restaurados do Supabase!');
+}
+
+function missingFromHistory(list, other) {
+  var ids = {};
+  (other || []).forEach(function (h) { ids[String(h.id)] = true; });
+  return (list || []).filter(function (h) { return !ids[String(h.id)]; });
+}
+
 function pullSupabaseSync(silent) {
   var cfg = getCloudCfg();
+  if (!cfg.accessToken) { if (!silent) toast('Entre na sua conta para sincronizar'); return; }
   if (!cfg.url || !cfg.anonKey) {
     if (!silent) toast('Preencha URL e Anon Key do Supabase');
     return;
@@ -305,22 +389,22 @@ function pullSupabaseSync(silent) {
     })
     .then(function (rows) {
       if (!Array.isArray(rows) || !rows.length || !rows[0].payload) {
-        toast('Nenhum backup encontrado para "' + cfg.profileId + '"');
+        if (silent) pushSupabaseSync(true); // primeira entrada: guarda na nuvem o que já está no aparelho
+        else toast('Nenhum backup encontrado nesta conta');
         return;
       }
       var remote = rows[0].payload;
       if (remote && Array.isArray(remote.days) && remote.days.length >= 1) {
-        remote.cloudSync = cfg;
-        remote.cloudSync.lastSyncAt = new Date().toLocaleString('pt-BR');
-        state = remote;
-        ensureSetWeights(state.days);
-        saveState();
-        applyActiveBackground(false);
-        renderWorkout();
-        renderTreadmill();
-        renderHistory();
-        closeSheet();
-        toast('Dados restaurados do Supabase!');
+        pendingRemoteState = remote;
+        var onlyHere = missingFromHistory(state.history, remote.history).length;
+        if (!onlyHere) { applyRemoteState(false); return; }
+        openSheet(
+          '<div class="sheet-title">Juntar históricos?</div>' +
+          '<div class="sheet-sub">Este aparelho tem <b style="color:#ffffff;">' + onlyHere + ' sessão(ões)</b> que não estão na nuvem. Nas duas opções abaixo, a divisão de treino e as cargas passam a ser as da nuvem.</div>' +
+          '<button class="primary-btn" style="margin-top:0;margin-bottom:10px;height:44px;" onclick="applyRemoteState(true)">Juntar os dois históricos</button>' +
+          '<button class="secondary-btn" style="margin-bottom:10px;" onclick="applyRemoteState(false)">Usar só a nuvem (apaga as daqui)</button>' +
+          '<button class="secondary-btn" onclick="closeSheet()">Manter só este aparelho (substitui a nuvem no próximo envio)</button>'
+        );
       } else {
         toast('Formato inválido na nuvem');
       }
