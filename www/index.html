@@ -2538,7 +2538,7 @@
 
           <div class="fluid-surface" id="exerciseList"></div>
 
-          <button class="primary-btn" onclick="finishWorkout()">Finalizar Treino</button>
+          <button class="primary-btn" id="finishWorkoutBtn" onclick="finishWorkout()">Finalizar Treino</button>
         </div>
       </section>
 
@@ -2617,7 +2617,8 @@
 
         <p class="run-tip" id="runTip" style="display:none;"></p>
 
-        <div class="fluid-surface">
+        <div class="fluid-surface" id="runDialSurface">
+          <div id="runLiveTargetBanner" style="display:none;text-align:center;padding:12px 14px 0;font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--accent);"></div>
           <div class="run-dial-wrap">
             <div class="ring-box">
               <svg class="ring-svg" width="210" height="210" viewBox="0 0 210 210">
@@ -3314,8 +3315,8 @@
         img.src = item.dataUrl;
       }
 
-      var APP_BUILD = 900;
-      var APP_VERSION = '9.0.0';
+      var APP_BUILD = 910;
+      var APP_VERSION = '9.1.0';
       var DEFAULT_CLOUD_BASE = 'https://prado-reeeesearch.github.io/treino-express-5d/';
       var CLOUD_MANIFEST_CACHE_KEY = 'manazone_cloud_manifest_v1';
 
@@ -4575,6 +4576,14 @@
         });
 
         document.getElementById('exerciseList').innerHTML = html;
+        var finBtn = document.getElementById('finishWorkoutBtn');
+        if (finBtn) {
+          var doneToday = (day.completedDate === new Date().toLocaleDateString('pt-BR'));
+          finBtn.textContent = doneToday ? 'Treino concluído!' : 'Finalizar Treino';
+          finBtn.style.background = doneToday ? 'var(--ok)' : '';
+          finBtn.style.color = doneToday ? '#041a11' : '';
+          finBtn.style.boxShadow = doneToday ? '0 8px 24px rgba(16,185,129,0.35)' : '';
+        }
       }
 
       function toggleExercise(idx) { expandedEx = (expandedEx === idx) ? -1 : idx; renderWorkout(); }
@@ -5521,6 +5530,11 @@
         var day = state.days[state.activeDay];
         var themeId = getDayThemeId(state.activeDay);
         var todayStr = new Date().toLocaleDateString('pt-BR');
+        if (day.completedDate === todayStr) {
+          toast('Treino de hoje já concluído!');
+          return;
+        }
+        day.completedDate = todayStr;
         var anyChecked = day.exercises.some(function (e) { return e.sets.some(function (s) { return s.done; }); });
         var volumeKg = 0;
         var prsHit = 0;
@@ -5820,27 +5834,111 @@
         renderRunSpecPanel();
       }
 
+      var activeRunTargetLabel = '';
+
+      function getRunBlocks() {
+        var rs = getRunSpecCfg();
+        if (!Array.isArray(rs.blocks) || !rs.blocks.length) {
+          rs.blocks = [
+            { min: 5, speed: 6.0 },
+            { min: 5, speed: 9.5 },
+            { min: 3, speed: 5.5 }
+          ];
+        }
+        return rs.blocks;
+      }
+
+      var lastBlockIdx = -1;
+
+      function openRunBlocksSheet() {
+        var blocks = getRunBlocks();
+        var totalMin = blocks.reduce(function (a, b) { return a + (Number(b.min) || 0); }, 0);
+        var listHtml = blocks.map(function (b, i) {
+          return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;margin-bottom:6px;border-radius:12px;background:rgba(255,255,255,0.05);border:1px solid var(--hairline);">' +
+            '<div style="font-size:13px;font-weight:700;color:#ffffff;"><span style="color:var(--accent);">#' + (i + 1) + '</span> · ' + b.min + ' min a <span class="num">' + Number(b.speed).toFixed(1) + ' km/h</span></div>' +
+            '<button class="text-action-btn" style="color:var(--danger);font-weight:700;" onclick="removeRunBlock(' + i + ')">×</button>' +
+            '</div>';
+        }).join('');
+
+        openSheet(
+          '<div class="sheet-title">Treino por Etapas</div>' +
+          '<div class="sheet-sub" style="margin-top:0;margin-bottom:10px;">' + blocks.length + ' etapa(s) · <b style="color:#ffffff;">' + totalMin + ' min</b> totais. O app avisa por bip e vibração a cada troca de velocidade.</div>' +
+          '<div style="max-height:28vh;overflow-y:auto;margin-bottom:12px;">' + listHtml + '</div>' +
+          '<div class="fluid-grid-2">' +
+          '<div class="fluid-field"><label>Tempo (min)</label><input class="fluid-input num" id="newBlockMin" type="number" step="0.5" value="3" /></div>' +
+          '<div class="fluid-field"><label>Velocidade (km/h)</label><input class="fluid-input num" id="newBlockSpd" type="number" step="0.5" value="9.0" /></div>' +
+          '</div>' +
+          '<div class="sheet-actions-row" style="margin-top:0;margin-bottom:10px;">' +
+          '<button class="secondary-btn" onclick="addRunBlock()">+ Adicionar Etapa</button>' +
+          '<button class="primary-btn" style="margin-top:0;height:44px;" onclick="startRunBlocks()">Iniciar Etapas</button>' +
+          '</div>'
+        );
+      }
+
+      function addRunBlock() {
+        var mins = parseFloat((document.getElementById('newBlockMin') || {}).value) || 0;
+        var spd = parseFloat((document.getElementById('newBlockSpd') || {}).value) || 0;
+        if (mins <= 0 || spd <= 0) { toast('Informe tempo e velocidade válidos'); return; }
+        getRunBlocks().push({ min: mins, speed: Number(spd.toFixed(1)) });
+        saveState();
+        openRunBlocksSheet();
+      }
+
+      function removeRunBlock(idx) {
+        var blocks = getRunBlocks();
+        if (blocks.length <= 1) { toast('Mantenha pelo menos 1 etapa'); return; }
+        blocks.splice(idx, 1);
+        saveState();
+        openRunBlocksSheet();
+      }
+
+      function startRunBlocks() {
+        var blocks = getRunBlocks();
+        if (!blocks.length) return;
+        if (!state.runConfig) state.runConfig = { mode: 'blocks', targetMin: 15, hiitRunSec: 60, hiitWalkSec: 60 };
+        state.runConfig.mode = 'blocks';
+        lastBlockIdx = 0;
+        activeRunTargetLabel = 'Etapa 1/' + blocks.length + ' · Coloque ' + Number(blocks[0].speed).toFixed(1) + ' km/h';
+        state.timers.runAccumSec = 0;
+        state.timers.runStartedAt = Date.now();
+        state.timers.runRunning = true;
+        saveState();
+        closeSheet();
+        ensureRunInterval();
+        syncWakeLock();
+        renderTreadmill();
+      }
+
       function applyRunPreset(preset) {
         var rs = getRunSpecCfg();
         var tempoSec = rs.targetPaceSec || 330;
         var baseSec = tempoSec + 45;
         var hiitSec = Math.max(180, tempoSec - 30);
+        var isStreet = (getCardioType() === 'corrida-rua');
         if (!state.runConfig) state.runConfig = { mode: 'livre', targetMin: 15, hiitRunSec: 60, hiitWalkSec: 60 };
         if (preset === 'base') {
           state.runConfig.mode = 'meta';
           state.runConfig.targetMin = 20;
-          toast('Base Z2: coloque ' + paceToKmh(baseSec) + ' km/h (' + fmtPaceSec(baseSec) + '/km) por 20 min');
+          activeRunTargetLabel = 'Corrida Leve · Alvo: ' + (isStreet ? (fmtPaceSec(baseSec) + '/km') : (paceToKmh(baseSec) + ' km/h na esteira'));
         } else if (preset === 'ritmo') {
           state.runConfig.mode = 'meta';
           state.runConfig.targetMin = 15;
-          toast('Ritmo: coloque ' + paceToKmh(tempoSec) + ' km/h (' + fmtPaceSec(tempoSec) + '/km) por 15 min');
+          activeRunTargetLabel = 'Corrida Forte · Alvo: ' + (isStreet ? (fmtPaceSec(tempoSec) + '/km') : (paceToKmh(tempoSec) + ' km/h na esteira'));
         } else if (preset === 'hiit') {
           state.runConfig.mode = 'hiit';
           state.runConfig.hiitRunSec = 60;
           state.runConfig.hiitWalkSec = 60;
-          toast('HIIT: ' + paceToKmh(hiitSec) + ' km/h no tiro · aviso por bip nas trocas');
+          activeRunTargetLabel = 'Tiros HIIT · Forte: ' + (isStreet ? (fmtPaceSec(hiitSec) + '/km') : (paceToKmh(hiitSec) + ' km/h'));
+        } else {
+          state.runConfig.mode = 'livre';
+          activeRunTargetLabel = isStreet ? 'Corrida Livre na Rua' : 'Corrida Livre na Esteira';
         }
+        state.timers.runAccumSec = 0;
+        state.timers.runStartedAt = Date.now();
+        state.timers.runRunning = true;
         saveState();
+        ensureRunInterval();
+        syncWakeLock();
         renderTreadmill();
       }
 
@@ -5935,16 +6033,37 @@
 
       function renderRunSpecPanel() {
         var el = document.getElementById('runSpecPanel');
+        var dialSurf = document.getElementById('runDialSurface');
+        var targetBanner = document.getElementById('runLiveTargetBanner');
         if (!el) return;
         var cType = getCardioType();
-        if (cType !== 'esteira' && cType !== 'corrida-rua') {
+        var isRunType = (cType === 'esteira' || cType === 'corrida-rua');
+        var elapsed = getRunElapsed();
+        var inActiveRun = !!(state.timers.runRunning || elapsed > 0);
+
+        if (!isRunType) {
           el.style.display = 'none';
+          if (dialSurf) dialSurf.style.display = 'block';
+          if (targetBanner) targetBanner.style.display = 'none';
           return;
         }
+
+        // Modo Mãos-Livres (correndo): esconde a tela de configuração e deixa só o relógio gigante + alvo
+        if (inActiveRun) {
+          el.style.display = 'none';
+          if (dialSurf) dialSurf.style.display = 'block';
+          if (targetBanner) {
+            targetBanner.style.display = activeRunTargetLabel ? 'block' : 'none';
+            targetBanner.textContent = activeRunTargetLabel;
+          }
+          return;
+        }
+
+        // Modo Pré-Corrida: esconde o relógio e mostra apenas a escolha limpa de 1 toque
+        if (dialSurf) dialSurf.style.display = 'none';
         el.style.display = 'block';
         var rs = getRunSpecCfg();
         var prs = getRunPrStats();
-        var elapsed = getRunElapsed();
         var isStreet = (cType === 'corrida-rua');
 
         var prog = getPaceProgression(prs.bestPaceSec, rs.targetPaceSec || 330);
@@ -6000,6 +6119,10 @@
           '<button onclick="applyRunPreset(\'hiit\')" style="width:100%;display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:12px;text-align:left;background:rgba(255,255,255,0.05);border:1px solid var(--hairline);">' +
           '<div><div style="font-size:13px;font-weight:700;color:#ffffff;">Tiros Alternados (1m / 1m)</div><div style="font-size:11px;color:var(--muted);">1 min forte + 1 min andando (avisa por bip)</div></div>' +
           '<span class="num" style="font-size:13px;font-weight:700;color:#ffffff;">' + valHiit + speedUnit + '</span></button>' +
+          '<button onclick="openRunBlocksSheet()" style="width:100%;display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:12px;text-align:left;background:rgba(255,255,255,0.05);border:1px solid var(--hairline);">' +
+          '<div><div style="font-size:13px;font-weight:700;color:#ffffff;">Montar por Etapas (' + getRunBlocks().length + ')</div><div style="font-size:11px;color:var(--muted);">Defina tempo e velocidade de cada parte</div></div>' +
+          '<span style="font-size:12px;font-weight:700;color:var(--accent);">Editar ›</span></button>' +
+          '<button onclick="applyRunPreset(\'livre\')" class="secondary-btn" style="height:38px;margin-top:2px;font-size:12px;">Iniciar Corrida Livre</button>' +
           '</div></div>' +
 
           liveHtml +
@@ -6032,7 +6155,39 @@
         }
 
         var cfgStrip = document.getElementById('runConfigStrip');
-        if (mode === 'meta') {
+        if (mode === 'blocks') {
+          var blocks = getRunBlocks();
+          var acc = 0, curIdx = blocks.length - 1, remInBlock = 0, blockDur = 60, finishedAll = false;
+          for (var bi = 0; bi < blocks.length; bi++) {
+            var bSec = Math.max(10, Math.round((Number(blocks[bi].min) || 1) * 60));
+            if (elapsed < acc + bSec) {
+              curIdx = bi;
+              blockDur = bSec;
+              remInBlock = (acc + bSec) - elapsed;
+              break;
+            }
+            acc += bSec;
+            if (bi === blocks.length - 1) finishedAll = true;
+          }
+          if (curIdx !== lastBlockIdx && isRunning) {
+            lastBlockIdx = curIdx;
+            playBeep(880, 0.16, 'triangle');
+            safeVibrate([0, 90, 60, 90]);
+          }
+          var curB = blocks[curIdx];
+          var nextB = blocks[curIdx + 1];
+          activeRunTargetLabel = finishedAll
+            ? 'Todas as etapas concluídas!'
+            : ('Etapa ' + (curIdx + 1) + '/' + blocks.length + ' · Coloque ' + Number(curB.speed).toFixed(1) + ' km/h');
+          var tb = document.getElementById('runLiveTargetBanner');
+          if (tb) { tb.style.display = 'block'; tb.textContent = activeRunTargetLabel; }
+          ratio = finishedAll ? 1 : Math.min(1, (blockDur - remInBlock) / Math.max(1, blockDur));
+          kicker.textContent = finishedAll ? 'CONCLUÍDO' : ('ETAPA ' + (curIdx + 1) + ' DE ' + blocks.length);
+          clk.textContent = finishedAll ? fmtClock(elapsed) : fmtClock(remInBlock);
+          sub.textContent = finishedAll
+            ? 'Toque em Registrar para salvar'
+            : (nextB ? ('Próxima: ' + nextB.min + 'm a ' + Number(nextB.speed).toFixed(1) + ' km/h') : 'Última etapa — finalize forte!');
+        } else if (mode === 'meta') {
           cfgStrip.style.display = 'flex';
           cfgStrip.innerHTML =
             '<span style="font-size:12px;color:var(--muted);">Meta de tempo</span>' +
@@ -6081,7 +6236,39 @@
         clk.classList.remove('mob-100');
         clk.classList.remove('mob-high');
 
-        if (mode === 'meta') {
+        if (mode === 'blocks') {
+          var blocks = getRunBlocks();
+          var acc = 0, curIdx = blocks.length - 1, remInBlock = 0, blockDur = 60, finishedAll = false;
+          for (var bi = 0; bi < blocks.length; bi++) {
+            var bSec = Math.max(10, Math.round((Number(blocks[bi].min) || 1) * 60));
+            if (elapsed < acc + bSec) {
+              curIdx = bi;
+              blockDur = bSec;
+              remInBlock = (acc + bSec) - elapsed;
+              break;
+            }
+            acc += bSec;
+            if (bi === blocks.length - 1) finishedAll = true;
+          }
+          if (curIdx !== lastBlockIdx && isRunning) {
+            lastBlockIdx = curIdx;
+            playBeep(880, 0.16, 'triangle');
+            safeVibrate([0, 90, 60, 90]);
+          }
+          var curB = blocks[curIdx];
+          var nextB = blocks[curIdx + 1];
+          activeRunTargetLabel = finishedAll
+            ? 'Todas as etapas concluídas!'
+            : ('Etapa ' + (curIdx + 1) + '/' + blocks.length + ' · Coloque ' + Number(curB.speed).toFixed(1) + ' km/h');
+          var tb = document.getElementById('runLiveTargetBanner');
+          if (tb) { tb.style.display = 'block'; tb.textContent = activeRunTargetLabel; }
+          ratio = finishedAll ? 1 : Math.min(1, (blockDur - remInBlock) / Math.max(1, blockDur));
+          kicker.textContent = finishedAll ? 'CONCLUÍDO' : ('ETAPA ' + (curIdx + 1) + ' DE ' + blocks.length);
+          clk.textContent = finishedAll ? fmtClock(elapsed) : fmtClock(remInBlock);
+          sub.textContent = finishedAll
+            ? 'Toque em Registrar para salvar'
+            : (nextB ? ('Próxima: ' + nextB.min + 'm a ' + Number(nextB.speed).toFixed(1) + ' km/h') : 'Última etapa — finalize forte!');
+        } else if (mode === 'meta') {
           var targetS = state.runConfig.targetMin * 60;
           ratio = Math.min(1, elapsed / Math.max(1, targetS));
           clk.textContent = fmtClock(Math.max(0, targetS - elapsed));
@@ -6221,16 +6408,23 @@
             '</div>' +
             '<div class="fluid-field"><label>Peso Corporal (kg)</label><input class="fluid-input num" id="logBw" type="number" step="1" value="' + state.bodyWeightKg + '" oninput="updateRunPreview()" /></div>';
         } else if (cType === 'corrida-rua') {
+          var estStreet = (gpsState.distKm >= 0.05) ? gpsState.distKm.toFixed(2) : '5.0';
           fieldsHtml =
             '<div class="fluid-grid-2">' +
-            '<div class="fluid-field"><label>Distância (km)</label><input class="fluid-input num" id="logDist" type="number" step="0.1" value="5.0" oninput="updateRunPreview()" /></div>' +
+            '<div class="fluid-field"><label>Distância (km)</label><input class="fluid-input num" id="logDist" type="number" step="0.1" value="' + estStreet + '" oninput="updateRunPreview()" /></div>' +
             '<div class="fluid-field"><label>Tempo (min)</label><input class="fluid-input num" id="logMin" type="number" step="1" value="' + defaultMin + '" oninput="updateRunPreview()" /></div>' +
             '</div>' +
             '<div class="fluid-field"><label>Peso Corporal (kg)</label><input class="fluid-input num" id="logBw" type="number" step="1" value="' + state.bodyWeightKg + '" oninput="updateRunPreview()" /></div>';
         } else {
+          var estTread = '2.5';
+          if (state.runConfig && state.runConfig.mode === 'blocks') {
+            var blks = getRunBlocks();
+            var kmSum = blks.reduce(function (acc, b) { return acc + ((Number(b.min) || 0) / 60) * (Number(b.speed) || 0); }, 0);
+            if (kmSum > 0.1) estTread = kmSum.toFixed(2);
+          }
           fieldsHtml =
             '<div class="fluid-grid-2">' +
-            '<div class="fluid-field"><label>Distância (km)</label><input class="fluid-input num" id="logDist" type="number" step="0.1" value="2.5" oninput="updateRunPreview()" /></div>' +
+            '<div class="fluid-field"><label>Distância (km)</label><input class="fluid-input num" id="logDist" type="number" step="0.1" value="' + estTread + '" oninput="updateRunPreview()" /></div>' +
             '<div class="fluid-field"><label>Tempo (min)</label><input class="fluid-input num" id="logMin" type="number" step="1" value="' + defaultMin + '" oninput="updateRunPreview()" /></div>' +
             '</div>' +
             '<div class="fluid-grid-2">' +
@@ -6918,6 +7112,47 @@
         return cfg.accessToken || cfg.anonKey;
       }
 
+      function refreshSupabaseToken() {
+        var cfg = getCloudCfg();
+        if (!cfg.url || !cfg.anonKey || !cfg.refreshToken) return Promise.resolve(false);
+        return fetch(cfg.url + '/auth/v1/token?grant_type=refresh_token', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'apikey': cfg.anonKey },
+          body: JSON.stringify({ refresh_token: cfg.refreshToken })
+        })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (data) {
+            if (data && data.access_token) {
+              cfg.accessToken = data.access_token;
+              if (data.refresh_token) cfg.refreshToken = data.refresh_token;
+              saveState();
+              return true;
+            }
+            return false;
+          })
+          .catch(function () { return false; });
+      }
+
+      function supabaseFetchWithRefresh(url, opts) {
+        var cfg = getCloudCfg();
+        var makeReq = function () {
+          var o = Object.assign({}, opts || {});
+          o.headers = Object.assign({}, (opts && opts.headers) || {}, {
+            'apikey': cfg.anonKey,
+            'Authorization': 'Bearer ' + getSupabaseAuthToken()
+          });
+          return fetch(url, o);
+        };
+        return makeReq().then(function (res) {
+          if (res.status === 401 && cfg.refreshToken) {
+            return refreshSupabaseToken().then(function (ok) {
+              return ok ? makeReq() : res;
+            });
+          }
+          return res;
+        });
+      }
+
       function getSupabaseSyncProfileId() {
         var cfg = getCloudCfg();
         return cfg.userId || cfg.profileId || 'principal';
@@ -6972,12 +7207,10 @@
         var payloadCopy = clone(state);
         if (payloadCopy.cloudSync) payloadCopy.cloudSync = { profileId: syncId };
         if (!silent) toast('Enviando backup para o Supabase...');
-        fetch(endpoint, {
+        supabaseFetchWithRefresh(endpoint, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'apikey': cfg.anonKey,
-            'Authorization': 'Bearer ' + getSupabaseAuthToken(),
             'Prefer': 'resolution=merge-duplicates'
           },
           body: JSON.stringify([{ profile_id: syncId, payload: payloadCopy, updated_at: new Date().toISOString() }])
@@ -7003,9 +7236,7 @@
         var syncId = getSupabaseSyncProfileId();
         var endpoint = cfg.url + '/rest/v1/manazone_sync?profile_id=eq.' + encodeURIComponent(syncId) + '&select=payload,updated_at';
         if (!silent) toast('Baixando dados da nuvem...');
-        fetch(endpoint, {
-          headers: { 'apikey': cfg.anonKey, 'Authorization': 'Bearer ' + getSupabaseAuthToken() }
-        })
+        supabaseFetchWithRefresh(endpoint, {})
           .then(function (res) {
             if (!res.ok) throw new Error('HTTP ' + res.status);
             return res.json();
@@ -7432,12 +7663,10 @@
         var st = computeUserRankingStats();
         var nick = (cfg.displayName || (cfg.userEmail ? cfg.userEmail.split('@')[0] : 'Mago')).slice(0, 16);
         var tag = (cfg.userTag || '0001').replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, 4) || '0001';
-        fetch(cfg.url + '/rest/v1/manazone_ranking?on_conflict=user_id', {
+        supabaseFetchWithRefresh(cfg.url + '/rest/v1/manazone_ranking?on_conflict=user_id', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'apikey': cfg.anonKey,
-            'Authorization': 'Bearer ' + cfg.accessToken,
             'Prefer': 'resolution=merge-duplicates'
           },
           body: JSON.stringify([{
@@ -7454,7 +7683,8 @@
           }])
         }).then(function (r) {
           if (r.ok && !silent) toast('Perfil ' + nick + '#' + tag + ' atualizado!');
-        }).catch(function () {});
+          else if (!r.ok) logAppError('RANK', 'HTTP ' + r.status + ' ao atualizar ranking', '');
+        }).catch(function (e) { logAppError('RANK', e && e.message ? e.message : 'erro rede', ''); });
       }
 
       var activeRankTab = 'global';
@@ -7907,6 +8137,10 @@
       window.setRunGoal = setRunGoal;
       window.adjTargetPace = adjTargetPace;
       window.applyRunPreset = applyRunPreset;
+      window.openRunBlocksSheet = openRunBlocksSheet;
+      window.addRunBlock = addRunBlock;
+      window.removeRunBlock = removeRunBlock;
+      window.startRunBlocks = startRunBlocks;
       window.toggleStreetGps = toggleStreetGps;
       window.toggleBleHeartRate = toggleBleHeartRate;
       window.openHrConfigSheet = openHrConfigSheet;
