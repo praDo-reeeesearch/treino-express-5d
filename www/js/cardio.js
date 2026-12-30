@@ -152,6 +152,47 @@ async function connectCapBleDevice(capBle, deviceId) {
   updateBleUI();
 }
 
+async function pickBondedBleDevice(deviceId, devName) {
+  var capBle = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.BluetoothLe;
+  if (!capBle || !deviceId) return;
+  closeSheet();
+  bleState.manualDisconnect = false;
+  bleState.connecting = true;
+  updateBleUI();
+  toast('Conectando a ' + (devName || deviceId) + '...');
+  try {
+    await connectCapBleDevice(capBle, deviceId);
+    toast((devName || 'Huawei Band 10') + ' conectada! BPM ao vivo.');
+  } catch (err) {
+    bleState.connecting = false;
+    bleState.connected = false;
+    updateBleUI();
+    toast('Não consegui ler BPM de ' + (devName || 'pulseira') + '. Ligue Transmissão de FC na Band 10.');
+  }
+}
+window.pickBondedBleDevice = pickBondedBleDevice;
+
+async function scanNewBleDevice() {
+  var capBle = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.BluetoothLe;
+  if (!capBle) return;
+  closeSheet();
+  bleState.manualDisconnect = false;
+  bleState.connecting = true;
+  updateBleUI();
+  try {
+    var dev = await capBle.requestDevice({ optionalServices: [HR_SERVICE] });
+    if (!dev || !dev.deviceId) throw new Error('cancelado');
+    await connectCapBleDevice(capBle, dev.deviceId);
+    toast((dev.name || 'Huawei Band 10') + ' conectada! BPM ao vivo.');
+  } catch (err) {
+    bleState.connecting = false;
+    bleState.connected = false;
+    updateBleUI();
+    toast('Na Band 10: Ajustes → Transmissão de FC → Ativar, e tente de novo.');
+  }
+}
+window.scanNewBleDevice = scanNewBleDevice;
+
 async function toggleBleHeartRate() {
   if (bleState.connected) { disconnectBle(); return; }
   if (bleState.connecting) return;
@@ -173,19 +214,39 @@ async function toggleBleHeartRate() {
           return;
         } catch (reErr) {}
       }
-      // 2. Tenta pegar dispositivos JÁ conectados no Android (ex.: via Gadgetbridge / Huawei Health)
-      if (typeof capBle.getConnectedDevices === 'function') {
+      // 2. Lista dispositivos JÁ pareados no Android (com nome real, mesmo conectados no Gadgetbridge)
+      if (typeof capBle.getBondedDevices === 'function') {
         try {
-          var conn = await capBle.getConnectedDevices({ services: [HR_SERVICE] });
-          var list = (conn && Array.isArray(conn.devices)) ? conn.devices : [];
-          if (list.length > 0 && list[0].deviceId) {
-            await connectCapBleDevice(capBle, list[0].deviceId);
-            toast('Conectado a ' + (list[0].name || 'Huawei Band 10') + '! BPM ao vivo.');
+          var bonded = await capBle.getBondedDevices();
+          var blist = (bonded && Array.isArray(bonded.devices)) ? bonded.devices : [];
+          if (blist.length > 0) {
+            blist.sort(function (a, b) {
+              var aW = /(huawei|band|watch|amazfit|garmin|polar|mi\s)/i.test(String(a.name || '')) ? 0 : 1;
+              var bW = /(huawei|band|watch|amazfit|garmin|polar|mi\s)/i.test(String(b.name || '')) ? 0 : 1;
+              return aW - bW;
+            });
+            bleState.connecting = false;
+            updateBleUI();
+            var rows = blist.map(function (d) {
+              var nm = d.name || 'Dispositivo Bluetooth';
+              var safeId = String(d.deviceId || '').replace(/'/g, '');
+              var safeNm = String(nm).replace(/'/g, '');
+              return '<button class="lib-item" onclick="pickBondedBleDevice(\'' + safeId + '\',\'' + safeNm + '\')">' +
+                '<div><div class="lib-item-name">' + escHtml(nm) + '</div><div class="lib-item-meta">' + escHtml(d.deviceId) + '</div></div>' +
+                '<span style="font-size:11px;color:var(--accent);font-weight:700;">Conectar</span>' +
+                '</button>';
+            }).join('');
+            openSheet(
+              '<div class="sheet-title">Escolher Pulseira Pareada</div>' +
+              '<div class="sheet-sub" style="margin-top:0;margin-bottom:10px;">Toque na sua <b>Huawei Band 10</b> já pareada no celular (lembre de ativar Transmissão de FC na pulseira).</div>' +
+              '<div style="max-height:42vh;overflow-y:auto;margin-bottom:12px;">' + rows + '</div>' +
+              '<button class="secondary-btn" onclick="scanNewBleDevice()">Escanear novos dispositivos BLE</button>'
+            );
             return;
           }
-        } catch (cErr) {}
+        } catch (bErr) {}
       }
-      // 3. Abre o scanner sem filtro de serviço (lista todos os BLE próximos pelo nome)
+      // 3. Fallback: scanner BLE livre
       var dev = await capBle.requestDevice({ optionalServices: [HR_SERVICE] });
       if (!dev || !dev.deviceId) throw new Error('cancelado');
       await connectCapBleDevice(capBle, dev.deviceId);
@@ -230,15 +291,30 @@ async function toggleBleHeartRate() {
   }
 }
 
+function resetSavedBleAndPick() {
+  try { localStorage.removeItem('manazone_ble_device_id'); } catch (e) {}
+  if (bleState.connected) disconnectBle();
+  toggleBleHeartRate();
+}
+window.resetSavedBleAndPick = resetSavedBleAndPick;
+
 function openHrConfigSheet() {
+  var statusTxt = bleState.connected
+    ? (bleState.liveBpm > 0 ? ('Conectada · ' + bleState.liveBpm + ' BPM · ' + getHrZone(bleState.liveBpm)) : 'Conectada · aguardando BPM')
+    : 'Desconectada';
   openSheet(
-    '<div class="sheet-title">Calibração 0–100% (BPM)</div>' +
-    '<div class="sheet-sub">Define a faixa cardíaca usada pelo medidor 0–100% quando a pulseira está conectada.</div>' +
+    '<div class="sheet-title">Pulseira &amp; Frequência Cardíaca</div>' +
+    '<div class="sheet-sub" style="margin-top:0;margin-bottom:10px;">Status: <b style="color:' + (bleState.connected ? 'var(--ok)' : 'var(--muted)') + ';">' + statusTxt + '</b></div>' +
+    '<div class="sheet-actions-row" style="margin-top:0;margin-bottom:14px;">' +
+    '<button class="primary-btn" style="margin-top:0;height:44px;" onclick="toggleBleHeartRate()">' + (bleState.connected ? 'Desconectar Pulseira' : '⌚ Conectar Pulseira') + '</button>' +
+    '<button class="secondary-btn" style="flex:0 0 auto;padding:0 14px;" onclick="resetSavedBleAndPick()">Trocar</button>' +
+    '</div>' +
+    '<div style="font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);margin-bottom:8px;">Calibração 0–100% (BPM)</div>' +
     '<div class="fluid-grid-2">' +
     '<div class="fluid-field"><label>Sua idade</label><input class="fluid-input num" id="cfgAge" type="number" min="14" max="90" value="' + (state.userAge || 25) + '" /></div>' +
     '<div class="fluid-field"><label>FC Repouso (bpm)</label><input class="fluid-input num" id="cfgRestHr" type="number" min="40" max="100" value="' + (state.restHr || 60) + '" /></div>' +
     '</div>' +
-    '<button class="primary-btn" style="margin-top:4px;" onclick="saveHrConfig()">Salvar calibração</button>'
+    '<button class="secondary-btn" style="margin-top:4px;" onclick="saveHrConfig()">Salvar calibração</button>'
   );
 }
 

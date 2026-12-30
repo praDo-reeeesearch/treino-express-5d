@@ -133,15 +133,12 @@ function clearAppLogs() {
 }
 
 var PATCH_NOTES_DATA = {
-  build: 925,
-  badge: 'MANAZONE v9.2.5',
-  title: 'Poder Desbloqueado — v9.2.5',
+  build: 926,
+  badge: 'MANAZONE v9.2.6',
+  title: 'Poder Desbloqueado — v9.2.6',
   items: [
-    { ico: '🔗', title: 'Modo Bi-set nativo', desc: 'Vincule 2 exercícios do dia; ao marcar a série no 1º, o app pula o descanso e abre o 2º automaticamente.' },
-    { ico: '⌚', title: 'Huawei Band 10 Pro (BLE + Respostas Rápidas)', desc: 'Conexão aprimorada (inclusive com Gadgetbridge/Huawei Health), BPM + Zona + calorias reais ao vivo e comandos Série, +15s e Pular.' },
-    { ico: '🔕', title: 'Descanso sem pausar sua música', desc: 'Notificações silenciosas que vibram no celular e na pulseira sem interromper Spotify ou YouTube Music.' },
-    { ico: '⚽', title: 'Temas do Histórico', desc: 'Escolha entre Botafogo, Corinthians e Fortaleza em ⚙ → Visual.' },
-    { ico: '🏃', title: 'Cardio & Etapas', desc: 'Barrinha de nível de Pace ao montar etapas, registro automático por etapas e XP balanceado por modalidade.' }
+    { ico: '⌚', title: 'Pareamento da Pulseira em Configurações', desc: 'A conexão da Huawei Band 10 saiu da aba Cardio e agora fica organizada em ⚙ → Treino → Pulseira & Frequência Cardíaca.' },
+    { ico: '🔗', title: 'Lista de Dispositivos Pareados pelo Nome', desc: 'Escolha sua pulseira já pareada no Android pelo nome real (mesmo conectada no Gadgetbridge), sem precisar adivinhar códigos MAC.' }
   ]
 };
 
