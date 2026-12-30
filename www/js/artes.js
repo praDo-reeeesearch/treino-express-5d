@@ -38,8 +38,8 @@ function hydrateBundledArtColor(themeId, item) {
   img.src = item.dataUrl;
 }
 
-var APP_BUILD = 927;
-var APP_VERSION = '9.2.7';
+var APP_BUILD = 928;
+var APP_VERSION = '9.2.8';
 var DEFAULT_CLOUD_BASE = 'https://prado-reeeesearch.github.io/treino-express-5d/';
 var CLOUD_MANIFEST_CACHE_KEY = 'manazone_cloud_manifest_v1';
 

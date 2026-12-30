@@ -133,11 +133,11 @@ function clearAppLogs() {
 }
 
 var PATCH_NOTES_DATA = {
-  build: 927,
-  badge: 'MANAZONE v9.2.7',
-  title: 'Poder Desbloqueado — v9.2.7',
+  build: 928,
+  badge: 'MANAZONE v9.2.8',
+  title: 'Poder Desbloqueado — v9.2.8',
   items: [
-    { ico: '⌚', title: 'Conexão Direta por MAC (Gadgetbridge / Band 10)', desc: 'Em ⚙ → Treino → Pulseira & Frequência Cardíaca, agora você pode colar o endereço MAC da sua Huawei Band 10 uma única vez e conectar direto sem precisar escanear.' }
+    { ico: '📡', title: 'Scan BLE por Proximidade (5s)', desc: 'Em ⚙ → Treino → Pulseira & Frequência Cardíaca, agora os dispositivos aparecem ordenados pelo sinal mais forte (🟢 Colado) e com destaque ❤️ BPM.' }
   ]
 };
 

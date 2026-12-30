@@ -168,10 +168,88 @@ async function pickBondedBleDevice(deviceId, devName) {
     bleState.connecting = false;
     bleState.connected = false;
     updateBleUI();
-    toast('Não consegui ler BPM de ' + (devName || 'pulseira') + '. Ligue Transmissão de FC na Band 10.');
+    var emsg = (err && err.message) ? err.message : String(err || 'erro desconhecido');
+    toast('Erro BLE: ' + emsg);
+    if (typeof logAppError === 'function') logAppError('BLE', emsg, deviceId);
   }
 }
 window.pickBondedBleDevice = pickBondedBleDevice;
+
+async function scanNearbyBleByRssi() {
+  var capBle = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.BluetoothLe;
+  if (!capBle) { toast('Disponível apenas no APK Android'); return; }
+  bleState.manualDisconnect = false;
+  bleState.connecting = true;
+  updateBleUI();
+  openSheet(
+    '<div class="sheet-title">Escaneando por Proximidade...</div>' +
+    '<div class="sheet-sub" style="margin-top:0;">Encoste a <b>Huawei Band 10</b> (com Transmissão de FC ligada) no celular. Aguarde 5 segundos...</div>'
+  );
+  try {
+    await capBle.initialize({ androidNeverForLocation: true });
+    var found = {};
+    var listener = await capBle.addListener('onScanResult', function (res) {
+      if (!res || !res.device || !res.device.deviceId) return;
+      var id = res.device.deviceId;
+      var rssi = typeof res.rssi === 'number' ? res.rssi : -100;
+      var uuids = Array.isArray(res.uuids) ? res.uuids.join(',').toLowerCase() : '';
+      var hasHr = uuids.indexOf('180d') !== -1;
+      if (!found[id] || rssi > found[id].rssi || hasHr) {
+        found[id] = {
+          deviceId: id,
+          name: res.device.name || (found[id] && found[id].name) || '',
+          rssi: rssi,
+          hasHr: hasHr || (found[id] && found[id].hasHr)
+        };
+      }
+    });
+    await capBle.requestLEScan({ allowDuplicates: false });
+    await new Promise(function (resolve) { setTimeout(resolve, 4500); });
+    try { await capBle.stopLEScan(); } catch (e) {}
+    try { if (listener && typeof listener.remove === 'function') listener.remove(); } catch (e) {}
+    bleState.connecting = false;
+    updateBleUI();
+
+    var list = Object.keys(found).map(function (k) { return found[k]; });
+    list.sort(function (a, b) {
+      if (a.hasHr !== b.hasHr) return a.hasHr ? -1 : 1;
+      return b.rssi - a.rssi;
+    });
+    if (!list.length) {
+      openSheet(
+        '<div class="sheet-title">Nenhum dispositivo BLE achado</div>' +
+        '<div class="sheet-sub" style="margin-top:0;margin-bottom:12px;">Verifique se o Bluetooth e a Localização (GPS) do celular estão ligados e tente novamente.</div>' +
+        '<button class="primary-btn" style="margin-top:0;" onclick="scanNearbyBleByRssi()">Tentar novamente</button>'
+      );
+      return;
+    }
+    var rows = list.slice(0, 15).map(function (d) {
+      var prox = d.rssi >= -55 ? '🟢 Colado' : (d.rssi >= -72 ? '🟡 Perto' : '⚪ Longe');
+      var nm = d.name || 'Dispositivo BLE';
+      var hrTag = d.hasHr ? ' <span style="color:#f43f5e;font-weight:800;">❤️ BPM</span>' : '';
+      var safeId = String(d.deviceId).replace(/'/g, '');
+      var safeNm = String(nm).replace(/'/g, '');
+      return '<button class="lib-item" onclick="pickBondedBleDevice(\'' + safeId + '\',\'' + safeNm + '\')">' +
+        '<div><div class="lib-item-name">' + escHtml(nm) + hrTag + '</div>' +
+        '<div class="lib-item-meta">' + prox + ' (' + d.rssi + ' dBm) · ' + escHtml(d.deviceId) + '</div></div>' +
+        '<span style="font-size:11px;color:var(--accent);font-weight:700;">Conectar</span>' +
+        '</button>';
+    }).join('');
+    openSheet(
+      '<div class="sheet-title">Mais Próximos do Celular</div>' +
+      '<div class="sheet-sub" style="margin-top:0;margin-bottom:10px;">Ordenado pelo sinal mais forte (a Band 10 encostada no celular aparece no topo).</div>' +
+      '<div style="max-height:46vh;overflow-y:auto;margin-bottom:12px;">' + rows + '</div>' +
+      '<button class="secondary-btn" onclick="scanNearbyBleByRssi()">Escanear novamente (5s)</button>'
+    );
+  } catch (err) {
+    bleState.connecting = false;
+    updateBleUI();
+    var emsg = (err && err.message) ? err.message : String(err || 'erro scan');
+    toast('Erro Scan BLE: ' + emsg);
+    if (typeof logAppError === 'function') logAppError('BLE_SCAN', emsg, '');
+  }
+}
+window.scanNearbyBleByRssi = scanNearbyBleByRssi;
 
 async function scanNewBleDevice() {
   var capBle = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.BluetoothLe;
@@ -320,8 +398,8 @@ function openHrConfigSheet() {
     '<div class="sheet-title">Pulseira &amp; Frequência Cardíaca</div>' +
     '<div class="sheet-sub" style="margin-top:0;margin-bottom:10px;">Status: <b style="color:' + (bleState.connected ? 'var(--ok)' : 'var(--muted)') + ';">' + statusTxt + '</b></div>' +
     '<div class="sheet-actions-row" style="margin-top:0;margin-bottom:12px;">' +
-    '<button class="primary-btn" style="margin-top:0;height:44px;" onclick="toggleBleHeartRate()">' + (bleState.connected ? 'Desconectar Pulseira' : '⌚ Conectar Pulseira') + '</button>' +
-    '<button class="secondary-btn" style="flex:0 0 auto;padding:0 14px;" onclick="resetSavedBleAndPick()">Trocar</button>' +
+    '<button class="primary-btn" style="margin-top:0;height:44px;" onclick="' + (bleState.connected ? 'disconnectBle()' : 'scanNearbyBleByRssi()') + '">' + (bleState.connected ? 'Desconectar Pulseira' : '📡 Scan por Proximidade (5s)') + '</button>' +
+    '<button class="secondary-btn" style="flex:0 0 auto;padding:0 14px;" onclick="toggleBleHeartRate()">Pareados</button>' +
     '</div>' +
     '<div class="fluid-field" style="margin-bottom:14px;"><label>Conectar direto pelo MAC (Gadgetbridge / Band 10)</label>' +
     '<div style="display:flex;gap:8px;align-items:center;">' +
