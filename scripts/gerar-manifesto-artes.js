@@ -9,8 +9,23 @@ const OUT_JSON = path.join(ROOT, 'www', 'artes-manifest.json');
 const IMAGE_EXTS = new Set(['.jpg', '.jpeg', '.png', '.webp', '.avif']);
 const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
 
+// Cores e miniaturas são calculadas pelo script Python; aqui apenas as preservamos.
+function loadExistingEntries() {
+  const byUrl = new Map();
+  try {
+    const previous = JSON.parse(fs.readFileSync(OUT_JSON, 'utf8'));
+    for (const list of Object.values(previous)) {
+      for (const entry of list) if (entry && entry.url) byUrl.set(entry.url, entry);
+    }
+  } catch (e) {
+    // Primeiro uso: ainda não há manifesto
+  }
+  return byUrl;
+}
+
 function buildManifest() {
   const manifest = {};
+  const existing = loadExistingEntries();
 
   if (!fs.existsSync(ARTES_DIR)) {
     fs.mkdirSync(ARTES_DIR, { recursive: true });
@@ -26,7 +41,8 @@ function buildManifest() {
       .filter((f) => f.isFile() && IMAGE_EXTS.has(path.extname(f.name).toLowerCase()))
       .map((f) => f.name)
       .sort(collator.compare)
-      .map((name) => `./artes/${theme}/${encodeURIComponent(name)}`);
+      .map((name) => `./artes/${theme}/${encodeURIComponent(name)}`)
+      .map((url) => existing.get(url) || url);
 
     manifest[theme] = files;
   }

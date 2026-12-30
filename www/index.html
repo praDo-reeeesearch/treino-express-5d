@@ -9,11 +9,33 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon.png" />
   <link rel="icon" type="image/png" href="./icon.png" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" />
   <title>ManaZone — Treino Express 5D</title>
   <style>
+    /* Fontes locais (licença SIL OFL): funcionam sem internet */
+    @font-face {
+      font-family: "Anton";
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+      src: url("./fonts/anton.woff2") format("woff2");
+    }
+
+    @font-face {
+      font-family: "Cinzel";
+      font-style: normal;
+      font-weight: 600 700;
+      font-display: swap;
+      src: url("./fonts/cinzel.woff2") format("woff2");
+    }
+
+    @font-face {
+      font-family: "Inter";
+      font-style: normal;
+      font-weight: 400 700;
+      font-display: swap;
+      src: url("./fonts/inter.woff2") format("woff2");
+    }
+
     /* ==========================================================================
        TREINO EXPRESS 5D — FLUID EDITORIAL GLASSMORPHISM HUD
        100% Offline · Zero Dependências Externas · Renderização Imediata
@@ -3838,6 +3860,8 @@
             if (baseUrl && /^\.\//.test(rawUrl)) {
               url = baseUrl.replace(/\/+$/, '') + '/' + rawUrl.replace(/^\.\//, '');
             }
+            var thumb = (isObj && entry.thumb) ? entry.thumb : '';
+            if (thumb && baseUrl) thumb = baseUrl.replace(/\/+$/, '') + '/' + thumb.replace(/^\.\//, '');
             var artName = (isObj && entry.name) ? entry.name : formatArtNameFromUrl(url);
             if (existingNames[url] || existingNames['n:' + artName.toLowerCase()]) return;
             var hasPrecomputed = !!(isObj && entry.accent && entry.rgb);
@@ -3845,6 +3869,7 @@
               id: (baseUrl ? 'c_' : 'b_') + themeId + '_' + idx + '_' + artName.slice(0, 8),
               name: artName,
               dataUrl: url,
+              thumbUrl: thumb,
               accent: hasPrecomputed ? entry.accent : theme.accent,
               rgb: hasPrecomputed ? entry.rgb : theme.rgb,
               text: (isObj && entry.text) ? entry.text : theme.text,
@@ -7815,7 +7840,8 @@
             var art = list[i];
             gridHtml +=
               '<div class="thumb-card' + (i === curIdx ? ' active' : '') + '" style="background:' + theme.fallback + '" onclick="pickGalleryArt(' + i + ')">' +
-              '<img class="thumb-img" src="' + art.dataUrl + '" alt="" />' +
+              '<img class="thumb-img" loading="lazy" decoding="async" src="' + (art.thumbUrl || art.dataUrl) + '"' +
+              (art.thumbUrl ? ' data-full="' + art.dataUrl + '" onerror="this.onerror=null;this.src=this.dataset.full"' : '') + ' alt="" />' +
               '<span class="thumb-dot" style="background:' + art.accent + '"></span>' +
               (art.bundled ? '' : '<button class="thumb-del" onclick="event.stopPropagation(); deleteThemeArt(' + i + ')" aria-label="Excluir">×</button>') +
               '<div class="thumb-label">' + escHtml(art.name) + '</div>' +
