@@ -163,6 +163,7 @@ async function toggleBleHeartRate() {
   if (capBle) {
     try {
       await capBle.initialize({ androidNeverForLocation: true });
+      // 1. Tenta reconectar ao último dispositivo salvo
       var savedId = '';
       try { savedId = localStorage.getItem('manazone_ble_device_id') || ''; } catch (e) {}
       if (savedId) {
@@ -172,7 +173,20 @@ async function toggleBleHeartRate() {
           return;
         } catch (reErr) {}
       }
-      var dev = await capBle.requestDevice({ services: [HR_SERVICE] });
+      // 2. Tenta pegar dispositivos JÁ conectados no Android (ex.: via Gadgetbridge / Huawei Health)
+      if (typeof capBle.getConnectedDevices === 'function') {
+        try {
+          var conn = await capBle.getConnectedDevices({ services: [HR_SERVICE] });
+          var list = (conn && Array.isArray(conn.devices)) ? conn.devices : [];
+          if (list.length > 0 && list[0].deviceId) {
+            await connectCapBleDevice(capBle, list[0].deviceId);
+            toast('Conectado a ' + (list[0].name || 'Huawei Band 10') + '! BPM ao vivo.');
+            return;
+          }
+        } catch (cErr) {}
+      }
+      // 3. Abre o scanner sem filtro de serviço (lista todos os BLE próximos pelo nome)
+      var dev = await capBle.requestDevice({ optionalServices: [HR_SERVICE] });
       if (!dev || !dev.deviceId) throw new Error('cancelado');
       await connectCapBleDevice(capBle, dev.deviceId);
       toast('Huawei Band 10 conectada! BPM ao vivo.');

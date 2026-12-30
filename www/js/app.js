@@ -133,21 +133,15 @@ function clearAppLogs() {
 }
 
 var PATCH_NOTES_DATA = {
-  build: 924,
-  badge: 'MANAZONE v9.2.4',
-  title: 'Poder Desbloqueado — v9.2.4',
+  build: 925,
+  badge: 'MANAZONE v9.2.5',
+  title: 'Poder Desbloqueado — v9.2.5',
   items: [
-    { ico: '🔊', title: 'Sons de Anime & RPG', desc: 'Novos efeitos sonoros reais de lâminas nos cortes, energia no Entrar na Zona, sino de descanso, vitória e opção de silenciar em Visual.' },
-    { ico: '🎙️', title: 'Montagem por Voz (pt-BR)', desc: 'Microfone integrado no ManaSensei, no Treino por Etapas do Cardio e na Busca de Exercícios.' },
-    { ico: '📏', title: 'Distância por Tempo + Pace nas Etapas', desc: 'Cálculo em tempo real e preenchimento automático ao salvar para Corrida, Bicicleta e Elíptico.' },
-    { ico: '⚡', title: 'Entrar na Zona (novas animações)', desc: 'Novo botão principal para iniciar o treino antes de liberar os exercícios.' },
-    { ico: '⚔️', title: 'Transição de Dia Concluído', desc: 'Tempo reduzido de tela de vitória (2,5s) seguido de novas animações de cortes revelando o próximo dia.' },
-    { ico: '🧬', title: 'Base de 200+ Exercícios & Sinergia', desc: 'Fotos reais de execução, músculo primário, sinergistas, equipamentos padronizados (Halter, Barra, Máquina, Polia) e Mapa de Sinergia do Dia.' },
-    { ico: '🔁', title: 'Substituição Inteligente (Trocar)', desc: 'Máquina ocupada? Sugestões equivalentes por sinergia com opção Só hoje ou Fixo.' },
-    { ico: '📅', title: 'Treinos de 1 a 7 Dias', desc: 'Adicione ou remova dias de treino livremente conforme a sua rotina.' },
-    { ico: '🎲', title: 'Embaralhar Visuais', desc: 'Novo botão em Visual para sortear aleatoriamente os temas dos dias de treino em 1 toque.' },
-    { ico: '🔔', title: 'Notificação de Descanso & Zero Espera', desc: 'Alerta nativo quando o descanso termina e abertura direta sem repetir a intro durante o treino.' },
-    { ico: '🏆', title: 'Grandes Jogos Mágicos', desc: 'Correção na atualização imediata do ranking.' }
+    { ico: '🔗', title: 'Modo Bi-set nativo', desc: 'Vincule 2 exercícios do dia; ao marcar a série no 1º, o app pula o descanso e abre o 2º automaticamente.' },
+    { ico: '⌚', title: 'Huawei Band 10 Pro (BLE + Respostas Rápidas)', desc: 'Conexão aprimorada (inclusive com Gadgetbridge/Huawei Health), BPM + Zona + calorias reais ao vivo e comandos Série, +15s e Pular.' },
+    { ico: '🔕', title: 'Descanso sem pausar sua música', desc: 'Notificações silenciosas que vibram no celular e na pulseira sem interromper Spotify ou YouTube Music.' },
+    { ico: '⚽', title: 'Temas do Histórico', desc: 'Escolha entre Botafogo, Corinthians e Fortaleza em ⚙ → Visual.' },
+    { ico: '🏃', title: 'Cardio & Etapas', desc: 'Barrinha de nível de Pace ao montar etapas, registro automático por etapas e XP balanceado por modalidade.' }
   ]
 };
 
