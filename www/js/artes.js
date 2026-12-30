@@ -38,8 +38,8 @@ function hydrateBundledArtColor(themeId, item) {
   img.src = item.dataUrl;
 }
 
-var APP_BUILD = 921;
-var APP_VERSION = '9.2.1';
+var APP_BUILD = 923;
+var APP_VERSION = '9.2.3';
 var DEFAULT_CLOUD_BASE = 'https://prado-reeeesearch.github.io/treino-express-5d/';
 var CLOUD_MANIFEST_CACHE_KEY = 'manazone_cloud_manifest_v1';
 
@@ -140,10 +140,9 @@ var pendingUpdateInfo = null;
 function showUpdateBanner(info) {
   pendingUpdateInfo = info || null;
   var ver = (info && info.version) ? info.version : '';
-  var notes = (info && info.notes) ? info.notes : 'Uma nova versão do ManaZone está pronta para baixar e atualizar por cima (sem perder seus dados).';
   openSheet(
     '<div class="sheet-title">Nova Atualização · v' + escHtml(ver) + '</div>' +
-    '<div class="sheet-sub" style="margin-top:0;margin-bottom:14px;">' + escHtml(notes) + '</div>' +
+    '<div class="sheet-sub" style="margin-top:0;margin-bottom:14px;">Uma nova versão do ManaZone está pronta para baixar e atualizar por cima (sem perder seus dados).</div>' +
     '<button class="primary-btn" style="margin-top:0;margin-bottom:10px;height:46px;" onclick="triggerBannerUpdate()">Baixar Atualização</button>' +
     '<button class="secondary-btn" onclick="closeSheet()">Depois</button>'
   );

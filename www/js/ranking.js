@@ -3,6 +3,30 @@
 
 var RANKING_CACHE_KEY = 'manazone_ranking_cache_v1';
 
+function computeCardioXp(r) {
+  if (!r) return 0;
+  var cType = r.cardioType || 'esteira';
+  var km = Number(r.km) || 0;
+  var mins = Number(r.mins) || parseFloat(String(r.duration || '0')) || 0;
+  var base = 0;
+  if (cType === 'bike') {
+    base = 20 + Math.round(km * 4);
+  } else if (cType === 'eliptico') {
+    base = 25 + Math.round(km * 9);
+  } else if (cType === 'escada') {
+    var floors = Number(r.floors) || Math.round(km / 0.03);
+    base = 25 + Math.round(floors * 1);
+  } else if (cType === 'corda') {
+    base = 25 + Math.round(mins * 3);
+  } else {
+    var paceSec = Number(r.paceSec) || ((km >= 0.5 && mins > 0) ? Math.round((mins * 60) / km) : 0);
+    var paceBonus = (paceSec > 0 && paceSec <= 330) ? 15 : (paceSec > 0 && paceSec <= 390) ? 10 : (paceSec > 0 && paceSec <= 450) ? 5 : 0;
+    base = 25 + Math.round(km * 12) + paceBonus;
+  }
+  var capped = Math.min(130, Math.max(0, base));
+  return r.mob100 ? Math.min(140, capped + 15) : capped;
+}
+
 function computeUserRankingStats() {
   var workouts = state.history.filter(function (h) { return h.type === 'musculacao'; });
   var runs = state.history.filter(function (h) { return h.type === 'esteira'; });
@@ -13,8 +37,7 @@ function computeUserRankingStats() {
     return acc + (leg ? 125 : 100) + Math.min(45, (Number(h.prsHit) || 0) * 15);
   }, 0);
   var runXp = runs.reduce(function (acc, r) {
-    var baseRun = Math.min(120, 30 + Math.round((Number(r.km) || 0) * 10));
-    return acc + baseRun + (r.mob100 ? 20 : 0);
+    return acc + computeCardioXp(r);
   }, 0);
   var xp = workoutXp + runXp + ((state.quoteWeek || 0) * 200);
   var rk = getManaRank(xp);

@@ -133,9 +133,9 @@ function clearAppLogs() {
 }
 
 var PATCH_NOTES_DATA = {
-  build: 921,
-  badge: 'MANAZONE v9.2.1',
-  title: 'Poder Desbloqueado — v9.2.1',
+  build: 923,
+  badge: 'MANAZONE v9.2.3',
+  title: 'Poder Desbloqueado — v9.2.3',
   items: [
     { ico: '🔊', title: 'Sons de Anime & RPG', desc: 'Novos efeitos sonoros reais de lâminas nos cortes, energia no Entrar na Zona, sino de descanso, vitória e opção de silenciar em Visual.' },
     { ico: '🎙️', title: 'Montagem por Voz (pt-BR)', desc: 'Microfone integrado no ManaSensei, no Treino por Etapas do Cardio e na Busca de Exercícios.' },

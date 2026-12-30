@@ -263,11 +263,33 @@ function calcBlocksDistanceKm(elapsedSec) {
   return km;
 }
 
+function buildBlocksPaceLadderBar(avgPaceSec) {
+  if (!avgPaceSec || !isFinite(avgPaceSec)) return '';
+  var prog = getPaceProgression(avgPaceSec, 0);
+  var stepsHtml = PACE_LADDER.map(function (t) {
+    var active = (avgPaceSec <= t.sec);
+    var isCur = (prog.curTier && prog.curTier.name === t.name);
+    return '<div style="flex:1;text-align:center;">' +
+      '<div style="height:5px;border-radius:999px;margin-bottom:4px;background:' + (active ? 'var(--accent)' : 'rgba(255,255,255,0.12)') + ';box-shadow:' + (isCur ? '0 0 8px var(--accent)' : 'none') + ';"></div>' +
+      '<div style="font-size:9px;font-weight:' + (isCur ? '800' : '600') + ';color:' + (isCur ? '#ffffff' : (active ? 'var(--accent)' : 'var(--muted)')) + ';white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + t.name + '</div>' +
+      '</div>';
+  }).join('');
+  return '<div style="padding:10px 12px;margin-bottom:12px;border-radius:12px;background:rgba(255,255,255,0.045);border:1px solid var(--hairline);">' +
+    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:11px;">' +
+    '<span style="color:var(--muted);">Nível do Treino (Pace médio)</span>' +
+    '<b style="color:var(--accent);">' + escHtml(prog.curTier.name) + ' · ' + fmtPaceSec(avgPaceSec) + '/km</b>' +
+    '</div>' +
+    '<div style="display:flex;gap:4px;align-items:flex-start;">' + stepsHtml + '</div>' +
+    '</div>';
+}
+
 function openRunBlocksSheet() {
   var blocks = getRunBlocks();
   var totalMin = blocks.reduce(function (a, b) { return a + (Number(b.min) || 0); }, 0);
   var totalKm = calcBlocksDistanceKm(0);
-  var avgPaceStr = (totalKm > 0.01 && totalMin > 0) ? fmtPaceSec(Math.round((totalMin * 60) / totalKm)) : '—';
+  var avgPaceSec = (totalKm > 0.01 && totalMin > 0) ? Math.round((totalMin * 60) / totalKm) : 0;
+  var avgPaceStr = avgPaceSec > 0 ? fmtPaceSec(avgPaceSec) : '—';
+  var ladderBarHtml = buildBlocksPaceLadderBar(avgPaceSec);
   var listHtml = blocks.map(function (b, i) {
     var spd = Number(b.speed) || 0;
     var bKm = ((Number(b.min) || 0) / 60) * spd;
@@ -281,7 +303,8 @@ function openRunBlocksSheet() {
 
   openSheet(
     '<div class="sheet-title">Treino por Etapas</div>' +
-    '<div class="sheet-sub" style="margin-top:0;margin-bottom:10px;">' + blocks.length + ' etapa(s) · <b style="color:#ffffff;">' + totalMin + ' min</b> · <b style="color:var(--accent);">' + totalKm.toFixed(2) + ' km</b> · Pace médio <b style="color:#ffffff;">' + avgPaceStr + '</b></div>' +
+    '<div class="sheet-sub" style="margin-top:0;margin-bottom:8px;">' + blocks.length + ' etapa(s) · <b style="color:#ffffff;">' + totalMin + ' min</b> · <b style="color:var(--accent);">' + totalKm.toFixed(2) + ' km</b> · Pace médio <b style="color:#ffffff;">' + avgPaceStr + '</b></div>' +
+    ladderBarHtml +
     '<div style="max-height:28vh;overflow-y:auto;margin-bottom:12px;">' + listHtml + '</div>' +
     '<div class="fluid-grid-2">' +
     '<div class="fluid-field"><label>Tempo (min)</label><input class="fluid-input num" id="newBlockMin" type="number" step="0.5" value="3" /></div>' +
@@ -958,23 +981,30 @@ function saveRunLog() {
     var avgBpm = Math.round(bleState.bpmSum / bleState.bpmCount);
     hrSuffix = ' · BPM méd: ' + avgBpm + ' (máx: ' + bleState.bpmMax + ')';
   }
-  var prevBestPace = (cType === 'esteira' || cType === 'corrida-rua') ? getRunPrStats().bestPaceSec : 0;
-  var curPaceSec = (dist >= 1 && mins > 0) ? ((mins * 60) / dist) : 0;
-  var isPacePr = !!(curPaceSec && (!prevBestPace || curPaceSec < prevBestPace - 1));
-  state.history.unshift({
+  var prevBestPace = (cType === 'esteira' || cType === 'corrida-rua' || cType === 'corrida-esteira') ? getRunPrStats().bestPaceSec : 0;
+  var curPaceSec = (dist >= 0.5 && mins > 0) ? Math.round((mins * 60) / dist) : 0;
+  var isPacePr = !!(curPaceSec && dist >= 1 && (!prevBestPace || curPaceSec < prevBestPace - 1));
+  var floorsVal = (cType === 'escada') ? (parseInt((document.getElementById('logFloors') || {}).value, 10) || 0) : 0;
+  var entry = {
     id: String(Date.now()),
     ts: Date.now(),
     type: 'esteira',
     cardioType: cType,
     km: dist,
+    mins: mins,
+    floors: floorsVal,
+    paceSec: curPaceSec,
     date: new Date().toLocaleDateString('pt-BR'),
     title: titleStr,
     duration: mins + ' min',
     summary: sumStr + ' · ' + finalKcal + ' kcal' + (bandRaw ? ' (Huawei Band 10)' : ' (est.)') + hrSuffix
-  });
+  };
+  if (typeof computeCardioXp === 'function') entry.xpEarned = computeCardioXp(entry);
+  state.history.unshift(entry);
   bleState.bpmSum = 0; bleState.bpmCount = 0; bleState.bpmMax = 0; bleState.mobPeakSec = 0;
   saveState(); renderHistory(); renderRunSpecPanel(); closeSheet();
-  toast(isPacePr ? ('NOVO PR DE PACE! ' + fmtPaceSec(curPaceSec) + '/km') : (cProf.label + ' salvo no Histórico!'));
+  var xpMsg = entry.xpEarned ? (' (+' + entry.xpEarned + ' XP)') : '';
+  toast(isPacePr ? ('NOVO PR DE PACE! ' + fmtPaceSec(curPaceSec) + '/km' + xpMsg) : (cProf.label + ' salvo!' + xpMsg));
   pushSupabaseSync(true);
   pushRankingEntry(true);
 }
