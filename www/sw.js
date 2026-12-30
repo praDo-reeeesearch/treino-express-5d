@@ -9,6 +9,7 @@ const SHELL_ASSETS = [
   './version.json',
   './artes-manifest.js',
   './artes-manifest.json',
+  './exercises-db.js',
   './icon.png',
   './intro-yami.jpg'
 ];
