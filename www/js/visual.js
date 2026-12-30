@@ -190,8 +190,22 @@ function openSettingsSheet(tab) {
         (isOn ? ('rgba(' + th.rgb + ',0.20)') : 'rgba(255,255,255,0.03)') + ';color:' +
         (isOn ? '#ffffff' : 'var(--muted)') + ';">' + escHtml(th.label) + '</button>';
     }).join('');
+    var curHistTheme = state.historyTheme || 'botafogo';
+    var histThemesHtml = ['botafogo', 'corinthians', 'fortaleza'].map(function (id) {
+      var th = THEMES[id];
+      if (!th) return '';
+      var isSel = (curHistTheme === id);
+      return '<button onclick="setHistoryTheme(\'' + id + '\')" style="padding:6px 12px;border-radius:999px;font-size:11px;font-weight:700;border:1px solid ' +
+        (isSel ? th.accent : 'var(--hairline)') + ';background:' +
+        (isSel ? ('rgba(' + th.rgb + ',0.24)') : 'rgba(255,255,255,0.04)') + ';color:' +
+        (isSel ? '#ffffff' : 'var(--muted)') + ';">' + escHtml(th.label) + '</button>';
+    }).join('');
     bodyHtml =
       settingRowHtml('Galeria de Artes', 'Escolher, trocar ou importar fotos do tema atual', 'openGallerySheet()', false) +
+      '<div id="histThemeRow" style="margin:6px 0 12px;">' +
+      '<div style="font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);margin-bottom:6px;">Tema do Histórico</div>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:6px;">' + histThemesHtml + '</div>' +
+      '</div>' +
       '<div class="fluid-field" style="margin-top:4px;">' +
       '<label>Escurecimento do fundo (<span id="scrimPctLbl">' + state.scrimPct + '%</span>)</label>' +
       '<input class="fluid-range" type="range" min="10" max="75" value="' + state.scrimPct + '" oninput="updateScrimPct(this.value)" />' +
@@ -339,9 +353,19 @@ function setCardioType(type) { selectCardioSession(type); }
 
 function getActiveThemeId() {
   if (activeTab === 'esteira') return CARDIO_PROFILES[getCardioType()].themeId;
-  if (activeTab === 'historico') return 'botafogo';
+  if (activeTab === 'historico') return state.historyTheme || 'botafogo';
   return getDayThemeId(state.activeDay);
 }
+
+function setHistoryTheme(tId) {
+  if (!THEMES[tId]) return;
+  state.historyTheme = tId;
+  saveState();
+  applyActiveBackground(true);
+  toast('Tema do Histórico: ' + THEMES[tId].label);
+  if (document.getElementById('histThemeRow')) openSettingsSheet('visual');
+}
+window.setHistoryTheme = setHistoryTheme;
 
 function getActiveTheme() { return THEMES[getActiveThemeId()] || THEMES['black-clover']; }
 

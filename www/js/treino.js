@@ -155,6 +155,7 @@ function toggleSessionTimer() {
   } else {
     t.sessionRunning = true;
     t.sessionStartedAt = Date.now();
+    pushCurrentExerciseBandNotif();
   }
   saveState();
   ensureSessionInterval();
@@ -201,25 +202,147 @@ function ensureRestInterval() {
 var REST_NOTIF_ID = 9001;
 var restWebNotifTimer = null;
 
+var REST_START_NOTIF_ID = 77702;
+var BAND_EX_NOTIF_ID = 77703;
+var restChannelReady = false;
+var bandActionsReady = false;
+
+function getNextUndoneTarget() {
+  var day = state.days && state.days[state.activeDay];
+  if (!day || !day.exercises || !day.exercises.length) return null;
+  var startIdx = (typeof expandedEx === 'number' && expandedEx >= 0 && expandedEx < day.exercises.length) ? expandedEx : 0;
+  for (var off = 0; off < day.exercises.length; off++) {
+    var ei = (startIdx + off) % day.exercises.length;
+    var ex = day.exercises[ei];
+    for (var si = 0; si < ex.sets.length; si++) {
+      if (!ex.sets[si].done) return { exIdx: ei, setIdx: si, ex: ex };
+    }
+  }
+  return null;
+}
+
+function initBandQuickReplyActions() {
+  if (bandActionsReady) return;
+  try {
+    var LN = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
+    if (!LN) return;
+    bandActionsReady = true;
+    if (typeof LN.registerActionTypes === 'function') {
+      LN.registerActionTypes({
+        types: [{
+          id: 'MANAZONE_BAND_ACTIONS',
+          actions: [
+            { id: 'reply', title: 'Responder (Série / +15s / Pular)', input: true },
+            { id: 'mark_set', title: '✓ Série' },
+            { id: 'skip_rest', title: 'Pular' }
+          ]
+        }]
+      }).catch(function () {});
+    }
+    if (typeof LN.addListener === 'function') {
+      LN.addListener('localNotificationActionPerformed', function (ev) {
+        try {
+          var act = (ev && ev.actionId) ? String(ev.actionId) : '';
+          var raw = (ev && ev.inputValue) ? String(ev.inputValue).trim().toLowerCase() : '';
+          if (act === 'skip_rest' || raw.indexOf('pular') !== -1 || raw.indexOf('skip') !== -1) {
+            skipRest();
+            pushCurrentExerciseBandNotif();
+          } else if (raw.indexOf('15') !== -1 || raw.indexOf('mais') !== -1) {
+            addRestSeconds(15);
+          } else if (act === 'mark_set' || raw.indexOf('serie') !== -1 || raw.indexOf('série') !== -1 || raw === 'ok' || raw.indexOf('feito') !== -1) {
+            var nxt = getNextUndoneTarget();
+            if (nxt) toggleSetDone(nxt.exIdx, nxt.setIdx);
+          }
+        } catch (e) {}
+      });
+    }
+  } catch (e) {}
+}
+
+function pushCurrentExerciseBandNotif() {
+  try {
+    var LN = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
+    if (!LN) return;
+    initBandQuickReplyActions();
+    var nxt = getNextUndoneTarget();
+    var title = nxt ? (nxt.ex.name + ' · ' + nxt.ex.weight + ' kg') : 'Treino completo!';
+    var body = nxt
+      ? ('Série ' + (nxt.setIdx + 1) + '/' + nxt.ex.sets.length + ' (' + nxt.ex.minReps + '–' + nxt.ex.maxReps + ' reps)')
+      : 'Todas as séries concluídas — finalize no app!';
+    LN.checkPermissions().then(function (p) {
+      if (p && p.display === 'granted') {
+        LN.schedule({
+          notifications: [{
+            id: BAND_EX_NOTIF_ID,
+            channelId: 'manazone_rest_silent',
+            actionTypeId: 'MANAZONE_BAND_ACTIONS',
+            title: title,
+            body: body,
+            sound: null,
+            schedule: { at: new Date(Date.now() + 200), allowWhileIdle: true },
+            smallIcon: 'ic_launcher'
+          }]
+        }).catch(function () {});
+      }
+    }).catch(function () {});
+  } catch (e) {}
+}
+
 function scheduleRestNotification(endAtMs) {
   cancelRestNotification();
+  initBandQuickReplyActions();
   var delayMs = Math.max(1000, endAtMs - Date.now());
+  var totalSec = Math.round(delayMs / 1000);
+  var endDate = new Date(endAtMs);
+  var endTimeStr = String(endDate.getHours()).padStart(2, '0') + ':' + String(endDate.getMinutes()).padStart(2, '0') + ':' + String(endDate.getSeconds()).padStart(2, '0');
+  var nxt = getNextUndoneTarget();
+  var nextBody = nxt
+    ? (nxt.ex.name + ' · Série ' + (nxt.setIdx + 1) + '/' + nxt.ex.sets.length + ' (' + nxt.ex.weight + ' kg)')
+    : 'Hora da próxima série — volte para a Zona.';
   try {
     var LN = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
     if (LN) {
-      LN.checkPermissions().then(function (p) {
+      var initCh = (!restChannelReady && typeof LN.createChannel === 'function')
+        ? LN.createChannel({
+            id: 'manazone_rest_silent',
+            name: 'Descanso ManaZone (Sem interromper música)',
+            description: 'Vibra na pulseira/celular sem tocar som e sem pausar música',
+            importance: 3,
+            sound: null,
+            vibration: true,
+            visibility: 1
+          }).then(function () { restChannelReady = true; }).catch(function () {})
+        : Promise.resolve();
+      initCh.then(function () {
+        return LN.checkPermissions();
+      }).then(function (p) {
         if (p && p.display !== 'granted') return LN.requestPermissions();
         return p;
       }).then(function (p) {
         if (p && p.display === 'granted') {
           LN.schedule({
-            notifications: [{
-              id: REST_NOTIF_ID,
-              title: 'Descanso encerrado!',
-              body: 'Hora da próxima série — volte para a Zona.',
-              schedule: { at: new Date(endAtMs), allowWhileIdle: true },
-              smallIcon: 'ic_launcher'
-            }]
+            notifications: [
+              {
+                id: REST_START_NOTIF_ID,
+                channelId: 'manazone_rest_silent',
+                actionTypeId: 'MANAZONE_BAND_ACTIONS',
+                title: '⏱ Descanso: ' + fmtClock(totalSec),
+                body: 'Volta às ' + endTimeStr + ' · ' + nextBody,
+                sound: null,
+                schedule: { at: new Date(Date.now() + 250), allowWhileIdle: true },
+                smallIcon: 'ic_launcher'
+              },
+              {
+                id: REST_NOTIF_ID,
+                channelId: 'manazone_rest_silent',
+                actionTypeId: 'MANAZONE_BAND_ACTIONS',
+                title: '⚡ Descanso encerrado!',
+                body: nextBody,
+                sound: null,
+                schedule: { at: endDate, allowWhileIdle: true },
+                smallIcon: 'ic_launcher'
+              }
+            ]
           }).catch(function () {});
         }
       }).catch(function () {});
@@ -240,7 +363,7 @@ function cancelRestNotification() {
   clearTimeout(restWebNotifTimer);
   try {
     var LN = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
-    if (LN) LN.cancel({ notifications: [{ id: REST_NOTIF_ID }] }).catch(function () {});
+    if (LN) LN.cancel({ notifications: [{ id: REST_NOTIF_ID }, { id: REST_START_NOTIF_ID }] }).catch(function () {});
   } catch (e) {}
 }
 
@@ -313,10 +436,13 @@ function renderWorkout(popTargetId) {
     var headerWeightTxt = (minW === maxW) ? String(minW) : (minW + '–' + maxW);
 
     var allDone = ex.sets.every(function (s) { return s.done; });
-    html += '<div class="ex-item' + (isExp ? ' expanded' : '') + (allDone ? ' all-done' : '') + '">';
+    var hasBiset = !!(ex.bisetGroup && day.exercises.filter(function (o) { return o.bisetGroup === ex.bisetGroup; }).length >= 2);
+    var bisetStyle = hasBiset ? ' style="border-left:3px solid var(--accent);padding-left:10px;"' : '';
+    var bisetBadge = hasBiset ? '<span style="display:inline-block;margin-left:6px;padding:1px 6px;border-radius:999px;font-size:9px;font-weight:800;letter-spacing:0.06em;background:color-mix(in srgb, var(--accent) 20%, transparent);color:var(--accent);border:1px solid color-mix(in srgb, var(--accent) 45%, transparent);vertical-align:middle;">BI-SET</span>' : '';
+    html += '<div class="ex-item' + (isExp ? ' expanded' : '') + (allDone ? ' all-done' : '') + '"' + bisetStyle + '>';
     html += '<button class="ex-head" onclick="toggleExercise(' + exIdx + ')">';
     html += '<div class="ex-head-left">';
-    html += '<div class="ex-name">' + escHtml(ex.name) + (ex.equip ? ' <span style="font-size:11px;font-weight:500;color:var(--accent);">· ' + escHtml(ex.equip) + '</span>' : '') + '</div>';
+    html += '<div class="ex-name">' + escHtml(ex.name) + (ex.equip ? ' <span style="font-size:11px;font-weight:500;color:var(--accent);">· ' + escHtml(ex.equip) + '</span>' : '') + bisetBadge + '</div>';
     html += '<div class="ex-sub-row"><span>' + ex.sets.length + ' × ' + ex.minReps + '–' + ex.maxReps + '</span><span class="rest-tag">Descanso rec.: ' + recText + '</span></div>';
     if (ex.lastRecord && (ex.lastRecord.text || ex.lastRecord.reps)) {
       var lastTxt = ex.lastRecord.text || (ex.lastRecord.weight + 'kg · ' + ex.lastRecord.reps);
@@ -339,6 +465,7 @@ function renderWorkout(popTargetId) {
       }
       html += '<div style="display:inline-flex;align-items:center;gap:4px;">';
       html += '<button class="text-action-btn" onclick="openExerciseGuide(' + exIdx + ')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg><span>Guia</span></button>';
+      html += '<button class="text-action-btn" style="' + (hasBiset ? 'color:var(--accent);font-weight:700;' : '') + '" onclick="openBisetSheet(' + exIdx + ')">Bi-set</button>';
       html += '<button class="text-action-btn" onclick="openSwapExerciseSheet(' + exIdx + ')">Trocar</button>';
       html += '<button class="text-action-btn" onclick="openRenameSheet(' + exIdx + ')">Editar</button>';
       html += '</div>';
@@ -523,9 +650,27 @@ function toggleSetDone(exIdx, setIdx) {
       ex.prWeight = s.weight;
     }
     if (!state.timers.sessionRunning) toggleSessionTimer();
-    startRest(ex.restSec);
     ManaSFX.setCheck();
     safeVibrate(28);
+
+    // Lógica nativa de Bi-set: se o parceiro ainda não fez essa série, vai direto para ele sem descanso
+    var bisetPartnerIdx = -1;
+    if (ex.bisetGroup) {
+      for (var bi = 0; bi < day.exercises.length; bi++) {
+        if (bi !== exIdx && day.exercises[bi].bisetGroup === ex.bisetGroup) {
+          bisetPartnerIdx = bi;
+          break;
+        }
+      }
+    }
+    var partnerPendingSet = (bisetPartnerIdx !== -1 && day.exercises[bisetPartnerIdx].sets[setIdx] && !day.exercises[bisetPartnerIdx].sets[setIdx].done);
+    if (partnerPendingSet) {
+      toast('Bi-set! Direto para ' + day.exercises[bisetPartnerIdx].name + ' (sem descanso)');
+      expandedEx = bisetPartnerIdx;
+      pushCurrentExerciseBandNotif();
+    } else {
+      startRest(ex.restSec);
+    }
 
     // Ao finalizar todas as séries do exercício, avança o acordeão para o próximo incompleto
     if (ex.sets.every(function (st) { return st.done; })) {
@@ -583,3 +728,78 @@ var EXERCISE_GUIDES = {
   d5e3: { anim: 'hip', muscles: ['Glúteo Máximo', 'Glúteo Médio'], steps: ['Apoie a parte inferior das escápulas no banco e pés firmes no chão.', 'Empurre o quadril para cima até alinhar ombros, quadril e joelhos, segurando 1s.', 'Desça controlando mantendo o queixo levemente recolhido.'], tip: 'Evite arquear a lombar no topo — foque na contração dos glúteos.' },
   d5e4: { anim: 'core', muscles: ['Abdômen', 'Core'], steps: ['Deitado (infra), pressione a lombar contra o chão e eleve as pernas controlando o quadril.', 'Na prancha, alinhe cabeça, tronco e quadril contraindo abdômen e glúteos.', 'Mantenha respiração contínua sem prender o ar.'], tip: 'Qualidade de contração vale mais que velocidade.' }
 };
+
+function openBisetSheet(exIdx) {
+  var day = state.days[state.activeDay];
+  var ex = day && day.exercises[exIdx];
+  if (!ex) return;
+  var curPartner = null;
+  if (ex.bisetGroup) {
+    day.exercises.forEach(function (o, i) {
+      if (i !== exIdx && o.bisetGroup === ex.bisetGroup) curPartner = o;
+    });
+  }
+  var html = '<div class="sheet-title">Configurar Bi-set</div>';
+  if (curPartner) {
+    html += '<div class="sheet-sub" style="margin-top:0;margin-bottom:12px;">Vinculado a <b style="color:var(--accent);">' + escHtml(curPartner.name) + '</b>. Ao marcar uma série, o app pula o descanso e abre direto o parceiro; o descanso só dispara após os dois.</div>';
+    html += '<button class="secondary-btn" style="color:var(--danger);margin-bottom:10px;" onclick="unlinkBiset(' + exIdx + ')">Desvincular Bi-set</button>';
+  } else {
+    html += '<div class="sheet-sub" style="margin-top:0;margin-bottom:12px;">Escolha o exercício parceiro para fazer em Bi-set com <b style="color:#ffffff;">' + escHtml(ex.name) + '</b>:</div>';
+  }
+  var others = [];
+  day.exercises.forEach(function (o, i) {
+    if (i === exIdx) return;
+    others.push(
+      '<button class="lib-item" onclick="linkBiset(' + exIdx + ',' + i + ')">' +
+      '<div><div class="lib-item-name">' + escHtml(o.name) + '</div><div class="lib-item-meta">' + (o.equip ? escHtml(o.equip) + ' · ' : '') + o.sets.length + ' séries</div></div>' +
+      '<span style="font-size:11px;color:var(--accent);font-weight:700;">Vincular</span>' +
+      '</button>'
+    );
+  });
+  html += others.length ? others.join('') : '<div style="padding:12px;color:var(--muted);font-size:12px;">Adicione outro exercício neste dia para montar um Bi-set.</div>';
+  openSheet(html);
+}
+
+function linkBiset(exIdx, partnerIdx) {
+  var day = state.days[state.activeDay];
+  if (!day || !day.exercises[exIdx] || !day.exercises[partnerIdx]) return;
+  var ex = day.exercises[exIdx];
+  var partner = day.exercises[partnerIdx];
+  // Remove vínculos antigos de ambos
+  var oldA = ex.bisetGroup, oldB = partner.bisetGroup;
+  day.exercises.forEach(function (o) {
+    if ((oldA && o.bisetGroup === oldA) || (oldB && o.bisetGroup === oldB)) delete o.bisetGroup;
+  });
+  var gid = 'bs_' + Date.now();
+  ex.bisetGroup = gid;
+  partner.bisetGroup = gid;
+  // Move o parceiro para ficar logo abaixo do primeiro exercício
+  if (partnerIdx !== exIdx + 1) {
+    day.exercises.splice(partnerIdx, 1);
+    var newExIdx = day.exercises.indexOf(ex);
+    day.exercises.splice(newExIdx + 1, 0, partner);
+    expandedEx = newExIdx;
+  }
+  saveState();
+  closeSheet();
+  renderWorkout();
+  toast('Bi-set criado: ' + ex.name + ' + ' + partner.name);
+}
+
+function unlinkBiset(exIdx) {
+  var day = state.days[state.activeDay];
+  var ex = day && day.exercises[exIdx];
+  if (!ex || !ex.bisetGroup) return;
+  var gid = ex.bisetGroup;
+  day.exercises.forEach(function (o) {
+    if (o.bisetGroup === gid) delete o.bisetGroup;
+  });
+  saveState();
+  closeSheet();
+  renderWorkout();
+  toast('Bi-set desvinculado');
+}
+
+window.openBisetSheet = openBisetSheet;
+window.linkBiset = linkBiset;
+window.unlinkBiset = unlinkBiset;

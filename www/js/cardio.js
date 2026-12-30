@@ -15,7 +15,11 @@ var bleState = {
   bpmSum: 0,
   bpmCount: 0,
   bpmMax: 0,
-  mobPeakSec: 0
+  mobPeakSec: 0,
+  sessionKcal: 0,
+  lastBpmTs: 0,
+  reconnectAttempts: 0,
+  manualDisconnect: false
 };
 
 function parseHeartRateValue(val) {
@@ -50,6 +54,16 @@ function getHrZone(bpm) {
 
 function onLiveBpm(bpm) {
   if (!bpm || bpm < 35 || bpm > 235) return;
+  var now = Date.now();
+  if (bleState.lastBpmTs > 0) {
+    var dtMin = Math.min(10, Math.max(0.5, (now - bleState.lastBpmTs) / 1000)) / 60;
+    var age = (state && state.userAge) ? state.userAge : 25;
+    var bw = (state && state.bodyWeightKg) ? state.bodyWeightKg : 75;
+    // Fórmula de Keytel (kcal/min pela frequência cardíaca real)
+    var kcalMin = Math.max(1.2, ((-55.0969 + (0.6309 * bpm) + (0.1988 * bw) + (0.2017 * age)) / 4.184));
+    bleState.sessionKcal += kcalMin * dtMin;
+  }
+  bleState.lastBpmTs = now;
   bleState.liveBpm = bpm;
   bleState.bpmSum += bpm;
   bleState.bpmCount += 1;
@@ -71,20 +85,22 @@ function updateBleUI() {
   var hVal = document.getElementById('headerBpmVal');
   if (dot) dot.classList.toggle('live', bleState.connected);
   if (hPill) hPill.classList.toggle('show', bleState.connected && bleState.liveBpm > 0);
-  if (hVal && bleState.liveBpm > 0) hVal.textContent = bleState.liveBpm + ' BPM';
+  if (hVal && bleState.liveBpm > 0) hVal.textContent = bleState.liveBpm + ' BPM · ' + getHrZone(bleState.liveBpm);
   if (!txt) return;
   if (bleState.connecting) {
-    txt.textContent = 'Procurando pulseira BLE...';
+    txt.textContent = 'Procurando Huawei Band 10...';
   } else if (bleState.connected) {
     txt.textContent = bleState.liveBpm > 0
-      ? (bleState.liveBpm + ' BPM · ' + getHrZone(bleState.liveBpm) + ' · Conectada')
-      : 'Pulseira conectada · aguardando BPM';
+      ? (bleState.liveBpm + ' BPM · ' + getHrZone(bleState.liveBpm) + (bleState.sessionKcal >= 1 ? (' · ' + Math.round(bleState.sessionKcal) + ' kcal') : '') + ' · Band 10')
+      : 'Band 10 conectada · aguardando BPM';
   } else {
-    txt.textContent = 'Conectar Pulseira (BPM)';
+    txt.textContent = 'Conectar Huawei Band 10 (BPM)';
   }
 }
 
 function disconnectBle() {
+  bleState.manualDisconnect = true;
+  bleState.reconnectAttempts = 0;
   var capBle = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.BluetoothLe;
   if (capBle && bleState.deviceId) {
     try { capBle.stopNotifications({ deviceId: bleState.deviceId, service: HR_SERVICE, characteristic: HR_CHAR }); } catch (e) {}
@@ -98,14 +114,48 @@ function disconnectBle() {
   bleState.deviceId = null;
   bleState.webDevice = null;
   bleState.liveBpm = 0;
+  bleState.lastBpmTs = 0;
   updateBleUI();
   renderTreadmill();
-  toast('Pulseira desconectada');
+  toast('Huawei Band 10 desconectada');
+}
+
+async function connectCapBleDevice(capBle, deviceId) {
+  await capBle.connect({
+    deviceId: deviceId,
+    onDisconnect: function () {
+      bleState.connected = false;
+      bleState.liveBpm = 0;
+      bleState.lastBpmTs = 0;
+      updateBleUI();
+      if (!bleState.manualDisconnect && bleState.reconnectAttempts < 3) {
+        bleState.reconnectAttempts++;
+        toast('Band 10 desconectou — reconectando (' + bleState.reconnectAttempts + '/3)...');
+        setTimeout(function () {
+          if (!bleState.connected && !bleState.manualDisconnect) {
+            connectCapBleDevice(capBle, deviceId).catch(function () {});
+          }
+        }, 3000);
+      }
+    }
+  });
+  var evKey = 'notification|' + deviceId + '|' + HR_SERVICE + '|' + HR_CHAR;
+  capBle.addListener(evKey, function (res) {
+    onLiveBpm(parseHeartRateValue(res && res.value));
+  });
+  await capBle.startNotifications({ deviceId: deviceId, service: HR_SERVICE, characteristic: HR_CHAR });
+  bleState.deviceId = deviceId;
+  bleState.connected = true;
+  bleState.connecting = false;
+  bleState.reconnectAttempts = 0;
+  try { localStorage.setItem('manazone_ble_device_id', deviceId); } catch (e) {}
+  updateBleUI();
 }
 
 async function toggleBleHeartRate() {
   if (bleState.connected) { disconnectBle(); return; }
   if (bleState.connecting) return;
+  bleState.manualDisconnect = false;
   bleState.connecting = true;
   updateBleUI();
 
@@ -113,25 +163,25 @@ async function toggleBleHeartRate() {
   if (capBle) {
     try {
       await capBle.initialize({ androidNeverForLocation: true });
+      var savedId = '';
+      try { savedId = localStorage.getItem('manazone_ble_device_id') || ''; } catch (e) {}
+      if (savedId) {
+        try {
+          await connectCapBleDevice(capBle, savedId);
+          toast('Huawei Band 10 reconectada! BPM ao vivo.');
+          return;
+        } catch (reErr) {}
+      }
       var dev = await capBle.requestDevice({ services: [HR_SERVICE] });
       if (!dev || !dev.deviceId) throw new Error('cancelado');
-      bleState.deviceId = dev.deviceId;
-      await capBle.connect({ deviceId: dev.deviceId });
-      var evKey = 'notification|' + dev.deviceId + '|' + HR_SERVICE + '|' + HR_CHAR;
-      capBle.addListener(evKey, function (res) {
-        onLiveBpm(parseHeartRateValue(res && res.value));
-      });
-      await capBle.startNotifications({ deviceId: dev.deviceId, service: HR_SERVICE, characteristic: HR_CHAR });
-      bleState.connected = true;
-      bleState.connecting = false;
-      updateBleUI();
-      toast('Pulseira conectada! BPM ao vivo.');
+      await connectCapBleDevice(capBle, dev.deviceId);
+      toast('Huawei Band 10 conectada! BPM ao vivo.');
       return;
     } catch (err) {
       bleState.connecting = false;
       bleState.connected = false;
       updateBleUI();
-      toast('Ative a Transmissão de FC na pulseira e tente novamente.');
+      toast('Na Band 10: Ajustes → Transmissão de FC → Ativar, e tente de novo.');
       return;
     }
   }
@@ -871,11 +921,16 @@ function openRunLogSheet() {
       '</div>';
   }
 
+  var prefillBandKcal = bleState.sessionKcal >= 10 ? String(Math.round(bleState.sessionKcal)) : '';
   openSheet(
     '<div class="sheet-title">Registrar ' + escHtml(cProf.label) + '</div>' +
     blocksBannerHtml +
     fieldsHtml +
-    '<div class="fluid-field"><label>Calorias Huawei Band 10 (opcional)</label><input class="fluid-input num" id="logBandKcal" type="number" placeholder="Deixe vazio para estimativa" /></div>' +
+    '<div class="fluid-field"><label>Calorias Huawei Band 10 (opcional)</label>' +
+    '<div style="display:flex;gap:8px;align-items:center;">' +
+    '<input class="fluid-input num" id="logBandKcal" type="number" value="' + prefillBandKcal + '" placeholder="Deixe vazio para estimativa" />' +
+    '<button class="secondary-btn" style="width:auto;padding:0 12px;height:38px;font-size:11px;flex-shrink:0;" onclick="syncHuaweiHealthConnect()">⌚ Health Connect</button>' +
+    '</div></div>' +
     '<div id="runCalcPreview" style="font-size:12px;color:var(--accent);margin-bottom:14px;"></div>' +
     '<div class="sheet-actions-row">' +
     '<button class="secondary-btn" onclick="useTimerInLog()">Usar tempo</button>' +
@@ -884,6 +939,52 @@ function openRunLogSheet() {
   );
   updateRunPreview();
 }
+
+async function syncHuaweiHealthConnect() {
+  var Health = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Health;
+  if (!Health) {
+    toast('Disponível no APK Android com Health Connect ativado no Huawei Health.');
+    return;
+  }
+  try {
+    var avail = await Health.isAvailable();
+    if (!avail || !avail.available) {
+      toast('Instale/ative o Google Health Connect no Android.');
+      return;
+    }
+    await Health.requestAuthorization({
+      read: ['calories', 'distance', 'heartRate'],
+      write: []
+    });
+    var end = new Date();
+    var start = new Date(end.getTime() - 2 * 60 * 60 * 1000);
+    var opts = { startDate: start.toISOString(), endDate: end.toISOString() };
+    var calRes = await Health.queryAggregated({ dataType: 'calories', startDate: opts.startDate, endDate: opts.endDate }).catch(function () { return null; });
+    var distRes = await Health.queryAggregated({ dataType: 'distance', startDate: opts.startDate, endDate: opts.endDate }).catch(function () { return null; });
+    var gotAny = false;
+    if (calRes && calRes.samples && calRes.samples.length) {
+      var totalKcal = Math.round(calRes.samples.reduce(function (a, s) { return a + (Number(s.value) || 0); }, 0));
+      if (totalKcal > 0) {
+        var kEl = document.getElementById('logBandKcal');
+        if (kEl) kEl.value = String(totalKcal);
+        gotAny = true;
+      }
+    }
+    if (distRes && distRes.samples && distRes.samples.length) {
+      var totalM = distRes.samples.reduce(function (a, s) { return a + (Number(s.value) || 0); }, 0);
+      if (totalM >= 100) {
+        var dEl = document.getElementById('logDist');
+        if (dEl) dEl.value = (totalM / 1000).toFixed(2);
+        gotAny = true;
+      }
+    }
+    updateRunPreview();
+    toast(gotAny ? 'Dados puxados da Band 10 (Health Connect)!' : 'Nenhum treino recente encontrado no Health Connect.');
+  } catch (e) {
+    toast('Autorize o ManaZone no Health Connect do Android.');
+  }
+}
+window.syncHuaweiHealthConnect = syncHuaweiHealthConnect;
 
 function useTimerInLog() {
   var elapsed = getRunElapsed();

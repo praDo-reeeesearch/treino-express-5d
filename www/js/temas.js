@@ -109,6 +109,32 @@ var THEMES = {
     accent: '#e4e4e7', rgb: '228, 228, 231', text: '#09090b', particle: 'stars',
     fallback: 'radial-gradient(circle at 50% 20%, rgba(255,255,255,0.18), transparent 52%), linear-gradient(180deg, #16161b 0%, #050508 100%)'
   },
+  'corinthians': {
+    id: 'corinthians', label: 'Corinthians',
+    quotes: [
+      { text: 'Vai, Corinthians! Até o último segundo.', author: 'Fiel Torcida' },
+      { text: 'Aqui é raça, suor e entrega do começo ao fim.', author: 'Bando de Loucos' },
+      { text: 'Não para de lutar quem veste o manto alvinegro.', author: 'Corinthians' },
+      { text: 'Na dificuldade é que a Fiel cresce ainda mais.', author: 'Neo Química Arena' },
+      { text: 'Disciplina todo dia, raça em cada série.', author: 'Timão' },
+      { text: 'Nunca foi fácil, sempre foi na vontade.', author: 'Corinthians' }
+    ],
+    accent: '#f4f4f5', rgb: '244, 244, 245', text: '#09090b', particle: 'embers',
+    fallback: 'radial-gradient(circle at 50% 18%, rgba(220,38,38,0.22), transparent 48%), linear-gradient(180deg, #18181b 0%, #050507 100%)'
+  },
+  'fortaleza': {
+    id: 'fortaleza', label: 'Fortaleza',
+    quotes: [
+      { text: 'Leão do Pici não recua diante de nenhum desafio.', author: 'Fortaleza EC' },
+      { text: 'Tricolor de Aço: força, constância e evolução.', author: 'Nação Tricolor' },
+      { text: 'Castelão pulsando, foco total na próxima meta.', author: 'Leão do Pici' },
+      { text: 'Quem treina como leão colhe resultados gigantes.', author: 'Fortaleza EC' },
+      { text: 'Azul, vermelho e branco — raça até o apito final.', author: 'Tricolor de Aço' },
+      { text: 'Cada treino é mais um passo rumo ao topo.', author: 'Leão do Pici' }
+    ],
+    accent: '#3b82f6', rgb: '59, 130, 246', text: '#ffffff', particle: 'sparks',
+    fallback: 'radial-gradient(circle at 30% 18%, rgba(37,99,235,0.34), transparent 50%), radial-gradient(circle at 75% 24%, rgba(220,38,38,0.26), transparent 48%), linear-gradient(180deg, #0b132b 0%, #05060c 100%)'
+  },
   'solo-leveling': {
     id: 'solo-leveling', label: 'Solo Leveling',
     quotes: [
@@ -391,6 +417,8 @@ var FOLDER_TO_THEME = {
   'kaze-ga': 'kaze-ga',
   'mob-psycho': 'mob-psycho',
   'botafogo': 'botafogo',
+  'corinthians': 'corinthians',
+  'fortaleza': 'fortaleza',
   'solo-leveling': 'solo-leveling',
   'mashle': 'mashle',
   'blue-lock': 'blue-lock',
