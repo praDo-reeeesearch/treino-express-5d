@@ -1,5 +1,5 @@
 /* ManaZone Offline-First Service Worker (App Shell + Artes + Fontes) */
-const CACHE_SHELL = 'manazone-shell-v400';
+const CACHE_SHELL = 'manazone-shell-v921';
 const CACHE_MEDIA = 'manazone-media-v1';
 
 const SHELL_ASSETS = [
@@ -10,6 +10,14 @@ const SHELL_ASSETS = [
   './artes-manifest.js',
   './artes-manifest.json',
   './exercises-db.js',
+  './sfx/slash1.mp3',
+  './sfx/slash2.mp3',
+  './sfx/slash3.mp3',
+  './sfx/zone.mp3',
+  './sfx/victory.mp3',
+  './sfx/pr.mp3',
+  './sfx/rest.mp3',
+  './sfx/check.mp3',
   './icon.png',
   './intro-yami.jpg'
 ];
@@ -50,7 +58,7 @@ self.addEventListener('fetch', (event) => {
 
   // Artes, imagens e fontes externas: Cache-First com atualização em segundo plano
   const isMedia =
-    /\.(jpg|jpeg|png|webp|avif|gif|mp4|webm|woff2?|ttf)$/i.test(url.pathname) ||
+    /\.(jpg|jpeg|png|webp|avif|gif|mp4|webm|mp3|woff2?|ttf)$/i.test(url.pathname) ||
     url.hostname.includes('fonts.googleapis.com') ||
     url.hostname.includes('fonts.gstatic.com') ||
     url.hostname.includes('raw.githubusercontent.com') ||

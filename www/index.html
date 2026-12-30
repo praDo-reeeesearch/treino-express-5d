@@ -3156,23 +3156,180 @@
         } catch (e) {}
       }
 
-      function playBeep(freq, dur, type) {
+      function getAudioCtx() {
         try {
+          if (typeof state !== 'undefined' && state && state.soundEnabled === false) return null;
           var Ctx = window.AudioContext || window.webkitAudioContext;
-          if (!Ctx) return;
+          if (!Ctx) return null;
           if (!audioCtx) audioCtx = new Ctx();
           if (audioCtx.state === 'suspended') audioCtx.resume().catch(function () {});
-          var osc = audioCtx.createOscillator();
-          var gain = audioCtx.createGain();
-          osc.type = type || 'sine';
-          osc.frequency.value = freq || 660;
-          gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (dur || 0.16));
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start();
-          osc.stop(audioCtx.currentTime + (dur || 0.16));
-        } catch (e) {}
+          return audioCtx;
+        } catch (e) { return null; }
+      }
+
+      var _noiseBuf = null;
+      function getNoiseBuffer(ctx) {
+        if (_noiseBuf && _noiseBuf.sampleRate === ctx.sampleRate) return _noiseBuf;
+        var len = Math.floor(ctx.sampleRate * 0.6);
+        var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        var data = buf.getChannelData(0);
+        for (var i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+        _noiseBuf = buf;
+        return buf;
+      }
+
+      function sfxTone(ctx, t, freq, endFreq, dur, type, vol) {
+        var osc = ctx.createOscillator();
+        var g = ctx.createGain();
+        osc.type = type || 'sine';
+        osc.frequency.setValueAtTime(freq, t);
+        if (endFreq && endFreq !== freq) {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), t + dur);
+        }
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(vol || 0.08, t + Math.min(0.012, dur * 0.25));
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + dur + 0.02);
+      }
+
+      function sfxNoiseSweep(ctx, t, fStart, fEnd, dur, q, vol) {
+        var src = ctx.createBufferSource();
+        src.buffer = getNoiseBuffer(ctx);
+        var flt = ctx.createBiquadFilter();
+        flt.type = 'bandpass';
+        flt.Q.setValueAtTime(q || 2.5, t);
+        flt.frequency.setValueAtTime(fStart, t);
+        flt.frequency.exponentialRampToValueAtTime(Math.max(60, fEnd), t + dur);
+        var g = ctx.createGain();
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(vol || 0.14, t + Math.min(0.018, dur * 0.2));
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        src.connect(flt);
+        flt.connect(g);
+        g.connect(ctx.destination);
+        src.start(t);
+        src.stop(t + dur + 0.02);
+      }
+
+      var _sfxAudioPool = {};
+      function playSfxFile(name, vol, fallbackFn) {
+        try {
+          if (typeof state !== 'undefined' && state && state.soundEnabled === false) return;
+          var src = './sfx/' + name + '.mp3';
+          var a = _sfxAudioPool[name];
+          if (!a || (!a.paused && a.currentTime > 0 && !a.ended)) {
+            a = new Audio(src);
+            _sfxAudioPool[name] = a;
+          } else {
+            try { a.currentTime = 0; } catch (e) {}
+          }
+          a.volume = typeof vol === 'number' ? vol : 0.85;
+          var p = a.play();
+          if (p && typeof p.catch === 'function') {
+            p.catch(function () { if (fallbackFn) fallbackFn(); });
+          }
+        } catch (e) {
+          if (fallbackFn) fallbackFn();
+        }
+      }
+
+      var ManaSFX = {
+        tap: function () {
+          var ctx = getAudioCtx(); if (!ctx) return;
+          sfxTone(ctx, ctx.currentTime, 320, 140, 0.038, 'sine', 0.045);
+        },
+        setCheck: function () {
+          playSfxFile('check', 0.26, function () {
+            var ctx = getAudioCtx(); if (!ctx) return;
+            sfxTone(ctx, ctx.currentTime, 660, 990, 0.12, 'triangle', 0.04);
+          });
+        },
+        levelUp: function () {
+          playSfxFile('pr', 0.32, function () {
+            var ctx = getAudioCtx(); if (!ctx) return;
+            sfxTone(ctx, ctx.currentTime, 523, 784, 0.16, 'triangle', 0.045);
+          });
+        },
+        pr: function () {
+          playSfxFile('pr', 0.40, function () {
+            var ctx = getAudioCtx(); if (!ctx) return;
+            sfxTone(ctx, ctx.currentTime, 587, 1174, 0.22, 'triangle', 0.05);
+          });
+        },
+        restDone: function () {
+          playSfxFile('rest', 0.50, function () {
+            var ctx = getAudioCtx(); if (!ctx) return;
+            sfxTone(ctx, ctx.currentTime, 587, 587, 0.30, 'sine', 0.07);
+            sfxTone(ctx, ctx.currentTime + 0.16, 880, 880, 0.40, 'sine', 0.07);
+          });
+        },
+        enterZone: function () {
+          playSfxFile('zone', 0.38, function () {
+            var ctx = getAudioCtx(); if (!ctx) return;
+            sfxTone(ctx, ctx.currentTime, 110, 42, 0.40, 'sine', 0.08);
+          });
+        },
+        victory: function () {
+          playSfxFile('victory', 0.40, function () {
+            var ctx = getAudioCtx(); if (!ctx) return;
+            sfxTone(ctx, ctx.currentTime, 523, 1046, 0.35, 'triangle', 0.06);
+          });
+        },
+        slashSplit: function () {
+          // 2 cortes diagonais em X + 1 corte vertical metálico de lâmina real
+          playSfxFile('slash1', 0.35);
+          setTimeout(function () { playSfxFile('slash2', 0.38); }, 150);
+          setTimeout(function () { playSfxFile('slash3', 0.42); }, 310);
+        },
+        cardioStage: function (dir) {
+          var ctx = getAudioCtx(); if (!ctx) return;
+          var t = ctx.currentTime;
+          if (dir === 'down') {
+            sfxTone(ctx, t, 784, 784, 0.09, 'sine', 0.05);
+            sfxTone(ctx, t + 0.10, 587.33, 587.33, 0.14, 'sine', 0.05);
+          } else {
+            sfxTone(ctx, t, 659.25, 659.25, 0.09, 'sine', 0.05);
+            sfxTone(ctx, t + 0.10, 987.77, 987.77, 0.14, 'sine', 0.055);
+          }
+        },
+        cardioDone: function () {
+          playSfxFile('victory', 0.40);
+        }
+      };
+      window.ManaSFX = ManaSFX;
+      window.testManaSound = function () {
+        if (state && state.soundEnabled === false) {
+          toast('Efeitos sonoros estão desativados');
+          return;
+        }
+        try {
+          var a = new Audio('./sfx/slash1.mp3');
+          a.volume = 0.35;
+          a.onerror = function () {
+            var code = a.error ? a.error.code : '?';
+            toast('Erro ao carregar ./sfx/slash1.mp3 (code ' + code + ')');
+          };
+          var p = a.play();
+          if (p && typeof p.then === 'function') {
+            p.then(function () {
+              toast('Som OK! Tocando cortes...');
+              setTimeout(function () { playSfxFile('slash2', 0.38); }, 150);
+              setTimeout(function () { playSfxFile('slash3', 0.42); }, 310);
+            }).catch(function (err) {
+              toast('Bloqueado: ' + (err && err.name ? err.name : err));
+            });
+          }
+        } catch (e) {
+          toast('Exceção áudio: ' + (e && e.message ? e.message : e));
+        }
+      };
+
+      function playBeep(freq, dur, type) {
+        var ctx = getAudioCtx(); if (!ctx) return;
+        sfxTone(ctx, ctx.currentTime, freq || 660, freq || 660, dur || 0.14, type || 'sine', 0.06);
       }
 
       function fmtClock(sec) {
@@ -3645,8 +3802,8 @@
         img.src = item.dataUrl;
       }
 
-      var APP_BUILD = 920;
-      var APP_VERSION = '9.2.0';
+      var APP_BUILD = 921;
+      var APP_VERSION = '9.2.1';
       var DEFAULT_CLOUD_BASE = 'https://prado-reeeesearch.github.io/treino-express-5d/';
       var CLOUD_MANIFEST_CACHE_KEY = 'manazone_cloud_manifest_v1';
 
@@ -4227,9 +4384,13 @@
             '<div><div style="font-size:13px;font-weight:600;">Troca automática de arte (25s)</div><div style="font-size:11px;color:var(--muted);">Alterna entre as fotos do tema</div></div>' +
             '<button class="toggle-btn' + (state.autoRotate ? ' on' : '') + '" id="autoRotBtn" onclick="toggleAutoRotate()"><span class="toggle-knob"></span></button>' +
             '</div>' +
-            '<div class="toggle-row" style="padding:4px 0 12px;">' +
+            '<div class="toggle-row" style="padding:4px 0 10px;">' +
             '<div><div style="font-size:13px;font-weight:600;">Efeitos de fundo</div><div style="font-size:11px;color:var(--muted);">Desative para fluidez máxima e bateria</div></div>' +
             '<button class="toggle-btn' + (state.fxEnabled !== false ? ' on' : '') + '" id="fxEnabledBtn" onclick="toggleFxEnabled()"><span class="toggle-knob"></span></button>' +
+            '</div>' +
+            '<div class="toggle-row" style="padding:4px 0 12px;">' +
+            '<div><div style="font-size:13px;font-weight:600;">Efeitos sonoros</div><div style="font-size:11px;color:var(--muted);">Cliques, descanso, cortes e vitória <button class="text-action-btn" style="font-size:11px;padding:0 4px;color:var(--accent);font-weight:700;" onclick="testManaSound()">Testar 🔊</button></div></div>' +
+            '<button class="toggle-btn' + (state.soundEnabled !== false ? ' on' : '') + '" id="soundEnabledBtn" onclick="toggleSoundEnabled()"><span class="toggle-knob"></span></button>' +
             '</div>' +
             '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">' +
             '<span style="font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);">Temas ativos (' + activeCount + '/' + DAY_THEME_IDS.length + ')</span>' +
@@ -4274,6 +4435,16 @@
         if (btn) btn.classList.toggle('on', state.fxEnabled !== false);
         toast(state.fxEnabled ? 'Efeitos ativados' : 'Modo fluidez máxima ativado');
       }
+
+      function toggleSoundEnabled() {
+        state.soundEnabled = (state.soundEnabled === false);
+        saveState();
+        var btn = document.getElementById('soundEnabledBtn');
+        if (btn) btn.classList.toggle('on', state.soundEnabled !== false);
+        if (state.soundEnabled) ManaSFX.setCheck();
+        toast(state.soundEnabled ? 'Sons ativados' : 'Modo silencioso ativado');
+      }
+      window.toggleSoundEnabled = toggleSoundEnabled;
 
       var CARDIO_PROFILES = {
         'corrida-rua': { label: 'Corrida na Rua', themeId: 'kaze-ga', hiitLabel: 'Fartlek / HIIT', ready: 'Pronto para correr na rua', tip: 'Corrida ao ar livre — controle seu pace médio e mantenha cadência constante.' },
@@ -4469,7 +4640,7 @@
         saveState();
         applyActiveBackground(true);
         safeVibrate(14);
-        playBeep(540, 0.07, 'triangle');
+        ManaSFX.tap();
         toast(list[state.activeArtByTheme[tId]].name);
       }
 
@@ -4668,7 +4839,7 @@
         expandedEx = 0;
         saveState();
         safeVibrate(14);
-        playBeep(520, 0.05, 'triangle');
+        ManaSFX.tap();
 
         // Fase 1: desliza o dia atual para fora suavemente enquanto o fundo inicia o crossfade
         applyActiveBackground(true);
@@ -4769,7 +4940,7 @@
         saveState();
         if (cap) cap.classList.remove('show');
         if (hadRest && notifyOnFinish) {
-          playBeep(880, 0.22, 'sine');
+          ManaSFX.restDone();
           safeVibrate([0, 220, 100, 220]);
           toast('Descanso concluído!');
         }
@@ -5105,14 +5276,14 @@
           s.weight = ex.weight;
           if (typeof ex.prWeight === 'number' && ex.prWeight > 0 && s.weight > ex.prWeight) {
             ex.prWeight = s.weight;
-            playBeep(988, 0.18, 'triangle');
+            ManaSFX.pr();
             toast('NOVO PR! ' + s.weight + ' kg em ' + ex.name);
           } else if (typeof ex.prWeight !== 'number' && s.weight > 0) {
             ex.prWeight = s.weight;
           }
           if (!state.timers.sessionRunning) toggleSessionTimer();
           startRest(ex.restSec);
-          playBeep(640, 0.12, 'triangle');
+          ManaSFX.setCheck();
           safeVibrate(28);
 
           // Ao finalizar todas as séries do exercício, avança o acordeão para o próximo incompleto
@@ -5145,7 +5316,7 @@
         ex.weight = Number((maxW + ex.step).toFixed(1));
         ex.sets.forEach(function (s) { s.weight = ex.weight; s.reps = ex.minReps; s.done = false; });
         saveState(); renderWorkout('w_' + exIdx);
-        playBeep(780, 0.14, 'triangle');
+        ManaSFX.levelUp();
         toast('Carga atualizada para ' + ex.weight + ' kg!');
       }
 
@@ -5488,25 +5659,142 @@
 
       var activeLibGroup = 'Peito';
 
+      var _activeVoiceRec = null;
+      function startVoiceInput(onText, btnId) {
+        var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) {
+          toast('Reconhecimento de voz não suportado neste navegador');
+          return;
+        }
+        try {
+          if (_activeVoiceRec) {
+            try { _activeVoiceRec.stop(); } catch (e) {}
+            _activeVoiceRec = null;
+            return;
+          }
+          var rec = new SR();
+          rec.lang = 'pt-BR';
+          rec.interimResults = false;
+          rec.maxAlternatives = 1;
+          _activeVoiceRec = rec;
+          var btn = btnId ? document.getElementById(btnId) : null;
+          if (btn) { btn.dataset.origText = btn.textContent; btn.textContent = '🔴'; }
+          toast('Ouvindo... pode falar!');
+          rec.onresult = function (ev) {
+            var txt = (ev && ev.results && ev.results[0] && ev.results[0][0] && ev.results[0][0].transcript) || '';
+            txt = String(txt).trim();
+            if (txt && typeof onText === 'function') onText(txt);
+          };
+          rec.onerror = function (ev) {
+            var code = ev && ev.error ? ev.error : 'erro';
+            if (code !== 'aborted') toast('Voz: ' + (code === 'not-allowed' ? 'permissão de microfone negada' : code));
+          };
+          rec.onend = function () {
+            _activeVoiceRec = null;
+            if (btn && btn.dataset.origText) btn.textContent = btn.dataset.origText;
+          };
+          rec.start();
+        } catch (e) {
+          _activeVoiceRec = null;
+          toast('Erro ao iniciar microfone');
+        }
+      }
+      window.startVoiceInput = startVoiceInput;
+
+      window.voiceManaSensei = function () {
+        startVoiceInput(function (txt) {
+          var inp = document.getElementById('senseiInput');
+          if (inp) inp.value = txt;
+          askManaSensei(txt);
+        }, 'senseiMicBtn');
+      };
+
+      window.voiceRunBlocks = function () {
+        startVoiceInput(function (txt) {
+          // Extrai pares "X minutos a Y km/h" (ex.: "3 minutos a 6 km/h, 5 minutos a 10 km/h")
+          var norm = txt.toLowerCase().replace(/,/g, '.');
+          var re = /(\d+(?:\.\d+)?)\s*(?:min(?:utos?)?|m)\s*(?:a|em|no|na|de|com|por)?\s*(\d+(?:\.\d+)?)/g;
+          var parsed = [];
+          var m;
+          while ((m = re.exec(norm)) !== null) {
+            var mins = parseFloat(m[1]);
+            var spd = parseFloat(m[2]);
+            if (mins > 0 && spd > 0 && spd <= 30) parsed.push({ min: mins, speed: Number(spd.toFixed(1)) });
+          }
+          if (!parsed.length) {
+            toast('Não entendi as etapas. Ex.: "3 minutos a 6, 5 minutos a 10"');
+            return;
+          }
+          var rs = getRunSpecCfg();
+          rs.blocks = parsed;
+          saveState();
+          toast(parsed.length + ' etapa(s) criada(s) por voz!');
+          openRunBlocksSheet();
+        }, 'blocksMicBtn');
+      };
+
+      var activeLibSearch = '';
+      window.voiceLibSearch = function (exIdx, isAddMode) {
+        startVoiceInput(function (txt) {
+          activeLibSearch = txt;
+          openExerciseLibrarySheet(exIdx, !!isAddMode);
+        }, 'libMicBtn');
+      };
+      window.onLibSearchInput = function (val, exIdx, isAddMode) {
+        activeLibSearch = String(val || '');
+        renderLibFilteredList(exIdx, !!isAddMode);
+      };
+
+      function renderLibFilteredList(exIdx, isAddMode) {
+        var box = document.getElementById('libItemsContainer');
+        if (!box) return;
+        var addFlag = isAddMode ? 'true' : 'false';
+        var q = String(activeLibSearch || '').trim().toLowerCase();
+        var rows = [];
+        if (q) {
+          Object.keys(EXERCISE_LIBRARY).forEach(function (grp) {
+            (EXERCISE_LIBRARY[grp] || []).forEach(function (it, idx) {
+              if (it.name.toLowerCase().indexOf(q) !== -1 || (it.primary && it.primary.toLowerCase().indexOf(q) !== -1)) {
+                rows.push({ grp: grp, idx: idx, it: it });
+              }
+            });
+          });
+        } else {
+          (EXERCISE_LIBRARY[activeLibGroup] || []).forEach(function (it, idx) {
+            rows.push({ grp: activeLibGroup, idx: idx, it: it });
+          });
+        }
+        if (!rows.length) {
+          box.innerHTML = '<div style="padding:16px;text-align:center;color:var(--muted);font-size:12px;">Nenhum exercício encontrado para "' + escHtml(q) + '"</div>';
+          return;
+        }
+        box.innerHTML = rows.slice(0, 80).map(function (r) {
+          return '<button class="lib-item" onclick="pickLibraryExercise(' + exIdx + ',\'' + r.grp + '\',' + r.idx + ',' + addFlag + ')">' +
+            '<div><div class="lib-item-name">' + escHtml(r.it.name) + '</div><div class="lib-item-meta">' + escHtml(r.grp) + ' · 3 × ' + r.it.minReps + '–' + r.it.maxReps + ' · ' + r.it.restSec + 's</div></div>' +
+            '<span style="font-size:11px;color:var(--accent);font-weight:700;">' + (isAddMode ? 'Adicionar' : 'Escolher') + '</span>' +
+            '</button>';
+        }).join('');
+      }
+
       function openExerciseLibrarySheet(exIdx, isAddMode) {
         var groups = Object.keys(EXERCISE_LIBRARY);
         if (groups.indexOf(activeLibGroup) === -1) activeLibGroup = groups[0];
         var addFlag = isAddMode ? 'true' : 'false';
+        var searchHtml =
+          '<div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;">' +
+          '<input class="fluid-input" id="libSearchInput" style="font-size:13px;padding:8px 10px;" placeholder="Buscar exercício ou falar no mic..." value="' + escHtml(activeLibSearch) + '" oninput="onLibSearchInput(this.value,' + exIdx + ',' + addFlag + ')" />' +
+          '<button class="secondary-btn" id="libMicBtn" style="width:42px;height:38px;padding:0;flex-shrink:0;font-size:16px;" onclick="voiceLibSearch(' + exIdx + ',' + addFlag + ')" title="Falar exercício">🎙️</button>' +
+          '</div>';
         var tabsHtml = '<div class="lib-tabs">' + groups.map(function (g) {
           return '<button class="lib-tab' + (g === activeLibGroup ? ' active' : '') + '" onclick="switchLibGroup(\'' + g + '\',' + exIdx + ',' + addFlag + ')">' + escHtml(g) + '</button>';
         }).join('') + '</div>';
-        var items = EXERCISE_LIBRARY[activeLibGroup] || [];
-        var listHtml = '<div>' + items.map(function (it, idx) {
-          return '<button class="lib-item" onclick="pickLibraryExercise(' + exIdx + ',\'' + activeLibGroup + '\',' + idx + ',' + addFlag + ')">' +
-            '<div><div class="lib-item-name">' + escHtml(it.name) + '</div><div class="lib-item-meta">3 × ' + it.minReps + '–' + it.maxReps + ' · Descanso ' + it.restSec + 's</div></div>' +
-            '<span style="font-size:11px;color:var(--accent);font-weight:700;">' + (isAddMode ? 'Adicionar' : 'Escolher') + '</span>' +
-            '</button>';
-        }).join('') + '</div>';
         openSheet(
           '<div class="sheet-title">' + (isAddMode ? 'Adicionar Exercício' : 'Biblioteca de Exercícios') + '</div>' +
+          searchHtml +
           tabsHtml +
-          listHtml
+          '<div id="libItemsContainer"></div>'
         );
+        renderLibFilteredList(exIdx, !!isAddMode);
       }
 
       function switchLibGroup(group, exIdx, isAddMode) {
@@ -6111,7 +6399,7 @@
         el.classList.remove('show');
         void el.offsetWidth;
         el.classList.add('show');
-        playBeep(784, 0.14, 'triangle');
+        ManaSFX.victory();
         safeVibrate([0, 60, 50, 120]);
         clearTimeout(victoryTimer);
         victoryTimer = setTimeout(dismissVictory, 2500);
@@ -6134,9 +6422,7 @@
           void ov.offsetWidth;
           ov.classList.add('play');
         }
-        playBeep(360, 0.06, 'sawtooth');
-        setTimeout(function () { playBeep(480, 0.06, 'sawtooth'); }, 150);
-        setTimeout(function () { playBeep(780, 0.14, 'triangle'); }, 320);
+        ManaSFX.enterZone();
         safeVibrate([0, 30, 60, 30, 70, 95]);
         setTimeout(function () {
           state.activeDay = nextIdx;
@@ -6321,7 +6607,7 @@
         updateBleUI();
         if (state.runTheme === 'mob' && getMobPercent() >= 100 && !mobAlerted) {
           mobAlerted = true;
-          playBeep(960, 0.28, 'sawtooth');
+          ManaSFX.cardioDone();
           safeVibrate([0, 250, 100, 250]);
           toast('100% — DETERMINAÇÃO!');
         }
@@ -6506,26 +6792,54 @@
 
       var lastBlockIdx = -1;
 
+      function calcBlocksDistanceKm(elapsedSec) {
+        var blocks = getRunBlocks();
+        if (!blocks || !blocks.length) return 0;
+        var useElapsed = (typeof elapsedSec === 'number' && elapsedSec > 0);
+        var rem = useElapsed ? elapsedSec : Infinity;
+        var km = 0;
+        for (var i = 0; i < blocks.length; i++) {
+          var bSec = Math.max(10, Math.round((Number(blocks[i].min) || 0) * 60));
+          var spd = Number(blocks[i].speed) || 0;
+          if (spd <= 0) continue;
+          var paceSec = 3600 / spd; // segundos por km
+          var doneSec = useElapsed ? Math.min(bSec, Math.max(0, rem)) : bSec;
+          km += doneSec / paceSec;
+          if (useElapsed) {
+            rem -= doneSec;
+            if (rem <= 0) break;
+          }
+        }
+        return km;
+      }
+
       function openRunBlocksSheet() {
         var blocks = getRunBlocks();
         var totalMin = blocks.reduce(function (a, b) { return a + (Number(b.min) || 0); }, 0);
+        var totalKm = calcBlocksDistanceKm(0);
+        var avgPaceStr = (totalKm > 0.01 && totalMin > 0) ? fmtPaceSec(Math.round((totalMin * 60) / totalKm)) : '—';
         var listHtml = blocks.map(function (b, i) {
+          var spd = Number(b.speed) || 0;
+          var bKm = ((Number(b.min) || 0) / 60) * spd;
+          var bPace = spd > 0 ? fmtPaceSec(Math.round(3600 / spd)) : '—';
           return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;margin-bottom:6px;border-radius:12px;background:rgba(255,255,255,0.05);border:1px solid var(--hairline);">' +
-            '<div style="font-size:13px;font-weight:700;color:#ffffff;"><span style="color:var(--accent);">#' + (i + 1) + '</span> · ' + b.min + ' min a <span class="num">' + Number(b.speed).toFixed(1) + ' km/h</span></div>' +
+            '<div><div style="font-size:13px;font-weight:700;color:#ffffff;"><span style="color:var(--accent);">#' + (i + 1) + '</span> · ' + b.min + ' min a <span class="num">' + spd.toFixed(1) + ' km/h</span></div>' +
+            '<div style="font-size:11px;color:var(--muted);">Pace <b style="color:#ffffff;">' + bPace + '</b> · Distância <b style="color:var(--accent);">' + bKm.toFixed(2) + ' km</b></div></div>' +
             '<button class="text-action-btn" style="color:var(--danger);font-weight:700;" onclick="removeRunBlock(' + i + ')">×</button>' +
             '</div>';
         }).join('');
 
         openSheet(
           '<div class="sheet-title">Treino por Etapas</div>' +
-          '<div class="sheet-sub" style="margin-top:0;margin-bottom:10px;">' + blocks.length + ' etapa(s) · <b style="color:#ffffff;">' + totalMin + ' min</b> totais. O app avisa por bip e vibração a cada troca de velocidade.</div>' +
+          '<div class="sheet-sub" style="margin-top:0;margin-bottom:10px;">' + blocks.length + ' etapa(s) · <b style="color:#ffffff;">' + totalMin + ' min</b> · <b style="color:var(--accent);">' + totalKm.toFixed(2) + ' km</b> · Pace médio <b style="color:#ffffff;">' + avgPaceStr + '</b></div>' +
           '<div style="max-height:28vh;overflow-y:auto;margin-bottom:12px;">' + listHtml + '</div>' +
           '<div class="fluid-grid-2">' +
           '<div class="fluid-field"><label>Tempo (min)</label><input class="fluid-input num" id="newBlockMin" type="number" step="0.5" value="3" /></div>' +
           '<div class="fluid-field"><label>Velocidade (km/h)</label><input class="fluid-input num" id="newBlockSpd" type="number" step="0.5" value="9.0" /></div>' +
           '</div>' +
           '<div class="sheet-actions-row" style="margin-top:0;margin-bottom:10px;">' +
-          '<button class="secondary-btn" onclick="addRunBlock()">+ Adicionar Etapa</button>' +
+          '<button class="secondary-btn" onclick="addRunBlock()">+ Etapa</button>' +
+          '<button class="secondary-btn" id="blocksMicBtn" style="flex:0 0 46px;padding:0;font-size:16px;" onclick="voiceRunBlocks()" title="Falar etapas por voz">🎙️</button>' +
           '<button class="primary-btn" style="margin-top:0;height:44px;" onclick="startRunBlocks()">Iniciar Etapas</button>' +
           '</div>'
         );
@@ -6829,7 +7143,7 @@
           }
           if (curIdx !== lastBlockIdx && isRunning) {
             lastBlockIdx = curIdx;
-            playBeep(880, 0.16, 'triangle');
+            ManaSFX.cardioStage('up');
             safeVibrate([0, 90, 60, 90]);
           }
           var curB = blocks[curIdx];
@@ -6842,9 +7156,11 @@
           ratio = finishedAll ? 1 : Math.min(1, (blockDur - remInBlock) / Math.max(1, blockDur));
           kicker.textContent = finishedAll ? 'CONCLUÍDO' : ('ETAPA ' + (curIdx + 1) + ' DE ' + blocks.length);
           clk.textContent = finishedAll ? fmtClock(elapsed) : fmtClock(remInBlock);
+          var liveBlocksKm = calcBlocksDistanceKm(elapsed);
+          var curPaceStr = curB && Number(curB.speed) > 0 ? fmtPaceSec(Math.round(3600 / Number(curB.speed))) : '';
           sub.textContent = finishedAll
-            ? 'Toque em Registrar para salvar'
-            : (nextB ? ('Próxima: ' + nextB.min + 'm a ' + Number(nextB.speed).toFixed(1) + ' km/h') : 'Última etapa — finalize forte!');
+            ? (liveBlocksKm.toFixed(2) + ' km concluídos · Toque em Registrar')
+            : (liveBlocksKm.toFixed(2) + ' km · Pace ' + curPaceStr + (nextB ? (' · Próx: ' + nextB.min + 'm a ' + Number(nextB.speed).toFixed(1) + ' km/h') : ' · Última etapa!'));
         } else if (mode === 'meta') {
           cfgStrip.style.display = 'flex';
           cfgStrip.innerHTML =
@@ -6910,7 +7226,7 @@
           }
           if (curIdx !== lastBlockIdx && isRunning) {
             lastBlockIdx = curIdx;
-            playBeep(880, 0.16, 'triangle');
+            ManaSFX.cardioStage('up');
             safeVibrate([0, 90, 60, 90]);
           }
           var curB = blocks[curIdx];
@@ -6923,9 +7239,11 @@
           ratio = finishedAll ? 1 : Math.min(1, (blockDur - remInBlock) / Math.max(1, blockDur));
           kicker.textContent = finishedAll ? 'CONCLUÍDO' : ('ETAPA ' + (curIdx + 1) + ' DE ' + blocks.length);
           clk.textContent = finishedAll ? fmtClock(elapsed) : fmtClock(remInBlock);
+          var liveBlocksKm = calcBlocksDistanceKm(elapsed);
+          var curPaceStr = curB && Number(curB.speed) > 0 ? fmtPaceSec(Math.round(3600 / Number(curB.speed))) : '';
           sub.textContent = finishedAll
-            ? 'Toque em Registrar para salvar'
-            : (nextB ? ('Próxima: ' + nextB.min + 'm a ' + Number(nextB.speed).toFixed(1) + ' km/h') : 'Última etapa — finalize forte!');
+            ? (liveBlocksKm.toFixed(2) + ' km concluídos · Toque em Registrar')
+            : (liveBlocksKm.toFixed(2) + ' km · Pace ' + curPaceStr + (nextB ? (' · Próx: ' + nextB.min + 'm a ' + Number(nextB.speed).toFixed(1) + ' km/h') : ' · Última etapa!'));
         } else if (mode === 'meta') {
           var targetS = state.runConfig.targetMin * 60;
           ratio = Math.min(1, elapsed / Math.max(1, targetS));
@@ -6975,13 +7293,13 @@
           var phase = (elapsed % cyc) < state.runConfig.hiitRunSec ? 'forte' : 'leve';
           if (phase !== lastHiitPhase) {
             lastHiitPhase = phase;
-            playBeep(phase === 'forte' ? 880 : 520, 0.18, 'triangle');
+            ManaSFX.cardioStage(phase === 'forte' ? 'up' : 'down');
             safeVibrate([0, 180, 80, 180]);
           }
         }
         if (state.runTheme === 'mob' && getMobPercent() >= 100 && !mobAlerted) {
           mobAlerted = true;
-          playBeep(960, 0.28, 'sawtooth');
+          ManaSFX.cardioDone();
           safeVibrate([0, 250, 100, 250]);
           toast('100% — FIGHT! ON!');
         }
@@ -7041,8 +7359,8 @@
         } else if (cType === 'bike') {
           var estBike = '8.0';
           if (state.runConfig && state.runConfig.mode === 'blocks') {
-            var kmB = getRunBlocks().reduce(function (acc, b) { return acc + ((Number(b.min) || 0) / 60) * (Number(b.speed) || 0); }, 0);
-            if (kmB > 0.1) estBike = kmB.toFixed(1);
+            var kmB = calcBlocksDistanceKm(elapsed);
+            if (kmB > 0.01) estBike = kmB.toFixed(2);
           }
           fieldsHtml =
             '<div class="fluid-grid-2">' +
@@ -7056,8 +7374,8 @@
         } else if (cType === 'eliptico') {
           var estElip = '3.0';
           if (state.runConfig && state.runConfig.mode === 'blocks') {
-            var kmE = getRunBlocks().reduce(function (acc, b) { return acc + ((Number(b.min) || 0) / 60) * (Number(b.speed) || 0); }, 0);
-            if (kmE > 0.1) estElip = kmE.toFixed(2);
+            var kmE = calcBlocksDistanceKm(elapsed);
+            if (kmE > 0.01) estElip = kmE.toFixed(2);
           }
           fieldsHtml =
             '<div class="fluid-grid-2">' +
@@ -7076,7 +7394,9 @@
             '</div>' +
             '<div class="fluid-field"><label>Peso Corporal (kg)</label><input class="fluid-input num" id="logBw" type="number" step="1" value="' + state.bodyWeightKg + '" oninput="updateRunPreview()" /></div>';
         } else if (cType === 'corrida-rua') {
-          var estStreet = (gpsState.distKm >= 0.05) ? gpsState.distKm.toFixed(2) : '5.0';
+          var estStreet = (gpsState.distKm >= 0.05)
+            ? gpsState.distKm.toFixed(2)
+            : ((state.runConfig && state.runConfig.mode === 'blocks') ? Math.max(0.05, calcBlocksDistanceKm(getRunElapsed())).toFixed(2) : '5.0');
           fieldsHtml =
             '<div class="fluid-grid-2">' +
             '<div class="fluid-field"><label>Distância (km)</label><input class="fluid-input num" id="logDist" type="number" step="0.1" value="' + estStreet + '" oninput="updateRunPreview()" /></div>' +
@@ -7086,9 +7406,8 @@
         } else {
           var estTread = '2.5';
           if (state.runConfig && state.runConfig.mode === 'blocks') {
-            var blks = getRunBlocks();
-            var kmSum = blks.reduce(function (acc, b) { return acc + ((Number(b.min) || 0) / 60) * (Number(b.speed) || 0); }, 0);
-            if (kmSum > 0.1) estTread = kmSum.toFixed(2);
+            var kmSum = calcBlocksDistanceKm(getRunElapsed());
+            if (kmSum > 0.01) estTread = kmSum.toFixed(2);
           }
           fieldsHtml =
             '<div class="fluid-grid-2">' +
@@ -8200,7 +8519,8 @@
           applyBtnHtml +
           '<div style="display:flex;gap:8px;align-items:center;">' +
           '<input class="fluid-input" id="senseiInput" style="font-size:14px;padding:8px 4px;" placeholder="Ex.: monta um treino de ombro e braços..." onkeydown="if(event.key===\'Enter\') askManaSensei()" />' +
-          '<button class="primary-btn" style="margin-top:0;width:auto;padding:0 18px;height:38px;font-size:12px;flex-shrink:0;" onclick="askManaSensei()">Enviar</button>' +
+          '<button class="secondary-btn" id="senseiMicBtn" style="width:40px;height:38px;padding:0;flex-shrink:0;font-size:16px;" onclick="voiceManaSensei()" title="Montar treino por voz">🎙️</button>' +
+          '<button class="primary-btn" style="margin-top:0;width:auto;padding:0 16px;height:38px;font-size:12px;flex-shrink:0;" onclick="askManaSensei()">Enviar</button>' +
           '</div>'
         );
         var box = document.getElementById('senseiChatBox');
@@ -8774,8 +9094,7 @@
           ov.classList.add('play');
           setTimeout(function () { ov.classList.remove('play'); }, 1180);
         }
-        playBeep(520, 0.08, 'sawtooth');
-        setTimeout(function () { playBeep(820, 0.14, 'triangle'); }, 140);
+        ManaSFX.slashSplit();
         safeVibrate([0, 45, 35, 90]);
         if (!state.timers.sessionRunning) toggleSessionTimer();
         renderWorkout();
@@ -8971,10 +9290,13 @@
       window.clearAppLogs = clearAppLogs;
 
       var PATCH_NOTES_DATA = {
-        build: 920,
-        badge: 'MANAZONE v9.2',
-        title: 'Poder Desbloqueado — v9.2',
+        build: 921,
+        badge: 'MANAZONE v9.2.1',
+        title: 'Poder Desbloqueado — v9.2.1',
         items: [
+          { ico: '🔊', title: 'Sons de Anime & RPG', desc: 'Novos efeitos sonoros reais de lâminas nos cortes, energia no Entrar na Zona, sino de descanso, vitória e opção de silenciar em Visual.' },
+          { ico: '🎙️', title: 'Montagem por Voz (pt-BR)', desc: 'Microfone integrado no ManaSensei, no Treino por Etapas do Cardio e na Busca de Exercícios.' },
+          { ico: '📏', title: 'Distância por Tempo + Pace nas Etapas', desc: 'Cálculo em tempo real e preenchimento automático ao salvar para Corrida, Bicicleta e Elíptico.' },
           { ico: '⚡', title: 'Entrar na Zona (novas animações)', desc: 'Novo botão principal para iniciar o treino antes de liberar os exercícios.' },
           { ico: '⚔️', title: 'Transição de Dia Concluído', desc: 'Tempo reduzido de tela de vitória (2,5s) seguido de novas animações de cortes revelando o próximo dia.' },
           { ico: '🧬', title: 'Base de 200+ Exercícios & Sinergia', desc: 'Fotos reais de execução, músculo primário, sinergistas, equipamentos padronizados (Halter, Barra, Máquina, Polia) e Mapa de Sinergia do Dia.' },
@@ -8982,7 +9304,6 @@
           { ico: '📅', title: 'Treinos de 1 a 7 Dias', desc: 'Adicione ou remova dias de treino livremente conforme a sua rotina.' },
           { ico: '🎲', title: 'Embaralhar Visuais', desc: 'Novo botão em Visual para sortear aleatoriamente os temas dos dias de treino em 1 toque.' },
           { ico: '🔔', title: 'Notificação de Descanso & Zero Espera', desc: 'Alerta nativo quando o descanso termina e abertura direta sem repetir a intro durante o treino.' },
-          { ico: '🏃', title: 'Cardio Expandido', desc: 'Interface em 2 etapas + Montar por Etapas disponíveis para Corrida, Bicicleta e Elíptico.' },
           { ico: '🏆', title: 'Grandes Jogos Mágicos', desc: 'Correção na atualização imediata do ranking.' }
         ]
       };
