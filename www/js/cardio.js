@@ -768,10 +768,23 @@ function resetRunTimer() {
 
 function openRunLogSheet() {
   var elapsed = getRunElapsed();
-  var defaultMin = elapsed >= 60 ? Math.round(elapsed / 60) : 15;
+  var isBlocks = !!(state.runConfig && state.runConfig.mode === 'blocks');
+  var blocks = isBlocks ? getRunBlocks() : [];
+  var blocksTotalMin = isBlocks ? blocks.reduce(function (a, b) { return a + (Number(b.min) || 0); }, 0) : 0;
+  var defaultMin = elapsed >= 60 ? Number((elapsed / 60).toFixed(1)) : (isBlocks && blocksTotalMin > 0 ? Number(blocksTotalMin.toFixed(1)) : 15);
+  var blocksKm = isBlocks ? calcBlocksDistanceKm(elapsed >= 10 ? elapsed : 0) : 0;
   var cType = getCardioType();
   var cProf = CARDIO_PROFILES[cType];
   var fieldsHtml = '';
+  var blocksBannerHtml = '';
+  if (isBlocks && blocks.length && (cType === 'corrida-esteira' || cType === 'corrida-rua' || cType === 'bike' || cType === 'eliptico')) {
+    var avgPaceBlocks = (blocksKm > 0.01 && defaultMin > 0) ? fmtPaceSec(Math.round((defaultMin * 60) / blocksKm)) : '—';
+    blocksBannerHtml =
+      '<div style="padding:10px 12px;margin-bottom:12px;border-radius:12px;background:rgba(255,255,255,0.05);border:1px solid color-mix(in srgb, var(--accent) 42%, transparent);font-size:12px;color:rgba(240,242,250,0.92);">' +
+      '<div style="font-weight:700;color:var(--accent);margin-bottom:2px;">⚡ Calculado pelas Etapas (' + blocks.length + ')</div>' +
+      'Distância: <b style="color:#ffffff;">' + blocksKm.toFixed(2) + ' km</b> · Pace médio: <b style="color:#ffffff;">' + avgPaceBlocks + '</b> · Tempo: <b style="color:#ffffff;">' + defaultMin + ' min</b>' +
+      '</div>';
+  }
 
   if (cType === 'escada') {
     fieldsHtml =
@@ -784,30 +797,22 @@ function openRunLogSheet() {
       '<div class="fluid-field"><label>Peso Corporal (kg)</label><input class="fluid-input num" id="logBw" type="number" step="1" value="' + state.bodyWeightKg + '" oninput="updateRunPreview()" /></div>' +
       '</div>';
   } else if (cType === 'bike') {
-    var estBike = '8.0';
-    if (state.runConfig && state.runConfig.mode === 'blocks') {
-      var kmB = calcBlocksDistanceKm(elapsed);
-      if (kmB > 0.01) estBike = kmB.toFixed(2);
-    }
+    var estBike = (isBlocks && blocksKm > 0.01) ? blocksKm.toFixed(2) : '8.0';
     fieldsHtml =
       '<div class="fluid-grid-2">' +
-      '<div class="fluid-field"><label>Distância (km)</label><input class="fluid-input num" id="logDist" type="number" step="0.5" value="' + estBike + '" oninput="updateRunPreview()" /></div>' +
-      '<div class="fluid-field"><label>Tempo (min)</label><input class="fluid-input num" id="logMin" type="number" step="1" value="' + defaultMin + '" oninput="updateRunPreview()" /></div>' +
+      '<div class="fluid-field"><label>Distância (km)</label><input class="fluid-input num" id="logDist" type="number" step="0.1" value="' + estBike + '" oninput="updateRunPreview()" /></div>' +
+      '<div class="fluid-field"><label>Tempo (min)</label><input class="fluid-input num" id="logMin" type="number" step="0.5" value="' + defaultMin + '" oninput="updateRunPreview()" /></div>' +
       '</div>' +
       '<div class="fluid-grid-2">' +
       '<div class="fluid-field"><label>Resistência (Nível) / RPM</label><input class="fluid-input num" id="logLvl" type="number" step="1" value="8" oninput="updateRunPreview()" /></div>' +
       '<div class="fluid-field"><label>Peso Corporal (kg)</label><input class="fluid-input num" id="logBw" type="number" step="1" value="' + state.bodyWeightKg + '" oninput="updateRunPreview()" /></div>' +
       '</div>';
   } else if (cType === 'eliptico') {
-    var estElip = '3.0';
-    if (state.runConfig && state.runConfig.mode === 'blocks') {
-      var kmE = calcBlocksDistanceKm(elapsed);
-      if (kmE > 0.01) estElip = kmE.toFixed(2);
-    }
+    var estElip = (isBlocks && blocksKm > 0.01) ? blocksKm.toFixed(2) : '3.0';
     fieldsHtml =
       '<div class="fluid-grid-2">' +
       '<div class="fluid-field"><label>Distância (km)</label><input class="fluid-input num" id="logDist" type="number" step="0.1" value="' + estElip + '" oninput="updateRunPreview()" /></div>' +
-      '<div class="fluid-field"><label>Tempo (min)</label><input class="fluid-input num" id="logMin" type="number" step="1" value="' + defaultMin + '" oninput="updateRunPreview()" /></div>' +
+      '<div class="fluid-field"><label>Tempo (min)</label><input class="fluid-input num" id="logMin" type="number" step="0.5" value="' + defaultMin + '" oninput="updateRunPreview()" /></div>' +
       '</div>' +
       '<div class="fluid-grid-2">' +
       '<div class="fluid-field"><label>Resistência (Nível)</label><input class="fluid-input num" id="logLvl" type="number" step="1" value="6" oninput="updateRunPreview()" /></div>' +
@@ -823,23 +828,19 @@ function openRunLogSheet() {
   } else if (cType === 'corrida-rua') {
     var estStreet = (gpsState.distKm >= 0.05)
       ? gpsState.distKm.toFixed(2)
-      : ((state.runConfig && state.runConfig.mode === 'blocks') ? Math.max(0.05, calcBlocksDistanceKm(getRunElapsed())).toFixed(2) : '5.0');
+      : ((isBlocks && blocksKm > 0.01) ? blocksKm.toFixed(2) : '5.0');
     fieldsHtml =
       '<div class="fluid-grid-2">' +
       '<div class="fluid-field"><label>Distância (km)</label><input class="fluid-input num" id="logDist" type="number" step="0.1" value="' + estStreet + '" oninput="updateRunPreview()" /></div>' +
-      '<div class="fluid-field"><label>Tempo (min)</label><input class="fluid-input num" id="logMin" type="number" step="1" value="' + defaultMin + '" oninput="updateRunPreview()" /></div>' +
+      '<div class="fluid-field"><label>Tempo (min)</label><input class="fluid-input num" id="logMin" type="number" step="0.5" value="' + defaultMin + '" oninput="updateRunPreview()" /></div>' +
       '</div>' +
       '<div class="fluid-field"><label>Peso Corporal (kg)</label><input class="fluid-input num" id="logBw" type="number" step="1" value="' + state.bodyWeightKg + '" oninput="updateRunPreview()" /></div>';
   } else {
-    var estTread = '2.5';
-    if (state.runConfig && state.runConfig.mode === 'blocks') {
-      var kmSum = calcBlocksDistanceKm(getRunElapsed());
-      if (kmSum > 0.01) estTread = kmSum.toFixed(2);
-    }
+    var estTread = (isBlocks && blocksKm > 0.01) ? blocksKm.toFixed(2) : '2.5';
     fieldsHtml =
       '<div class="fluid-grid-2">' +
       '<div class="fluid-field"><label>Distância (km)</label><input class="fluid-input num" id="logDist" type="number" step="0.1" value="' + estTread + '" oninput="updateRunPreview()" /></div>' +
-      '<div class="fluid-field"><label>Tempo (min)</label><input class="fluid-input num" id="logMin" type="number" step="1" value="' + defaultMin + '" oninput="updateRunPreview()" /></div>' +
+      '<div class="fluid-field"><label>Tempo (min)</label><input class="fluid-input num" id="logMin" type="number" step="0.5" value="' + defaultMin + '" oninput="updateRunPreview()" /></div>' +
       '</div>' +
       '<div class="fluid-grid-2">' +
       '<div class="fluid-field"><label>Inclinação (%)</label><input class="fluid-input num" id="logInc" type="number" step="0.5" value="2" oninput="updateRunPreview()" /></div>' +
@@ -849,6 +850,7 @@ function openRunLogSheet() {
 
   openSheet(
     '<div class="sheet-title">Registrar ' + escHtml(cProf.label) + '</div>' +
+    blocksBannerHtml +
     fieldsHtml +
     '<div class="fluid-field"><label>Calorias Huawei Band 10 (opcional)</label><input class="fluid-input num" id="logBandKcal" type="number" placeholder="Deixe vazio para estimativa" /></div>' +
     '<div id="runCalcPreview" style="font-size:12px;color:var(--accent);margin-bottom:14px;"></div>' +
@@ -861,8 +863,15 @@ function openRunLogSheet() {
 }
 
 function useTimerInLog() {
+  var elapsed = getRunElapsed();
   var el = document.getElementById('logMin');
-  if (el) { el.value = String(Math.max(1, Math.round(getRunElapsed() / 60))); updateRunPreview(); }
+  if (el) el.value = String(Math.max(1, Number((elapsed / 60).toFixed(1))));
+  if (state.runConfig && state.runConfig.mode === 'blocks') {
+    var dEl = document.getElementById('logDist');
+    var km = calcBlocksDistanceKm(elapsed);
+    if (dEl && km > 0.01) dEl.value = km.toFixed(2);
+  }
+  updateRunPreview();
 }
 
 function updateRunPreview() {
@@ -884,15 +893,16 @@ function updateRunPreview() {
     var d = parseFloat((document.getElementById('logDist') || {}).value) || 0;
     var lv = parseInt((document.getElementById('logLvl') || {}).value, 10) || 6;
     var spdB = mins > 0 ? (d / (mins / 60)).toFixed(1) : '0.0';
+    var paceB = (d > 0.01 && mins > 0) ? fmtPaceSec(Math.round((mins * 60) / d)) : '—';
     var kcalB = Math.round(mins * bw * (cType === 'bike' ? 0.11 : 0.12) * (0.85 + lv * 0.025));
-    prev.textContent = 'Vel: ' + spdB + ' km/h · Nível ' + lv + ' · Est.: ' + kcalB + ' kcal';
+    prev.textContent = 'Vel: ' + spdB + ' km/h · Pace médio: ' + paceB + ' · Est.: ' + kcalB + ' kcal';
   } else {
     var dist = parseFloat((document.getElementById('logDist') || {}).value) || 0;
     var inc = parseFloat((document.getElementById('logInc') || {}).value) || 0;
     var spd = mins > 0 ? (dist / (mins / 60)).toFixed(1) : '0.0';
-    var pace = dist > 0 ? (mins / dist).toFixed(1) : '0.0';
+    var paceStr = (dist > 0.01 && mins > 0) ? fmtPaceSec(Math.round((mins * 60) / dist)) : '—';
     var kcalE = Math.round(dist * bw * (1.03 + inc * 0.04));
-    prev.textContent = 'Vel: ' + spd + ' km/h · Pace: ' + pace + ' min/km · Est.: ' + kcalE + ' kcal';
+    prev.textContent = 'Vel: ' + spd + ' km/h · Pace médio: ' + paceStr + ' · Est.: ' + kcalE + ' kcal';
   }
 }
 
