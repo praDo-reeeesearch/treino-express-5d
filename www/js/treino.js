@@ -520,7 +520,7 @@ function renderWorkout(popTargetId) {
       if (readyDP) {
         var nextW = Number((maxW + ex.step).toFixed(1));
         html += '<button class="dp-strip" onclick="applyDoubleProgression(' + exIdx + ')">';
-        html += '<div><div class="dp-title">Meta batida! Subir para ' + nextW + ' kg</div><div class="dp-sub">Toque para aplicar nas 3 séries e voltar para ' + ex.minReps + ' reps</div></div>';
+        html += '<div><div class="dp-title">Meta batida! Subir para ' + nextW + ' kg</div><div class="dp-sub">Toque para aplicar em todas as séries e voltar para ' + ex.minReps + ' reps</div></div>';
         html += '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"></polyline></svg>';
         html += '</button>';
       }
@@ -642,7 +642,10 @@ function toggleSetDone(exIdx, setIdx) {
   s.done = !s.done;
   if (s.done) {
     s.weight = ex.weight;
-    if (typeof ex.prWeight === 'number' && ex.prWeight > 0 && s.weight > ex.prWeight) {
+    if (s.tag === 'AQ') {
+      // Aquecimento não conta como recorde
+    } else if (typeof ex.prWeight === 'number' && ex.prWeight > 0 && s.weight > ex.prWeight) {
+      if (typeof ex.prBefore !== 'number') ex.prBefore = ex.prWeight; // recorde antes desta sessão
       ex.prWeight = s.weight;
       ManaSFX.pr();
       toast('NOVO PR! ' + s.weight + ' kg em ' + ex.name);
@@ -692,6 +695,12 @@ function toggleSetDone(exIdx, setIdx) {
         }, 450);
       }
     }
+  } else if (typeof ex.prBefore === 'number') {
+    // Desmarcou a série: desfaz o recorde que dependia dela
+    ex.prWeight = ex.sets.reduce(function (m, st) {
+      return (st.done && st.tag !== 'AQ') ? Math.max(m, Number(st.weight) || 0) : m;
+    }, ex.prBefore);
+    if (ex.prWeight === ex.prBefore) delete ex.prBefore;
   }
   saveState(); renderWorkout();
 }

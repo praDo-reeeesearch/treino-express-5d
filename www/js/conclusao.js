@@ -95,22 +95,27 @@ function finishWorkout() {
   var summary = day.exercises.map(function (e) {
     var weights = e.sets.map(function (s) { return typeof s.weight === 'number' ? s.weight : e.weight; });
     var repsArr = e.sets.map(function (s) { return s.reps; });
-    var maxW = Math.max.apply(null, weights);
-    exWeights[e.id] = maxW;
-    if (typeof e.prWeight === 'number' && e.prWeight > 0 && maxW > e.prWeight) {
-      prsHit++;
-      e.prWeight = maxW;
-    } else if (!e.prWeight && maxW > 0) {
-      e.prWeight = maxW;
+    var maxW = 0;
+    // Recordes e gráfico só usam séries feitas e que não sejam aquecimento
+    var worked = weights.filter(function (w, idx) {
+      return (!anyChecked || e.sets[idx].done) && e.sets[idx].tag !== 'AQ';
+    });
+    if (worked.length) {
+      maxW = Math.max.apply(null, worked);
+      if (!e._origSnapshot) exWeights[e.id] = maxW;
+      var prevPr = typeof e.prBefore === 'number' ? e.prBefore : (e.prWeight || 0);
+      if (prevPr > 0 && maxW > prevPr) prsHit++;
+      if (maxW > 0) e.prWeight = Math.max(prevPr, maxW);
     }
+    delete e.prBefore;
     var allSameW = weights.every(function (w) { return w === weights[0]; });
     e.sets.forEach(function (s, idx) {
-      if (!anyChecked || s.done) volumeKg += (weights[idx] * s.reps);
+      if ((!anyChecked || s.done) && s.tag !== 'AQ') volumeKg += (weights[idx] * s.reps);
     });
     var recText = allSameW
       ? (weights[0] + 'kg · ' + repsArr.join('-'))
       : e.sets.map(function (s, idx) { return weights[idx] + 'kg×' + s.reps; }).join(' / ');
-    e.lastRecord = { weight: weights[weights.length - 1], reps: repsArr.join('-'), text: recText, date: todayStr };
+    if (worked.length) e.lastRecord = { weight: weights[weights.length - 1], reps: repsArr.join('-'), text: recText, date: todayStr };
     return e.name + ': ' + (allSameW ? (weights[0] + 'kg (' + repsArr.join('-') + ')') : recText);
   }).join('\n');
 
@@ -150,15 +155,7 @@ function finishWorkout() {
 
   day.exercises.forEach(function (e) {
     e.sets.forEach(function (s) { s.done = false; });
-    if (e._origSnapshot) {
-      e.name = e._origSnapshot.name;
-      e.anim = e._origSnapshot.anim;
-      e.equip = e._origSnapshot.equip;
-      e.minReps = e._origSnapshot.minReps;
-      e.maxReps = e._origSnapshot.maxReps;
-      e.restSec = e._origSnapshot.restSec;
-      delete e._origSnapshot;
-    }
+    if (e._origSnapshot) restoreSwappedExercise(e);
   });
   state.timers.sessionRunning = false;
   state.timers.sessionStartedAt = 0;

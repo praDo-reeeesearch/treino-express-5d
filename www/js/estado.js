@@ -109,33 +109,38 @@ function defaultState() {
   };
 }
 
+// Completa campos que faltam em dados salvos por versões antigas (aparelho ou nuvem)
+function normalizeState(p) {
+  if (!p.activeArtByTheme) p.activeArtByTheme = {};
+  if (!p.uiVersion || p.uiVersion < 3) {
+    p.scrimPct = 48;
+    p.uiVersion = 3;
+  } else if (typeof p.scrimPct !== 'number') {
+    p.scrimPct = 48;
+  }
+  if (typeof p.quoteWeek !== 'number') p.quoteWeek = 0;
+  if (!Array.isArray(p.weekDaysDone)) p.weekDaysDone = [];
+  if (!Array.isArray(p.dayThemes) || !p.dayThemes.length) p.dayThemes = DAY_THEME_IDS.slice(0, 5);
+  if (!Array.isArray(p.disabledThemes)) p.disabledThemes = [];
+  if (!p.visualStyle) p.visualStyle = 'grimoire';
+  if (typeof p.autoRotate !== 'boolean') p.autoRotate = false;
+  if (typeof p.fxEnabled !== 'boolean') p.fxEnabled = true;
+  if (!p.runConfig) p.runConfig = defaultState().runConfig;
+  if (!Array.isArray(p.history)) p.history = [];
+  if (!p.timers || typeof p.timers !== 'object') p.timers = defaultTimers();
+  if (typeof p.userAge !== 'number') p.userAge = 25;
+  if (typeof p.restHr !== 'number') p.restHr = 60;
+  ensureSetWeights(p.days);
+  return p;
+}
+
 function loadState() {
   try {
     var raw = safeGet(STORAGE_KEY);
     if (raw) {
       var p = JSON.parse(raw);
       if (p && Array.isArray(p.days) && p.days.length >= 1) {
-        if (!p.activeArtByTheme) p.activeArtByTheme = {};
-        if (!p.uiVersion || p.uiVersion < 3) {
-          p.scrimPct = 48;
-          p.uiVersion = 3;
-        } else if (typeof p.scrimPct !== 'number') {
-          p.scrimPct = 48;
-        }
-        if (typeof p.quoteWeek !== 'number') p.quoteWeek = 0;
-        if (!Array.isArray(p.weekDaysDone)) p.weekDaysDone = [];
-        if (!Array.isArray(p.dayThemes) || !p.dayThemes.length) p.dayThemes = DAY_THEME_IDS.slice(0, 5);
-        if (!Array.isArray(p.disabledThemes)) p.disabledThemes = [];
-        if (!p.visualStyle) p.visualStyle = 'grimoire';
-        if (typeof p.autoRotate !== 'boolean') p.autoRotate = false;
-        if (typeof p.fxEnabled !== 'boolean') p.fxEnabled = true;
-        if (!p.runConfig) p.runConfig = defaultState().runConfig;
-        if (!Array.isArray(p.history)) p.history = [];
-        if (!p.timers || typeof p.timers !== 'object') p.timers = defaultTimers();
-        if (typeof p.userAge !== 'number') p.userAge = 25;
-        if (typeof p.restHr !== 'number') p.restHr = 60;
-        ensureSetWeights(p.days);
-        return p;
+        return normalizeState(p);
       }
     }
   } catch (e) {}

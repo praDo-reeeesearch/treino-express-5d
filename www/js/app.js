@@ -254,6 +254,8 @@ document.addEventListener('visibilitychange', function () {
 
 // Adia telas secundárias e IndexedDB para após a intro (zero engasgo na abertura)
 setTimeout(function () {
+  // Reabriu o app no meio de um cardio: volta direto para o cronômetro
+  if (getRunElapsed() > 0) cardioViewMode = 'active';
   renderTreadmill();
   renderHistory();
 }, 350);
@@ -266,4 +268,5 @@ if ('serviceWorker' in navigator && /^https?:/.test(window.location.protocol)) {
 if (navigator.onLine) {
   setTimeout(function () { syncCloudArts(true); }, 1800);
   setTimeout(function () { checkOtaUpdate(true); }, 3200);
+  setTimeout(flushCloudPending, 4500);
 }

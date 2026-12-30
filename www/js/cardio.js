@@ -15,7 +15,7 @@ var bleState = {
   bpmSum: 0,
   bpmCount: 0,
   bpmMax: 0,
-  mobPeakSec: 0,
+  mob100: false,
   sessionKcal: 0,
   lastBpmTs: 0,
   reconnectAttempts: 0,
@@ -52,6 +52,17 @@ function getHrZone(bpm) {
   return 'Z1';
 }
 
+// Cada cardio começa do zero, sem herdar BPM, calorias e distância do anterior
+function resetCardioSessionStats() {
+  bleState.bpmSum = 0;
+  bleState.bpmCount = 0;
+  bleState.bpmMax = 0;
+  bleState.sessionKcal = 0;
+  bleState.lastBpmTs = 0;
+  bleState.mob100 = false;
+  gpsState.distKm = 0;
+}
+
 function onLiveBpm(bpm) {
   if (!bpm || bpm < 35 || bpm > 235) return;
   var now = Date.now();
@@ -68,6 +79,7 @@ function onLiveBpm(bpm) {
   bleState.bpmSum += bpm;
   bleState.bpmCount += 1;
   if (bpm > bleState.bpmMax) bleState.bpmMax = bpm;
+  if (state.timers.runRunning && getMobPercent() >= 100) bleState.mob100 = true;
   updateBleUI();
   if (state.runTheme === 'mob' && getMobPercent() >= 100 && !mobAlerted) {
     mobAlerted = true;
@@ -670,6 +682,7 @@ function startRunBlocks() {
   state.runConfig.mode = 'blocks';
   lastBlockIdx = 0;
   activeRunTargetLabel = 'Etapa 1/' + blocks.length + ' · Coloque ' + Number(blocks[0].speed).toFixed(1) + ' km/h';
+  resetCardioSessionStats();
   state.timers.runAccumSec = 0;
   state.timers.runStartedAt = Date.now();
   state.timers.runRunning = true;
@@ -704,6 +717,7 @@ function applyRunPreset(preset) {
     state.runConfig.mode = 'livre';
     activeRunTargetLabel = isStreet ? 'Corrida Livre na Rua' : 'Corrida Livre na Esteira';
   }
+  resetCardioSessionStats();
   state.timers.runAccumSec = 0;
   state.timers.runStartedAt = Date.now();
   state.timers.runRunning = true;
@@ -725,10 +739,29 @@ function haversineKm(lat1, lon1, lat2, lon2) {
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
+function stopStreetGps() {
+  try { if (gpsState.watchId !== null) navigator.geolocation.clearWatch(gpsState.watchId); } catch (e) {}
+  gpsState.watching = false;
+  gpsState.watchId = null;
+}
+
+function onGpsPosition(pos) {
+  if (pos.coords.accuracy >= 60) return;
+  var lat = pos.coords.latitude, lon = pos.coords.longitude;
+  var paused = !state.timers.runRunning && getRunElapsed() > 0;
+  if (gpsState.lastLat !== null && !paused) {
+    var seg = haversineKm(gpsState.lastLat, gpsState.lastLon, lat, lon);
+    // Espera acumular 5 m antes de mover a referência; senão os passos curtos nunca somam
+    if (seg <= 0.005) return;
+    if (seg < 0.5) gpsState.distKm += seg;
+  }
+  gpsState.lastLat = lat; gpsState.lastLon = lon;
+  renderRunSpecPanel();
+}
+
 function toggleStreetGps() {
   if (gpsState.watching) {
-    try { if (gpsState.watchId !== null) navigator.geolocation.clearWatch(gpsState.watchId); } catch (e) {}
-    gpsState.watching = false; gpsState.watchId = null;
+    stopStreetGps();
     renderRunSpecPanel();
     toast('GPS pausado');
     return;
@@ -738,18 +771,11 @@ function toggleStreetGps() {
   gpsState.lastLat = null; gpsState.lastLon = null;
   renderRunSpecPanel();
   toast('GPS ativado para corrida na rua');
-  gpsState.watchId = navigator.geolocation.watchPosition(function (pos) {
-    var lat = pos.coords.latitude, lon = pos.coords.longitude;
-    if (gpsState.lastLat !== null && pos.coords.accuracy < 60) {
-      var seg = haversineKm(gpsState.lastLat, gpsState.lastLon, lat, lon);
-      if (seg > 0.005 && seg < 0.5) gpsState.distKm += seg;
-    }
-    gpsState.lastLat = lat; gpsState.lastLon = lon;
+  gpsState.watchId = navigator.geolocation.watchPosition(onGpsPosition, function (err) {
+    if (err && err.code !== 1) return; // sinal fraco: continua tentando
+    stopStreetGps();
     renderRunSpecPanel();
-  }, function () {
-    gpsState.watching = false;
-    renderRunSpecPanel();
-    toast('Permissão de GPS negada ou sinal fraco');
+    toast('Permissão de GPS negada');
   }, { enableHighAccuracy: true, maximumAge: 3000, timeout: 10000 });
 }
 
@@ -1028,6 +1054,9 @@ function renderTreadmill() {
     setText(kicker, 'LIVRE');
     setText(sub, isRunning ? 'Ritmo constante' : 'Pronto para correr');
   }
+  if (cType === 'corrida-rua' && gpsState.watching && elapsed > 0) {
+    setText(sub, 'GPS ' + gpsState.distKm.toFixed(2) + ' km' + (gpsState.distKm >= 0.05 ? (' · ' + fmtPaceSec(elapsed / gpsState.distKm) + '/km') : ''));
+  }
 
   if (ring) ring.style.strokeDashoffset = String(circum * (1 - ratio));
   setText(document.getElementById('runToggleBtn'), isRunning ? 'Pausar' : 'Iniciar');
@@ -1099,6 +1128,7 @@ function toggleRunTimer() {
     t.runRunning = false;
     t.runStartedAt = 0;
   } else {
+    if (!getRunElapsed()) resetCardioSessionStats();
     t.runRunning = true;
     t.runStartedAt = Date.now();
   }
@@ -1113,6 +1143,7 @@ function resetRunTimer() {
   state.timers.runStartedAt = 0;
   state.timers.runAccumSec = 0;
   mobAlerted = false;
+  resetCardioSessionStats();
   saveState();
   renderTreadmill();
 }
@@ -1128,7 +1159,7 @@ function openRunLogSheet() {
   var cProf = CARDIO_PROFILES[cType];
   var fieldsHtml = '';
   var blocksBannerHtml = '';
-  if (isBlocks && blocks.length && (cType === 'corrida-esteira' || cType === 'corrida-rua' || cType === 'bike' || cType === 'eliptico')) {
+  if (isBlocks && blocks.length && (cType === 'esteira' || cType === 'corrida-rua' || cType === 'bike' || cType === 'eliptico')) {
     var avgPaceBlocks = (blocksKm > 0.01 && defaultMin > 0) ? fmtPaceSec(Math.round((defaultMin * 60) / blocksKm)) : '—';
     blocksBannerHtml =
       '<div style="padding:10px 12px;margin-bottom:12px;border-radius:12px;background:rgba(255,255,255,0.05);border:1px solid color-mix(in srgb, var(--accent) 42%, transparent);font-size:12px;color:rgba(240,242,250,0.92);">' +
@@ -1199,6 +1230,7 @@ function openRunLogSheet() {
       '</div>';
   }
 
+  var hasHealth = !!(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Health);
   var prefillBandKcal = bleState.sessionKcal >= 10 ? String(Math.round(bleState.sessionKcal)) : '';
   openSheet(
     '<div class="sheet-title">Registrar ' + escHtml(cProf.label) + '</div>' +
@@ -1207,7 +1239,7 @@ function openRunLogSheet() {
     '<div class="fluid-field"><label>Calorias Huawei Band 10 (opcional)</label>' +
     '<div style="display:flex;gap:8px;align-items:center;">' +
     '<input class="fluid-input num" id="logBandKcal" type="number" value="' + prefillBandKcal + '" placeholder="Deixe vazio para estimativa" />' +
-    '<button class="secondary-btn" style="width:auto;padding:0 12px;height:38px;font-size:11px;flex-shrink:0;" onclick="syncHuaweiHealthConnect()">⌚ Health Connect</button>' +
+    (hasHealth ? '<button class="secondary-btn" style="width:auto;padding:0 12px;height:38px;font-size:11px;flex-shrink:0;" onclick="syncHuaweiHealthConnect()">⌚ Health Connect</button>' : '') +
     '</div></div>' +
     '<div id="runCalcPreview" style="font-size:12px;color:var(--accent);margin-bottom:14px;"></div>' +
     '<div class="sheet-actions-row">' +
@@ -1314,6 +1346,7 @@ function saveRunLog() {
   var mins = parseFloat((document.getElementById('logMin') || {}).value) || 0;
   var bw = parseFloat((document.getElementById('logBw') || {}).value) || 75;
   var bandRaw = ((document.getElementById('logBandKcal') || {}).value || '').trim();
+  if (mins <= 0) { toast('Informe o tempo do cardio'); return; }
   state.bodyWeightKg = bw;
 
   var dist = 0, est = 0, titleStr = '', sumStr = '';
@@ -1360,7 +1393,7 @@ function saveRunLog() {
     var avgBpm = Math.round(bleState.bpmSum / bleState.bpmCount);
     hrSuffix = ' · BPM méd: ' + avgBpm + ' (máx: ' + bleState.bpmMax + ')';
   }
-  var prevBestPace = (cType === 'esteira' || cType === 'corrida-rua' || cType === 'corrida-esteira') ? getRunPrStats().bestPaceSec : 0;
+  var prevBestPace = (cType === 'esteira' || cType === 'corrida-rua') ? getRunPrStats().bestPaceSec : 0;
   var curPaceSec = (dist >= 0.5 && mins > 0) ? Math.round((mins * 60) / dist) : 0;
   var isPacePr = !!(curPaceSec && dist >= 1 && (!prevBestPace || curPaceSec < prevBestPace - 1));
   var floorsVal = (cType === 'escada') ? (parseInt((document.getElementById('logFloors') || {}).value, 10) || 0) : 0;
@@ -1373,6 +1406,7 @@ function saveRunLog() {
     mins: mins,
     floors: floorsVal,
     paceSec: curPaceSec,
+    mob100: bleState.mob100,
     date: new Date().toLocaleDateString('pt-BR'),
     title: titleStr,
     duration: mins + ' min',
@@ -1380,8 +1414,9 @@ function saveRunLog() {
   };
   if (typeof computeCardioXp === 'function') entry.xpEarned = computeCardioXp(entry);
   state.history.unshift(entry);
-  bleState.bpmSum = 0; bleState.bpmCount = 0; bleState.bpmMax = 0; bleState.mobPeakSec = 0;
-  saveState(); renderHistory(); renderRunSpecPanel(); closeSheet();
+  stopStreetGps();
+  resetRunTimer(); // também zera BPM, calorias e distância desta sessão
+  renderHistory(); closeSheet();
   var xpMsg = entry.xpEarned ? (' (+' + entry.xpEarned + ' XP)') : '';
   toast(isPacePr ? ('NOVO PR DE PACE! ' + fmtPaceSec(curPaceSec) + '/km' + xpMsg) : (cProf.label + ' salvo!' + xpMsg));
   pushSupabaseSync(true);

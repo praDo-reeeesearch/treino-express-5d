@@ -279,7 +279,7 @@ function openRankingSheet(tab) {
     '<span class="guide-tag">Superiores +100</span>' +
     '<span class="guide-tag" style="border-color:#facc15;color:#fde047;">Pernas +125</span>' +
     '<span class="guide-tag">PR +15 (máx 45)</span>' +
-    '<span class="guide-tag">Esteira 30+10/km</span>' +
+    '<span class="guide-tag">Corrida 25+12/km</span>' +
     '<span class="guide-tag">Semana 5/5 +200</span>' +
     '</div>';
 

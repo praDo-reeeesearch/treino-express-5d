@@ -157,7 +157,7 @@ function setAllThemesEnabled(enableAll) {
   saveState();
   applyActiveBackground(false);
   openSettingsSheet('visual');
-  toast(enableAll ? 'Todos os 17 temas ativados!' : 'Mantidos os 5 temas principais');
+  toast(enableAll ? 'Todos os ' + DAY_THEME_IDS.length + ' temas ativados!' : 'Mantidos os 5 temas principais');
 }
 
 function openSettingsSheet(tab) {
