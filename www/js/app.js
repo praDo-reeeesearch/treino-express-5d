@@ -133,12 +133,11 @@ function clearAppLogs() {
 }
 
 var PATCH_NOTES_DATA = {
-  build: 926,
-  badge: 'MANAZONE v9.2.6',
-  title: 'Poder Desbloqueado — v9.2.6',
+  build: 927,
+  badge: 'MANAZONE v9.2.7',
+  title: 'Poder Desbloqueado — v9.2.7',
   items: [
-    { ico: '⌚', title: 'Pareamento da Pulseira em Configurações', desc: 'A conexão da Huawei Band 10 saiu da aba Cardio e agora fica organizada em ⚙ → Treino → Pulseira & Frequência Cardíaca.' },
-    { ico: '🔗', title: 'Lista de Dispositivos Pareados pelo Nome', desc: 'Escolha sua pulseira já pareada no Android pelo nome real (mesmo conectada no Gadgetbridge), sem precisar adivinhar códigos MAC.' }
+    { ico: '⌚', title: 'Conexão Direta por MAC (Gadgetbridge / Band 10)', desc: 'Em ⚙ → Treino → Pulseira & Frequência Cardíaca, agora você pode colar o endereço MAC da sua Huawei Band 10 uma única vez e conectar direto sem precisar escanear.' }
   ]
 };
 

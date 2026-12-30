@@ -161,6 +161,7 @@ async function pickBondedBleDevice(deviceId, devName) {
   updateBleUI();
   toast('Conectando a ' + (devName || deviceId) + '...');
   try {
+    await capBle.initialize({ androidNeverForLocation: true });
     await connectCapBleDevice(capBle, deviceId);
     toast((devName || 'Huawei Band 10') + ' conectada! BPM ao vivo.');
   } catch (err) {
@@ -298,17 +299,35 @@ function resetSavedBleAndPick() {
 }
 window.resetSavedBleAndPick = resetSavedBleAndPick;
 
+function connectBleByMac() {
+  var inp = document.getElementById('cfgBleMac');
+  var mac = inp ? inp.value.trim().toUpperCase() : '';
+  if (!mac || mac.length < 11) {
+    toast('Informe o endereço MAC da Band 10 (ex.: AA:BB:CC:DD:EE:FF)');
+    return;
+  }
+  pickBondedBleDevice(mac, 'Huawei Band 10');
+}
+window.connectBleByMac = connectBleByMac;
+
 function openHrConfigSheet() {
   var statusTxt = bleState.connected
     ? (bleState.liveBpm > 0 ? ('Conectada · ' + bleState.liveBpm + ' BPM · ' + getHrZone(bleState.liveBpm)) : 'Conectada · aguardando BPM')
     : 'Desconectada';
+  var savedMac = '';
+  try { savedMac = localStorage.getItem('manazone_ble_device_id') || ''; } catch (e) {}
   openSheet(
     '<div class="sheet-title">Pulseira &amp; Frequência Cardíaca</div>' +
     '<div class="sheet-sub" style="margin-top:0;margin-bottom:10px;">Status: <b style="color:' + (bleState.connected ? 'var(--ok)' : 'var(--muted)') + ';">' + statusTxt + '</b></div>' +
-    '<div class="sheet-actions-row" style="margin-top:0;margin-bottom:14px;">' +
+    '<div class="sheet-actions-row" style="margin-top:0;margin-bottom:12px;">' +
     '<button class="primary-btn" style="margin-top:0;height:44px;" onclick="toggleBleHeartRate()">' + (bleState.connected ? 'Desconectar Pulseira' : '⌚ Conectar Pulseira') + '</button>' +
     '<button class="secondary-btn" style="flex:0 0 auto;padding:0 14px;" onclick="resetSavedBleAndPick()">Trocar</button>' +
     '</div>' +
+    '<div class="fluid-field" style="margin-bottom:14px;"><label>Conectar direto pelo MAC (Gadgetbridge / Band 10)</label>' +
+    '<div style="display:flex;gap:8px;align-items:center;">' +
+    '<input class="fluid-input num" id="cfgBleMac" type="text" value="' + escHtml(savedMac) + '" placeholder="AA:BB:CC:DD:EE:FF" style="text-transform:uppercase;" />' +
+    '<button class="secondary-btn" style="width:auto;padding:0 14px;height:38px;font-size:11px;flex-shrink:0;" onclick="connectBleByMac()">Conectar MAC</button>' +
+    '</div></div>' +
     '<div style="font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);margin-bottom:8px;">Calibração 0–100% (BPM)</div>' +
     '<div class="fluid-grid-2">' +
     '<div class="fluid-field"><label>Sua idade</label><input class="fluid-input num" id="cfgAge" type="number" min="14" max="90" value="' + (state.userAge || 25) + '" /></div>' +
