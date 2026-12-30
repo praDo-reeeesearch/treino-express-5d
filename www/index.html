@@ -3341,6 +3341,15 @@
         return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
       }
 
+      // Só tocam no DOM quando o conteúdo realmente muda (evita recriar botões a cada tique)
+      function setText(el, txt) {
+        if (el && el.textContent !== txt) el.textContent = txt;
+      }
+
+      function setHtml(el, html) {
+        if (el && el._lastHtml !== html) { el.innerHTML = html; el._lastHtml = html; }
+      }
+
       function toast(msg) {
         var el = document.getElementById('toast');
         if (!el) return;
@@ -4076,7 +4085,7 @@
               }
               if (typeof p.quoteWeek !== 'number') p.quoteWeek = 0;
               if (!Array.isArray(p.weekDaysDone)) p.weekDaysDone = [];
-              if (!Array.isArray(p.dayThemes) || p.dayThemes.length !== 5) p.dayThemes = DAY_THEME_IDS.slice(0, 5);
+              if (!Array.isArray(p.dayThemes) || !p.dayThemes.length) p.dayThemes = DAY_THEME_IDS.slice(0, 5);
               if (!Array.isArray(p.disabledThemes)) p.disabledThemes = [];
               if (!p.visualStyle) p.visualStyle = 'grimoire';
               if (typeof p.autoRotate !== 'boolean') p.autoRotate = false;
@@ -4265,7 +4274,8 @@
       function shuffleDayThemes(prev) {
         var enabled = getEnabledDayThemes();
         var base = [];
-        for (var k = 0; k < 5; k++) base.push(enabled[k % enabled.length]);
+        var nDays = Math.max(5, (state && state.days || []).length);
+        for (var k = 0; k < nDays; k++) base.push(enabled[k % enabled.length]);
         var arr = base.slice();
         if (enabled.length > 1) {
           for (var tries = 0; tries < 6; tries++) {
@@ -4281,7 +4291,7 @@
 
       function getDayThemeId(dayIdx) {
         var enabled = getEnabledDayThemes();
-        var list = (state && Array.isArray(state.dayThemes) && state.dayThemes.length === 5) ? state.dayThemes : DAY_THEME_IDS;
+        var list = (state && Array.isArray(state.dayThemes)) ? state.dayThemes : DAY_THEME_IDS;
         var candidate = list[dayIdx] || DAY_THEME_IDS[dayIdx] || enabled[0];
         if (enabled.indexOf(candidate) === -1) return enabled[dayIdx % enabled.length];
         return candidate;
@@ -4666,7 +4676,7 @@
       var canvas = document.getElementById('bgCanvas');
       var ctx = canvas ? canvas.getContext('2d') : null;
       var particles = [];
-      var cW = 180, cH = 320, lastParticleFrame = 0;
+      var cW = 180, cH = 320;
 
       function resizeCanvas() {
         if (!canvas) return;
@@ -4690,13 +4700,26 @@
         }
       }
 
-      function animateParticles(ts) {
-        requestAnimationFrame(animateParticles);
-        if (!ctx || document.hidden || swipeAnimating || state.fxEnabled === false || !introFinished) return;
+      // ~20 quadros/s, como antes, mas entre um quadro e outro o navegador fica realmente ocioso
+      var PARTICLE_FRAME_MS = 40;
+      var PARTICLE_IDLE_MS = 400;
+      var particleTimer = null;
+
+      function particlesPaused() {
+        if (document.hidden || swipeAnimating || state.fxEnabled === false || !introFinished) return true;
         var sb = document.getElementById('sheetBackdrop');
-        if (sb && sb.classList.contains('open')) return;
-        if (ts && ts - lastParticleFrame < 42) return;
-        lastParticleFrame = ts || 0;
+        return !!(sb && sb.classList.contains('open'));
+      }
+
+      function scheduleParticles(delayMs) {
+        clearTimeout(particleTimer);
+        particleTimer = setTimeout(function () { requestAnimationFrame(animateParticles); }, delayMs);
+      }
+
+      function animateParticles(ts) {
+        if (!ctx) return;
+        if (particlesPaused()) { scheduleParticles(PARTICLE_IDLE_MS); return; }
+        scheduleParticles(PARTICLE_FRAME_MS);
         ctx.clearRect(0, 0, cW, cH);
         var theme = getActiveTheme();
         var art = getActiveArtItem();
@@ -4891,7 +4914,7 @@
         var sec = getSessionSec();
         var pill = document.getElementById('sessionPill');
         var clk = document.getElementById('sessionClock');
-        if (clk) clk.textContent = fmtClock(sec);
+        setText(clk, fmtClock(sec));
         if (pill) {
           pill.classList.toggle('running', !!state.timers.sessionRunning);
           pill.classList.toggle('over', sec >= 2100);
@@ -4926,7 +4949,7 @@
         var clk = document.getElementById('restClock');
         var fill = document.getElementById('restCapFill');
         if (rem > 0) {
-          if (clk) clk.textContent = fmtClock(rem);
+          setText(clk, fmtClock(rem));
           if (fill) {
             var total = Math.max(5, state.timers.restTotalSec || rem);
             fill.style.width = Math.max(0, Math.min(100, (rem / total) * 100)).toFixed(1) + '%';
@@ -5955,7 +5978,7 @@
         state.days.push(newDay);
         var enabled = getEnabledDayThemes();
         if (!Array.isArray(state.dayThemes)) state.dayThemes = [];
-        state.dayThemes.push(enabled[(n - 1) % enabled.length] || 'black-clover');
+        while (state.dayThemes.length < n) state.dayThemes.push(enabled[state.dayThemes.length % enabled.length] || 'black-clover');
         state.activeDay = state.days.length - 1;
         saveState();
         applyActiveBackground(true);
@@ -5967,6 +5990,8 @@
       function removeCurrentWorkoutDay() {
         if (state.days.length <= 1) { toast('Mantenha pelo menos 1 dia'); return; }
         state.days.splice(state.activeDay, 1);
+        // Remove o tema junto com o dia, para os demais dias manterem os seus
+        if (Array.isArray(state.dayThemes) && state.dayThemes.length > 1) state.dayThemes.splice(state.activeDay, 1);
         state.days.forEach(function (d, i) { d.id = i; d.short = 'Dia ' + (i + 1); });
         if (state.activeDay >= state.days.length) state.activeDay = state.days.length - 1;
         saveState();
@@ -6611,7 +6636,7 @@
           safeVibrate([0, 250, 100, 250]);
           toast('100% — DETERMINAÇÃO!');
         }
-        renderTreadmill();
+        if (activeTab === 'esteira') renderTreadmill();
       }
 
       function updateBleUI() {
@@ -7024,7 +7049,7 @@
           if (dialSurf) dialSurf.style.display = 'block';
           if (targetBanner) {
             targetBanner.style.display = activeRunTargetLabel ? 'block' : 'none';
-            targetBanner.textContent = activeRunTargetLabel;
+            setText(targetBanner, activeRunTargetLabel);
           }
           return;
         }
@@ -7067,7 +7092,7 @@
         var valRitmo = isStreet ? fmtPaceSec(tempoSec) : paceToKmh(tempoSec);
         var valHiit = isStreet ? fmtPaceSec(hiitSec) : paceToKmh(hiitSec);
 
-        el.innerHTML =
+        setHtml(el,
           '<div class="fluid-surface" style="padding:14px;">' +
           '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">' +
           '<span style="font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--accent);">Nível: ' + escHtml(prog.curTier.name) + '</span>' +
@@ -7103,7 +7128,20 @@
           '<div><div class="num" style="font-size:14px;font-weight:700;color:var(--accent);">' + (prs.bestPaceSec ? (fmtPaceSec(prs.bestPaceSec) + '/km') : '--') + '</div><div style="font-size:9px;color:var(--muted);text-transform:uppercase;">Mais Rápido</div></div>' +
           '<div><div class="num" style="font-size:14px;font-weight:700;color:#ffffff;">' + prs.maxKm.toFixed(1) + ' km</div><div style="font-size:9px;color:var(--muted);text-transform:uppercase;">Mais Longe</div></div>' +
           '<div><div class="num" style="font-size:14px;font-weight:700;color:#ffffff;">' + Math.round(prs.maxMin) + ' min</div><div style="font-size:9px;color:var(--muted);text-transform:uppercase;">Mais Tempo</div></div>' +
-          '</div></div>';
+          '</div></div>');
+      }
+
+      function getRunBlockProgress(elapsed) {
+        var blocks = getRunBlocks();
+        var acc = 0;
+        for (var i = 0; i < blocks.length; i++) {
+          var dur = Math.max(10, Math.round((Number(blocks[i].min) || 1) * 60));
+          if (elapsed < acc + dur) {
+            return { blocks: blocks, curIdx: i, blockDur: dur, remInBlock: (acc + dur) - elapsed, finishedAll: false };
+          }
+          acc += dur;
+        }
+        return { blocks: blocks, curIdx: blocks.length - 1, blockDur: 60, remInBlock: 0, finishedAll: true };
       }
 
       function renderTreadmill() {
@@ -7113,7 +7151,7 @@
         var cType = getCardioType();
         var cProf = CARDIO_PROFILES[cType];
         var badge = document.getElementById('cardioActiveBadge');
-        if (badge) badge.textContent = cProf.label.toUpperCase();
+        setText(badge, cProf.label.toUpperCase());
         syncCardioViews();
         renderRunSpecPanel();
 
@@ -7123,59 +7161,25 @@
         var hiitBtn = document.getElementById('modeHiit');
         if (hiitBtn) {
           hiitBtn.classList.toggle('active', mode === 'hiit');
-          hiitBtn.textContent = cProf.hiitLabel;
+          setText(hiitBtn, cProf.hiitLabel);
         }
 
         var cfgStrip = document.getElementById('runConfigStrip');
-        if (mode === 'blocks') {
-          var blocks = getRunBlocks();
-          var acc = 0, curIdx = blocks.length - 1, remInBlock = 0, blockDur = 60, finishedAll = false;
-          for (var bi = 0; bi < blocks.length; bi++) {
-            var bSec = Math.max(10, Math.round((Number(blocks[bi].min) || 1) * 60));
-            if (elapsed < acc + bSec) {
-              curIdx = bi;
-              blockDur = bSec;
-              remInBlock = (acc + bSec) - elapsed;
-              break;
-            }
-            acc += bSec;
-            if (bi === blocks.length - 1) finishedAll = true;
-          }
-          if (curIdx !== lastBlockIdx && isRunning) {
-            lastBlockIdx = curIdx;
-            ManaSFX.cardioStage('up');
-            safeVibrate([0, 90, 60, 90]);
-          }
-          var curB = blocks[curIdx];
-          var nextB = blocks[curIdx + 1];
-          activeRunTargetLabel = finishedAll
-            ? 'Todas as etapas concluídas!'
-            : ('Etapa ' + (curIdx + 1) + '/' + blocks.length + ' · Coloque ' + Number(curB.speed).toFixed(1) + ' km/h');
-          var tb = document.getElementById('runLiveTargetBanner');
-          if (tb) { tb.style.display = 'block'; tb.textContent = activeRunTargetLabel; }
-          ratio = finishedAll ? 1 : Math.min(1, (blockDur - remInBlock) / Math.max(1, blockDur));
-          kicker.textContent = finishedAll ? 'CONCLUÍDO' : ('ETAPA ' + (curIdx + 1) + ' DE ' + blocks.length);
-          clk.textContent = finishedAll ? fmtClock(elapsed) : fmtClock(remInBlock);
-          var liveBlocksKm = calcBlocksDistanceKm(elapsed);
-          var curPaceStr = curB && Number(curB.speed) > 0 ? fmtPaceSec(Math.round(3600 / Number(curB.speed))) : '';
-          sub.textContent = finishedAll
-            ? (liveBlocksKm.toFixed(2) + ' km concluídos · Toque em Registrar')
-            : (liveBlocksKm.toFixed(2) + ' km · Pace ' + curPaceStr + (nextB ? (' · Próx: ' + nextB.min + 'm a ' + Number(nextB.speed).toFixed(1) + ' km/h') : ' · Última etapa!'));
-        } else if (mode === 'meta') {
+        if (mode === 'meta') {
           cfgStrip.style.display = 'flex';
-          cfgStrip.innerHTML =
+          setHtml(cfgStrip,
             '<span style="font-size:12px;color:var(--muted);">Meta de tempo</span>' +
             '<div class="stepper-fluid">' +
             '<button class="rep-btn" onclick="adjRunMeta(-5)">−</button>' +
             '<span class="num" style="font-size:16px;font-weight:600;">' + state.runConfig.targetMin + ' min</span>' +
-            '<button class="rep-btn" onclick="adjRunMeta(5)">+</button></div>';
+            '<button class="rep-btn" onclick="adjRunMeta(5)">+</button></div>');
         } else if (mode === 'hiit') {
           cfgStrip.style.display = 'flex';
-          cfgStrip.innerHTML =
+          setHtml(cfgStrip,
             '<span style="font-size:12px;color:var(--muted);">Tiro / Recuperação</span>' +
             '<div class="stepper-fluid">' +
             '<button class="cap-btn" onclick="adjHiit(15,0)">Forte ' + state.runConfig.hiitRunSec + 's</button>' +
-            '<button class="cap-btn" onclick="adjHiit(0,15)">Leve ' + state.runConfig.hiitWalkSec + 's</button></div>';
+            '<button class="cap-btn" onclick="adjHiit(0,15)">Leve ' + state.runConfig.hiitWalkSec + 's</button></div>');
         } else {
           cfgStrip.style.display = 'none';
         }
@@ -7211,62 +7215,46 @@
         clk.classList.remove('mob-high');
 
         if (mode === 'blocks') {
-          var blocks = getRunBlocks();
-          var acc = 0, curIdx = blocks.length - 1, remInBlock = 0, blockDur = 60, finishedAll = false;
-          for (var bi = 0; bi < blocks.length; bi++) {
-            var bSec = Math.max(10, Math.round((Number(blocks[bi].min) || 1) * 60));
-            if (elapsed < acc + bSec) {
-              curIdx = bi;
-              blockDur = bSec;
-              remInBlock = (acc + bSec) - elapsed;
-              break;
-            }
-            acc += bSec;
-            if (bi === blocks.length - 1) finishedAll = true;
-          }
-          if (curIdx !== lastBlockIdx && isRunning) {
-            lastBlockIdx = curIdx;
-            ManaSFX.cardioStage('up');
-            safeVibrate([0, 90, 60, 90]);
-          }
+          var bp = getRunBlockProgress(elapsed);
+          var blocks = bp.blocks, curIdx = bp.curIdx, remInBlock = bp.remInBlock, blockDur = bp.blockDur, finishedAll = bp.finishedAll;
           var curB = blocks[curIdx];
           var nextB = blocks[curIdx + 1];
           activeRunTargetLabel = finishedAll
             ? 'Todas as etapas concluídas!'
             : ('Etapa ' + (curIdx + 1) + '/' + blocks.length + ' · Coloque ' + Number(curB.speed).toFixed(1) + ' km/h');
           var tb = document.getElementById('runLiveTargetBanner');
-          if (tb) { tb.style.display = 'block'; tb.textContent = activeRunTargetLabel; }
+          if (tb) { tb.style.display = 'block'; setText(tb, activeRunTargetLabel); }
           ratio = finishedAll ? 1 : Math.min(1, (blockDur - remInBlock) / Math.max(1, blockDur));
-          kicker.textContent = finishedAll ? 'CONCLUÍDO' : ('ETAPA ' + (curIdx + 1) + ' DE ' + blocks.length);
-          clk.textContent = finishedAll ? fmtClock(elapsed) : fmtClock(remInBlock);
+          setText(kicker, finishedAll ? 'CONCLUÍDO' : ('ETAPA ' + (curIdx + 1) + ' DE ' + blocks.length));
+          setText(clk, finishedAll ? fmtClock(elapsed) : fmtClock(remInBlock));
           var liveBlocksKm = calcBlocksDistanceKm(elapsed);
           var curPaceStr = curB && Number(curB.speed) > 0 ? fmtPaceSec(Math.round(3600 / Number(curB.speed))) : '';
-          sub.textContent = finishedAll
+          setText(sub, finishedAll
             ? (liveBlocksKm.toFixed(2) + ' km concluídos · Toque em Registrar')
-            : (liveBlocksKm.toFixed(2) + ' km · Pace ' + curPaceStr + (nextB ? (' · Próx: ' + nextB.min + 'm a ' + Number(nextB.speed).toFixed(1) + ' km/h') : ' · Última etapa!'));
+            : (liveBlocksKm.toFixed(2) + ' km · Pace ' + curPaceStr + (nextB ? (' · Próx: ' + nextB.min + 'm a ' + Number(nextB.speed).toFixed(1) + ' km/h') : ' · Última etapa!')));
         } else if (mode === 'meta') {
           var targetS = state.runConfig.targetMin * 60;
           ratio = Math.min(1, elapsed / Math.max(1, targetS));
-          clk.textContent = fmtClock(Math.max(0, targetS - elapsed));
-          kicker.textContent = 'META · ' + state.runConfig.targetMin + ' MIN';
-          sub.textContent = elapsed >= targetS ? 'Meta concluída!' : 'Decorrido ' + fmtClock(elapsed);
+          setText(clk, fmtClock(Math.max(0, targetS - elapsed)));
+          setText(kicker, 'META · ' + state.runConfig.targetMin + ' MIN');
+          setText(sub, elapsed >= targetS ? 'Meta concluída!' : 'Decorrido ' + fmtClock(elapsed));
         } else if (mode === 'hiit') {
           var cyc = state.runConfig.hiitRunSec + state.runConfig.hiitWalkSec;
           var pos = elapsed % cyc;
           var isSprint = pos < state.runConfig.hiitRunSec;
           ratio = isSprint ? (pos / state.runConfig.hiitRunSec) : ((pos - state.runConfig.hiitRunSec) / state.runConfig.hiitWalkSec);
-          clk.textContent = fmtClock(elapsed);
-          kicker.textContent = isSprint ? 'HIIT · TIRO FORTE' : 'HIIT · CAMINHADA';
-          sub.textContent = getHiitPhaseText();
+          setText(clk, fmtClock(elapsed));
+          setText(kicker, isSprint ? 'HIIT · TIRO FORTE' : 'HIIT · CAMINHADA');
+          setText(sub, getHiitPhaseText());
         } else {
           ratio = hasLiveHr ? (getMobPercent() / 100) : ((elapsed % 60) / 60);
-          clk.textContent = fmtClock(elapsed);
-          kicker.textContent = 'LIVRE';
-          sub.textContent = isRunning ? 'Ritmo constante' : 'Pronto para correr';
+          setText(clk, fmtClock(elapsed));
+          setText(kicker, 'LIVRE');
+          setText(sub, isRunning ? 'Ritmo constante' : 'Pronto para correr');
         }
 
         if (ring) ring.style.strokeDashoffset = String(circum * (1 - ratio));
-        document.getElementById('runToggleBtn').textContent = isRunning ? 'Pausar' : 'Iniciar';
+        setText(document.getElementById('runToggleBtn'), isRunning ? 'Pausar' : 'Iniciar');
       }
 
       function getHiitPhaseText() {
@@ -7286,6 +7274,8 @@
         saveState(); renderTreadmill();
       }
 
+      var lastRunTickSec = -1;
+
       function tickRunTimer() {
         var elapsed = getRunElapsed();
         if (state.runConfig.mode === 'hiit') {
@@ -7297,13 +7287,25 @@
             safeVibrate([0, 180, 80, 180]);
           }
         }
+        if (state.runConfig.mode === 'blocks') {
+          var blockIdx = getRunBlockProgress(elapsed).curIdx;
+          if (blockIdx !== lastBlockIdx) {
+            lastBlockIdx = blockIdx;
+            ManaSFX.cardioStage('up');
+            safeVibrate([0, 90, 60, 90]);
+          }
+        }
         if (state.runTheme === 'mob' && getMobPercent() >= 100 && !mobAlerted) {
           mobAlerted = true;
           ManaSFX.cardioDone();
           safeVibrate([0, 250, 100, 250]);
           toast('100% — FIGHT! ON!');
         }
-        renderTreadmill();
+        // O redesenho só acontece com a aba aberta e quando o segundo muda
+        if (activeTab === 'esteira' && elapsed !== lastRunTickSec) {
+          lastRunTickSec = elapsed;
+          renderTreadmill();
+        }
       }
 
       function ensureRunInterval() {
@@ -7854,11 +7856,16 @@
         toast('Foto removida');
       }
 
+      var scrimSaveTimer = null;
+
       function updateScrimPct(val) {
         state.scrimPct = Math.max(10, Math.min(75, parseInt(val, 10) || 28));
         var lbl = document.getElementById('scrimPctLbl');
         if (lbl) lbl.textContent = state.scrimPct + '%';
-        saveState(); applyScrim();
+        var art = getActiveArtItem();
+        applyScrim(art ? art.luma : undefined);
+        clearTimeout(scrimSaveTimer);
+        scrimSaveTimer = setTimeout(saveState, 300);
       }
 
       function toggleAutoRotate() {
@@ -9201,8 +9208,18 @@
         return [];
       }
 
+      // Evita inundar o Supabase: mesmo erro no máximo 1x/min e até 20 envios por sessão
+      var LOG_REPEAT_MS = 60000;
+      var LOG_MAX_REMOTE = 20;
+      var recentLogs = {};
+      var remoteLogCount = 0;
+
       function logAppError(kind, msg, extra) {
         try {
+          var logKey = String(kind) + '|' + String(msg);
+          var nowMs = Date.now();
+          if (recentLogs[logKey] && nowMs - recentLogs[logKey] < LOG_REPEAT_MS) return;
+          recentLogs[logKey] = nowMs;
           var logs = getAppLogs();
           var entry = {
             t: new Date().toLocaleString('pt-BR'),
@@ -9215,7 +9232,8 @@
           logs.unshift(entry);
           if (logs.length > 40) logs.length = 40;
           safeSet(LOGS_KEY, JSON.stringify(logs));
-          if (typeof fetch === 'function' && navigator.onLine !== false) {
+          if (remoteLogCount < LOG_MAX_REMOTE && typeof fetch === 'function' && navigator.onLine !== false) {
+            remoteLogCount++;
             var cfg = getCloudCfg();
             fetch(cfg.url + '/rest/v1/manazone_logs', {
               method: 'POST',
