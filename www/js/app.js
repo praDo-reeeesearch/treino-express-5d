@@ -133,13 +133,11 @@ function clearAppLogs() {
 }
 
 var PATCH_NOTES_DATA = {
-  build: 929,
-  badge: 'MANAZONE v9.2.9',
-  title: 'Poder Desbloqueado — v9.2.9',
+  build: 930,
+  badge: 'MANAZONE v9.3.0',
+  title: 'Poder Desbloqueado — v9.3.0',
   items: [
-    { ico: '⚽', title: '15 Novas Artes de Times (Pinterest)', desc: '5 artes do Corinthians, 5 do Fortaleza e +5 novas do Botafogo disponíveis nos Temas do Histórico.' },
-    { ico: '⌚', title: 'Integração Huawei Health (Health Connect) + BLE', desc: 'Suporte nativo a Health Connect para puxar calorias/distância e correções na conexão BLE da pulseira.' },
-    { ico: '🛠️', title: 'Correções Gerais de Estabilidade', desc: 'Ajustes em recordes (PR), trocas de exercício, GPS, nuvem e conquistas.' }
+    { ico: '⚡', title: 'Entrar na Zona por Dia + Sair da Zona', desc: 'Entrar na Zona agora vale apenas para o dia atual (não abre os outros dias), e adicionamos o botão "Sair ×" ao lado do cronômetro para zerar e fechar o treino quando quiser.' }
   ]
 };
 

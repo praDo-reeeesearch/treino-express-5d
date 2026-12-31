@@ -155,6 +155,7 @@ function toggleSessionTimer() {
   } else {
     t.sessionRunning = true;
     t.sessionStartedAt = Date.now();
+    t.sessionDay = state.activeDay;
     pushCurrentExerciseBandNotif();
   }
   saveState();
@@ -535,7 +536,11 @@ function renderWorkout(popTargetId) {
   var zBtn = document.getElementById('enterZoneBtn');
   var finBtn = document.getElementById('finishWorkoutBtn');
   var doneToday = (day.completedDate === new Date().toLocaleDateString('pt-BR'));
-  var isZoneActive = !!(state.timers.sessionRunning || getSessionSec() > 0 || doneToday);
+  var hasTimer = !!(state.timers.sessionRunning || getSessionSec() > 0);
+  var sameZoneDay = (typeof state.timers.sessionDay !== "number" || state.timers.sessionDay === state.activeDay);
+  var isZoneActive = !!(doneToday || (hasTimer && sameZoneDay));
+  var rstBtn = document.getElementById("resetSessionBtn");
+  if (rstBtn) rstBtn.style.display = hasTimer ? "inline-flex" : "none";
   if (zBtn) zBtn.style.display = isZoneActive ? 'none' : 'flex';
   if (exListEl) exListEl.style.display = isZoneActive ? 'block' : 'none';
   if (finBtn) {
@@ -812,3 +817,18 @@ function unlinkBiset(exIdx) {
 window.openBisetSheet = openBisetSheet;
 window.linkBiset = linkBiset;
 window.unlinkBiset = unlinkBiset;
+
+
+function resetSessionTimer() {
+  clearInterval(sessionTimer);
+  state.timers.sessionRunning = false;
+  state.timers.sessionStartedAt = 0;
+  state.timers.sessionAccumSec = 0;
+  state.timers.sessionDay = null;
+  if (typeof skipRest === 'function') skipRest();
+  saveState();
+  updateSessionUI();
+  renderWorkout();
+  toast('Você saiu da Zona — cronômetro zerado.');
+}
+window.resetSessionTimer = resetSessionTimer;
