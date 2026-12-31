@@ -134,3 +134,12 @@ if __name__ == "__main__":
     apply_portrait_orientation()
     apply_dark_styles()
     apply_version_code()
+
+
+vars_gradle = os.path.join(ANDROID_DIR, 'variables.gradle')
+if os.path.exists(vars_gradle):
+    vg = open(vars_gradle, encoding='utf-8').read()
+    vg2 = vg.replace('minSdkVersion = 22', 'minSdkVersion = 26')
+    if vg2 != vg:
+        open(vars_gradle, 'w', encoding='utf-8').write(vg2)
+        print('Updated minSdkVersion = 26 in variables.gradle')
