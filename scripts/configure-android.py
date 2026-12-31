@@ -136,7 +136,7 @@ if __name__ == "__main__":
     apply_version_code()
 
 
-vars_gradle = os.path.join(ANDROID_DIR, 'variables.gradle')
+vars_gradle = os.path.join('android', 'variables.gradle')
 if os.path.exists(vars_gradle):
     vg = open(vars_gradle, encoding='utf-8').read()
     vg2 = vg.replace('minSdkVersion = 22', 'minSdkVersion = 26')
