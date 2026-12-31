@@ -133,11 +133,13 @@ function clearAppLogs() {
 }
 
 var PATCH_NOTES_DATA = {
-  build: 928,
-  badge: 'MANAZONE v9.2.8',
-  title: 'Poder Desbloqueado — v9.2.8',
+  build: 929,
+  badge: 'MANAZONE v9.2.9',
+  title: 'Poder Desbloqueado — v9.2.9',
   items: [
-    { ico: '📡', title: 'Scan BLE por Proximidade (5s)', desc: 'Em ⚙ → Treino → Pulseira & Frequência Cardíaca, agora os dispositivos aparecem ordenados pelo sinal mais forte (🟢 Colado) e com destaque ❤️ BPM.' }
+    { ico: '⚽', title: '15 Novas Artes de Times (Pinterest)', desc: '5 artes do Corinthians, 5 do Fortaleza e +5 novas do Botafogo disponíveis nos Temas do Histórico.' },
+    { ico: '⌚', title: 'Integração Huawei Health (Health Connect) + BLE', desc: 'Suporte nativo a Health Connect para puxar calorias/distância e correções na conexão BLE da pulseira.' },
+    { ico: '🛠️', title: 'Correções Gerais de Estabilidade', desc: 'Ajustes em recordes (PR), trocas de exercício, GPS, nuvem e conquistas.' }
   ]
 };
 
