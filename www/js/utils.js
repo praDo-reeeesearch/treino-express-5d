@@ -97,22 +97,40 @@ function sfxNoiseSweep(ctx, t, fStart, fEnd, dur, q, vol) {
 }
 
 var _sfxAudioPool = {};
+var _sfxBuffers = {};
+var _sfxLoading = {};
+function playSfxBuffer(ctx, buf, vol) {
+  var src = ctx.createBufferSource();
+  var g = ctx.createGain();
+  src.buffer = buf;
+  g.gain.setValueAtTime(typeof vol === 'number' ? vol : 0.40, ctx.currentTime);
+  src.connect(g);
+  g.connect(ctx.destination);
+  src.start(0);
+}
+
+// Reproduz MP3 via Web Audio API (AudioBufferSourceNode) para NUNCA roubar Audio Focus
+// nem pausar/abaixar Spotify ou YouTube Music no Android!
 function playSfxFile(name, vol, fallbackFn) {
   try {
     if (typeof state !== 'undefined' && state && state.soundEnabled === false) return;
-    var src = './sfx/' + name + '.mp3';
-    var a = _sfxAudioPool[name];
-    if (!a || (!a.paused && a.currentTime > 0 && !a.ended)) {
-      a = new Audio(src);
-      _sfxAudioPool[name] = a;
-    } else {
-      try { a.currentTime = 0; } catch (e) {}
+    var ctx = getAudioCtx();
+    if (!ctx) { if (fallbackFn) fallbackFn(); return; }
+    if (_sfxBuffers[name]) {
+      playSfxBuffer(ctx, _sfxBuffers[name], vol);
+      return;
     }
-    a.volume = typeof vol === 'number' ? vol : 0.85;
-    var p = a.play();
-    if (p && typeof p.catch === 'function') {
-      p.catch(function () { if (fallbackFn) fallbackFn(); });
+    if (!_sfxLoading[name]) {
+      _sfxLoading[name] = fetch('./sfx/' + name + '.mp3')
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); })
+        .then(function (ab) { return ctx.decodeAudioData(ab); })
+        .then(function (buf) { _sfxBuffers[name] = buf; return buf; })
+        .catch(function () { _sfxLoading[name] = null; return null; });
     }
+    _sfxLoading[name].then(function (buf) {
+      if (buf) playSfxBuffer(ctx, buf, vol);
+      else if (fallbackFn) fallbackFn();
+    });
   } catch (e) {
     if (fallbackFn) fallbackFn();
   }

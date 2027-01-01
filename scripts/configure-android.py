@@ -56,6 +56,8 @@ def apply_portrait_orientation():
         '<uses-permission android:name="android.permission.INTERNET" />',
         '<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />',
         '<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />',
+        '<uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />',
+        '<uses-permission android:name="android.permission.USE_EXACT_ALARM" />',
         '<uses-permission android:name="android.permission.RECORD_AUDIO" />',
         '<uses-permission android:name="android.permission.health.READ_HEART_RATE" />',
         '<uses-permission android:name="android.permission.health.READ_ACTIVE_CALORIES_BURNED" />',

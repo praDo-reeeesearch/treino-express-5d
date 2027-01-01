@@ -275,7 +275,7 @@ function pushCurrentExerciseBandNotif() {
         LN.schedule({
           notifications: [{
             id: BAND_EX_NOTIF_ID,
-            channelId: 'manazone_rest_silent',
+            channelId: 'manazone_rest_exact',
             actionTypeId: 'MANAZONE_BAND_ACTIONS',
             title: title,
             body: body,
@@ -305,10 +305,10 @@ function scheduleRestNotification(endAtMs) {
     if (LN) {
       var initCh = (!restChannelReady && typeof LN.createChannel === 'function')
         ? LN.createChannel({
-            id: 'manazone_rest_silent',
-            name: 'Descanso ManaZone (Sem interromper música)',
-            description: 'Vibra na pulseira/celular sem tocar som e sem pausar música',
-            importance: 3,
+            id: 'manazone_rest_exact',
+            name: 'Descanso ManaZone (Alarme Exato)',
+            description: 'Vibra na hora exata mesmo minimizado, sem pausar música',
+            importance: 4,
             sound: null,
             vibration: true,
             visibility: 1
@@ -325,7 +325,7 @@ function scheduleRestNotification(endAtMs) {
             notifications: [
               {
                 id: REST_START_NOTIF_ID,
-                channelId: 'manazone_rest_silent',
+                channelId: 'manazone_rest_exact',
                 actionTypeId: 'MANAZONE_BAND_ACTIONS',
                 title: '⏱ Descanso: ' + fmtClock(totalSec),
                 body: 'Volta às ' + endTimeStr + ' · ' + nextBody,
@@ -335,7 +335,7 @@ function scheduleRestNotification(endAtMs) {
               },
               {
                 id: REST_NOTIF_ID,
-                channelId: 'manazone_rest_silent',
+                channelId: 'manazone_rest_exact',
                 actionTypeId: 'MANAZONE_BAND_ACTIONS',
                 title: '⚡ Descanso encerrado!',
                 body: nextBody,

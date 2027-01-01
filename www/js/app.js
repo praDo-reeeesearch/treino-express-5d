@@ -133,11 +133,13 @@ function clearAppLogs() {
 }
 
 var PATCH_NOTES_DATA = {
-  build: 930,
-  badge: 'MANAZONE v9.3.0',
-  title: 'Poder Desbloqueado — v9.3.0',
+  build: 931,
+  badge: 'MANAZONE v9.3.1',
+  title: 'Poder Desbloqueado — v9.3.1',
   items: [
-    { ico: '⚡', title: 'Entrar na Zona por Dia + Sair da Zona', desc: 'Entrar na Zona agora vale apenas para o dia atual (não abre os outros dias), e adicionamos o botão "Sair ×" ao lado do cronômetro para zerar e fechar o treino quando quiser.' }
+    { ico: '🇧🇷', title: '144 Exercícios Traduzidos', desc: 'Todos os exercícios da biblioteca agora estão em português natural de academia (sem duplicados).' },
+    { ico: '🎵', title: 'Sons por Cima da Música', desc: 'Efeitos sonoros agora tocam via Web Audio sem pausar nem abaixar Spotify ou YouTube Music.' },
+    { ico: '⏰', title: 'Descanso Exato em Segundo Plano', desc: 'Permissões de alarme exato (Android 12+) para vibrar na hora certa mesmo com o app minimizado.' }
   ]
 };
 
